@@ -281,7 +281,7 @@ const decisionPath = [
 
 const decisionKnowledgeCategories = ["求职阶段", "看懂薪资", "签约阶段"];
 
-type ToolkitTone = "emerald" | "sky" | "violet" | "amber" | "rose";
+type ToolkitTone = "brand" | "sky" | "violet" | "amber" | "rose";
 
 interface DecisionToolkitOption {
   id: string;
@@ -299,7 +299,7 @@ interface DecisionToolkitOption {
 }
 
 const toolkitToneStyles: Record<ToolkitTone, { dot: string; badge: string; action: string; glow: string }> = {
-  emerald: { dot: "bg-[var(--color-primary)]", badge: "bg-[var(--color-primary-soft)] text-[var(--color-primary-dark)]", action: "bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)]", glow: "" },
+  brand: { dot: "bg-[var(--color-primary)]", badge: "bg-[var(--color-primary-soft)] text-[var(--color-primary-dark)]", action: "bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)]", glow: "" },
   sky: { dot: "bg-[var(--color-text-muted)]", badge: "bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]", action: "bg-[var(--color-text-secondary)] hover:bg-[var(--color-text-secondary)]", glow: "" },
   violet: { dot: "bg-[var(--color-text-muted)]", badge: "bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]", action: "bg-[var(--color-text-secondary)] hover:bg-[var(--color-text-secondary)]", glow: "" },
   amber: { dot: "bg-[var(--color-primary)]", badge: "bg-[var(--color-bg-warm)] text-[var(--color-primary-dark)]", action: "bg-[var(--color-primary)] hover:bg-[var(--color-primary)]", glow: "" },
@@ -693,7 +693,7 @@ export default function DecisionWorkspace() {
       status: focusFacts ? `${recordedFactCount(focusFacts)}/${focusFacts.total_count} 条已有记录` : "等待 Offer",
       description: "核对原文、来源、金额单位和周期；冲突与未知不会被默认值盖过去。",
       evidence: focusFacts ? `${focusFacts.conflict_count} 项冲突 · ${focusFacts.unknown_count} 项待补 · ${focusFacts.confirmed_count} 项已确认` : "支持书面 Offer、聊天记录和口头条件；资料不全也可以先开始。",
-      tone: "emerald",
+      tone: "brand",
       primaryLabel: focusOffer ? "继续体检条件" : "放入第一份 Offer",
       primaryHref: focusOffer ?`/offer/report?offerId=${focusOffer.id}#fact-ledger` :"/offer/new",
     },

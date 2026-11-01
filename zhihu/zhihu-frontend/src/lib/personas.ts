@@ -24,7 +24,6 @@ export interface Persona {
   icon: string;
   hero: string;
   subtitle: string;
-  gradient: string;
   tools: PersonaTool[];
   articles: PersonaArticle[];
   journey: PersonaJourneyTopic[];
@@ -39,7 +38,6 @@ export const PERSONAS: Persona[] = [
     icon: "",
     hero: "第一段实习，帮你把每一步走明白",
     subtitle: "从找实习到签协议，不再迷茫",
-    gradient:"  ",
     tools: [
       { label: "实习薪资查一查", href:"/salary", icon: "", desc: "看看你的实习工资在什么水平" },
       { label: "实习协议怎么看", href:"/knowledge", icon: "", desc: "实习协议、三方、劳动合同的区别" },
@@ -67,7 +65,6 @@ export const PERSONAS: Persona[] = [
     icon: "",
     hero: "找工作不慌，一步一步来",
     subtitle: "投简历、比较 Offer、做选择",
-    gradient:"  ",
     tools: [
       { label: "两份 Offer 比一比", href:"/offer/compare", icon: "", desc: "看清楚两份 Offer 的真实差异" },
       { label: "算算真实到手", href:"/salary", icon: "", desc: "税前到税后，算清楚每一步" },
@@ -95,7 +92,6 @@ export const PERSONAS: Persona[] = [
     icon: "",
     hero: "从 Offer 到签约，帮你把每个细节看清楚",
     subtitle: "合同条款、试用期、签约清单，一个都不漏",
-    gradient:"  ",
     tools: [
       { label: "帮我看看合同", href:"/contract/new", icon: "", desc: "AI 合同审查 + 说人话解读" },
       { label: "签约前查一查", href:"/checklist", icon: "", desc: "签约前行动清单" },
@@ -125,7 +121,6 @@ export const PERSONAS: Persona[] = [
     icon: "",
     hero: "工作了一段时间，该算算自己的账了",
     subtitle: "工资条、五险一金、攒钱计划，心里有数",
-    gradient:"  ",
     tools: [
       { label: "核对工资条", href:"/payslip", icon: "", desc: "检查工资有没有算错" },
       { label: "算算到手多少", href:"/salary", icon: "", desc: "五险一金和个税明细" },
