@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import StepProgress from "@/components/ui/StepProgress";
-import { useRouteEntityId } from "@/hooks/useRouteEntityId";
+import { useOfferIdWithLatest } from "@/hooks/useOfferIdWithLatest";
 import { api } from "@/lib/api";
 import { useOfferStore } from "@/stores/offer";
 
@@ -65,7 +65,7 @@ function linesFromText(value: string) {
 export default function OfferPreferencesPage() {
   const router = useRouter();
   const { offerId: storedOfferId, setPreferences, setStep } = useOfferStore();
-  const { id: offerId, ready: offerIdReady } = useRouteEntityId("offerId", storedOfferId);
+  const { id: offerId, ready: offerIdReady } = useOfferIdWithLatest(storedOfferId);
   const [selected, setSelected] = useState<string[]>([]);
   const [budget, setBudget] = useState("");
   const [savings, setSavings] = useState("");

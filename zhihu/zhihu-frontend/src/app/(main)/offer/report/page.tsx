@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOfferStore } from "@/stores/offer";
 import { api } from "@/lib/api";
-import { useRouteEntityId } from "@/hooks/useRouteEntityId";
+import { useOfferIdWithLatest } from "@/hooks/useOfferIdWithLatest";
 import TermTooltip from "@/components/ui/TermTooltip";
 import { MarketDataMode, MarketSourceRef } from "@/types/market";
 
@@ -125,7 +125,7 @@ const revisionReasonLabel: Record<string, string> = {
 
 export default function OfferReportPage() {
   const { offerId: storedOfferId } = useOfferStore();
-  const { id: offerId, ready: offerIdReady } = useRouteEntityId("offerId", storedOfferId);
+  const { id: offerId, ready: offerIdReady } = useOfferIdWithLatest(storedOfferId);
   const router = useRouter();
   const [report, setReport] = useState<ReportData | null>(null);
   const [loadedOfferId, setLoadedOfferId] = useState<number | null>(null);

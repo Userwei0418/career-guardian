@@ -192,7 +192,11 @@ def generate_offer_report(
             "explanation": "Offer 尚未写明工时、加班频率或调休口径，无法判断实际时间成本。",
             "action": "向直属团队确认日常工时、加班频率与调休方式",
         })
-    if not offer.response_deadline:
+    deadline_already_flagged = any(
+        "response_deadline" in (item.get("field_keys") or [])
+        for item in validation_issues
+    )
+    if not offer.response_deadline and not deadline_already_flagged:
         findings.append({
             "severity": "info",
             "title": "回复期限待确认",
@@ -396,10 +400,20 @@ def _build_decision_axes(*, offer, profile, market, expected_scenario, fact_ledg
 def _build_stance(offer, expected_scenario, fact_ledger, findings, validation_issues) -> dict:
     blockers = [item for item in validation_issues if item["severity"] == "blocking"]
     if blockers:
+        income_blocking = [item for item in blockers if item.get("blocks_income")]
+        if income_blocking:
+            summary = (
+                f"当前有 {len(blockers)} 项事实会改变收入或决定，其中 {len(income_blocking)} 项影响收入，"
+                "收入测算已暂停。先问清楚，不需要现在就做选择。"
+            )
+        else:
+            summary = (
+                f"当前有 {len(blockers)} 项会影响决定的事实待确认（不影响收入测算）。先问清楚，不需要现在就做选择。"
+            )
         return {
             "level": "blocked",
             "label": "先确认关键事实",
-            "summary": f"当前有 {len(blockers)} 项事实会改变收入或决定，相关数值测算已暂停。先问清楚，不需要现在就做选择。",
+            "summary": summary,
         }
     critical_missing = [item for item in fact_ledger["missing"] if item in {"公司", "岗位", "城市", "月薪"}]
     warnings = len([item for item in findings if item["severity"] == "warning"])

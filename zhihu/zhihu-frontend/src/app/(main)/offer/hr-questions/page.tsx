@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { useRouteEntityId } from "@/hooks/useRouteEntityId";
+import { useOfferIdWithLatest } from "@/hooks/useOfferIdWithLatest";
 import { api } from "@/lib/api";
 import { useOfferStore } from "@/stores/offer";
 
@@ -101,7 +101,7 @@ const displayValue = (value: unknown) => value == null || value === "" ? "尚未
 
 export default function HRQuestionsPage() {
   const { offerId: storedOfferId } = useOfferStore();
-  const { id: offerId, ready: offerIdReady } = useRouteEntityId("offerId", storedOfferId);
+  const { id: offerId, ready: offerIdReady } = useOfferIdWithLatest(storedOfferId);
   const router = useRouter();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [confirmations, setConfirmations] = useState<Confirmation[]>([]);

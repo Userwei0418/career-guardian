@@ -160,6 +160,9 @@ def create_integrated_demo_journey(db: Session, user: User) -> dict:
         extraction_confidence=1,
         **offer_data,
     )
+    # Keep the offer status consistent with the seeded "accepted" decision and outcome below;
+    # otherwise /decision shows "正在考虑" next to "Offer 已接受".
+    offer.decision_status = "accepted"
     db.add(offer)
     db.flush()
     offer_evidence = Evidence(
@@ -209,8 +212,8 @@ def create_integrated_demo_journey(db: Session, user: User) -> dict:
             DecisionRecord(
                 event_id=decision.id,
                 decision_type="offer_choice",
-                choice="条件确认后接受 Offer",
-                rationale="薪资位于脱敏市场样本 P50 附近，已向 HR 确认绩效口径。",
+                choice="accepted",
+                rationale="条件确认后接受 Offer：薪资位于脱敏市场样本 P50 附近，已向 HR 确认绩效口径。",
             ),
             Outcome(
                 event_id=decision.id,
