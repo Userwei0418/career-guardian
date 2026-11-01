@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "职护 — 你的职场全方位保障",
-  description: "AI 驱动的职场陪伴与决策辅助平台，陪你把碎片拼成一个能行动的决定。",
+  title: "职护",
+  description: "求职、Offer、合同、工资与成长记录的个人工作台。",
 };
 
 export default function RootLayout({
