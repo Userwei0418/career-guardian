@@ -295,7 +295,7 @@ export default function GrowthWorkspace() {
                         <StarCell label="R · 结果" value={draft.result} />
                       </div>
 
-                      <details className="mt-4 rounded-[10px] border border-[var(--color-border-strong)] bg-white p-4">
+                      <details className="mt-4">
                         <summary className="cursor-pointer text-sm font-medium">补充或修正（全部可选）</summary>
                         <div className="mt-4 grid gap-3 sm:grid-cols-2">
                           <label className="text-xs text-[var(--color-text-secondary)]">情境<textarea rows={3} value={draft.situation} onChange={(event) => updateEventDraft(item, "situation", event.target.value)} className="mt-1 block w-full rounded-[10px] border bg-white px-3 py-2.5 text-sm leading-6" placeholder="当时的背景和问题" /></label>

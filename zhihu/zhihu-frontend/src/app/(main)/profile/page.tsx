@@ -530,7 +530,7 @@ export default function ProfilePage() {
             
             <h3 id="resume-delete-title" className="text-[15px] mt-2 font-semibold">删除 v{resumeToDelete.version_number} · {resumeToDelete.display_name}？</h3>
             <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">只删除这一个简历版本及它的原件。其他简历版本、Offer、目标岗位和模拟面试记录都会保留。</p>
-            <div className="mt-5 rounded-[10px] bg-[var(--color-bg-warm)] p-4 text-sm leading-6 text-[var(--color-text-secondary)]">
+            <div className="mt-5 text-sm leading-6 text-[var(--color-text-secondary)]">
               <p>这份简历生成的岗位匹配分析和投递版草稿会一起删除。</p>
               <p className="mt-2">已保留的目标岗位和模拟面试将改为“未绑定简历”；如果这是当前版本，系统会自动启用最新的剩余版本。</p>
             </div>
@@ -602,20 +602,20 @@ function ResumeDetailDialog({ detail, busy, onClose, onReparse, onOpenOriginal }
         </div>
         {!detail.has_original_file && <p className="mt-3 rounded-[10px] bg-[var(--color-bg-warm)] px-4 py-3 text-sm leading-6 text-[var(--color-primary-dark)]">这是旧逻辑下上传的版本，当时未保留原始文件。现有解析全文已保留并完成 AI 结构化；重新上传后会建立可查看的原件版本。</p>}
 
-        <section className="mt-6 rounded-[10px] bg-[var(--color-bg-warm)] p-5">
+        <section className="mt-6">
           <h3 className="font-medium">职业概况</h3>
           <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-[var(--color-text-secondary)]">{profile.summary || detail.profile_summary || "暂未生成概况"}</p>
           {!!profile.highlights?.length && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-[var(--color-text-secondary)]">{profile.highlights.map((item) => <li key={item}>{item}</li>)}</ul>}
         </section>
 
-        {groups.map((group) => !!group.entries?.length && <section key={group.title} className="mt-6"><h3 className="font-semibold">{group.title}</h3><div className="mt-3 space-y-3">{group.entries.map((entry, index) => <article key={`${entry.title}-${index}`} className="rounded-[10px] border border-[var(--color-border-light)] p-4"><div className="flex flex-wrap items-baseline justify-between gap-2"><p className="font-medium">{entry.title || entry.organization || "未命名经历"}</p><p className="text-xs text-[var(--color-text-muted)]">{entry.period}</p></div>{entry.organization && <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{entry.organization}</p>}{!!entry.highlights?.length && <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-[var(--color-text-secondary)]">{entry.highlights.map((item) => <li key={item}>{item}</li>)}</ul>}</article>)}</div></section>)}
+        {groups.map((group) => !!group.entries?.length && <section key={group.title} className="mt-6"><h3 className="font-semibold">{group.title}</h3><div className="mt-3 space-y-3">{group.entries.map((entry, index) => <article key={`${entry.title}-${index}`} className=""><div className="flex flex-wrap items-baseline justify-between gap-2"><p className="font-medium">{entry.title || entry.organization || "未命名经历"}</p><p className="text-xs text-[var(--color-text-muted)]">{entry.period}</p></div>{entry.organization && <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{entry.organization}</p>}{!!entry.highlights?.length && <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-[var(--color-text-secondary)]">{entry.highlights.map((item) => <li key={item}>{item}</li>)}</ul>}</article>)}</div></section>)}
 
         <section className="mt-6">
           <h3 className="font-semibold">有原文证据的技能</h3>
           <div className="mt-3 flex flex-wrap gap-2">{(profile.skills?.length ? profile.skills : detail.extracted_skills).map((skill) => <span key={skill} className="tag tag-primary">{skill}</span>)}</div>
         </section>
 
-        <details className="mt-6 rounded-[10px] border border-[var(--color-border-light)] p-4">
+        <details className="mt-6">
           <summary className="cursor-pointer font-medium">查看解析全文</summary>
           <pre className="mt-4 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-[10px] bg-[var(--color-bg-subtle)] p-4 font-sans text-sm leading-7 text-[var(--color-text-secondary)]">{detail.content_text}</pre>
         </details>

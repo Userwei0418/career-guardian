@@ -389,9 +389,9 @@ export default function SalaryPage() {
           </div>
         </div>
         <div className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
-          <div className="rounded-[10px] bg-white p-3"><p className="text-[var(--color-text-muted)]">带入基本月薪</p><p className="mt-1 font-semibold">{(sourceOffer.fixed_salary ?? sourceOffer.monthly_salary) == null ? "待手动填写" : `¥${Number(sourceOffer.fixed_salary ?? sourceOffer.monthly_salary).toLocaleString("zh-CN")}`}</p></div>
-          <div className="rounded-[10px] bg-white p-3"><p className="text-[var(--color-text-muted)]">带入浮动收入</p><p className="mt-1 font-semibold">{sourceOffer.variable_salary == null ? "待手动填写" : `¥${Number(sourceOffer.variable_salary).toLocaleString("zh-CN")}/月`}</p></div>
-          <div className="rounded-[10px] bg-white p-3"><p className="text-[var(--color-text-muted)]">带入发薪月数</p><p className="mt-1 font-semibold">{sourceOffer.salary_months == null ? "待手动填写" : `${sourceOffer.salary_months} 薪`}</p></div>
+          <div className=""><p className="text-[var(--color-text-muted)]">带入基本月薪</p><p className="mt-1 font-semibold">{(sourceOffer.fixed_salary ?? sourceOffer.monthly_salary) == null ? "待手动填写" : `¥${Number(sourceOffer.fixed_salary ?? sourceOffer.monthly_salary).toLocaleString("zh-CN")}`}</p></div>
+          <div className=""><p className="text-[var(--color-text-muted)]">带入浮动收入</p><p className="mt-1 font-semibold">{sourceOffer.variable_salary == null ? "待手动填写" : `¥${Number(sourceOffer.variable_salary).toLocaleString("zh-CN")}/月`}</p></div>
+          <div className=""><p className="text-[var(--color-text-muted)]">带入发薪月数</p><p className="mt-1 font-semibold">{sourceOffer.salary_months == null ? "待手动填写" : `${sourceOffer.salary_months} 薪`}</p></div>
         </div>
         <p className="mt-3 text-xs leading-5 text-[var(--color-primary-dark)]">这些是 Offer 档案中的记录值，不等于已经核对。未拆分到餐补、交通、住房或通讯的补贴不会被系统擅自分配。</p>
       </section>}

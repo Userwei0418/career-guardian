@@ -318,7 +318,7 @@ export default function PersonalRecords() {
           
           <h3 id="material-offer-delete-title" className="text-[15px] mt-2 font-semibold">删除“{offerToDelete.name || offerToDelete.company_name || "这份 Offer"}”？</h3>
           <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">这会删除 Offer 档案、条件记录、事实版本和未形成正式决定的分析。删除成功后，它也会从决策中消失。</p>
-          <div className="mt-5 rounded-[10px] bg-[var(--color-bg-warm)] p-4 text-sm leading-6 text-[var(--color-text-secondary)]">
+          <div className="mt-5 text-sm leading-6 text-[var(--color-text-secondary)]">
             <p>简历不会被删除；已上传的 Offer 原件仍保留在“附件版本”中。</p>
             <p className="mt-2">如果已有决定历史、Offer 比较、合同、工资条或后续结果，系统会阻止删除并说明原因。</p>
           </div>
@@ -335,7 +335,7 @@ export default function PersonalRecords() {
           <p className="text-xs font-semibold text-[var(--color-danger)]">合同材料管理</p>
           <h3 id="material-contract-delete-title" className="text-[15px] mt-2 font-semibold">删除“{contractToDelete.display_name || "这份合同"}”？</h3>
           <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">这会删除当前合同档案、审查快照、由本合同产生的守护结论和待办，以及这份合同专属的私有原件。</p>
-          <div className="mt-5 rounded-[10px] bg-[var(--color-bg-warm)] p-4 text-sm leading-6 text-[var(--color-text-secondary)]">
+          <div className="mt-5 text-sm leading-6 text-[var(--color-text-secondary)]">
             <p>关联的 Offer 不会被删除；同一 Offer 下的其他合同材料也不受影响。</p>
             <p className="mt-2 font-medium text-[var(--color-danger)]">删除后无法恢复，请确认这确实是你不再需要的合同记录。</p>
           </div>
@@ -364,7 +364,7 @@ export default function PersonalRecords() {
             </div>
             {salaryDialogMode === "result" ? <SalarySnapshotDetail detail={salaryDetail} /> : <div className="p-6 pt-5 md:p-8 md:pt-5">
               <div className="mx-auto max-w-md rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-bg-warm)] p-5">
-                <div className="rounded-[10px] bg-white p-6 md:p-7">
+                <div className="">
                   <div className="flex items-center justify-between"><div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-primary)] font-semibold text-white">护</span><span className="font-semibold">职护</span></div><span className="text-xs text-[var(--color-text-muted)]">{formatDate(salaryDetail.created_at)}</span></div>
                   
                   <h4 className="mt-2 text-2xl font-semibold">{salaryDetail.city || "当前城市"} · 薪资结果</h4>
@@ -405,7 +405,7 @@ function SalarySnapshotDetail({ detail }: { detail: SalaryCalcDetail }) {
       <section className="rounded-[10px] border border-[var(--color-border-light)] p-5"><p className="text-xs font-semibold text-[var(--color-primary-dark)]">收入与扣款</p><dl className="mt-4 space-y-3 text-sm"><SalaryRow label="基本月薪" value={money(detail.monthly_salary)} /><SalaryRow label="绩效 / 浮动" value={money(detail.performance)} /><SalaryRow label="补贴合计" value={money(sumSubsidies(detail.subsidies))} /><SalaryRow label="五险一金" value={money(insurance?.total)} /><SalaryRow label="个人所得税" value={money(result?.income_tax)} /><SalaryRow label="税前总收入" value={money(result?.total_income)} strong /></dl></section>
       <section className="rounded-[10px] border border-[var(--color-border-light)] p-5"><p className="text-xs font-semibold text-[var(--color-primary-dark)]">一年下来</p><dl className="mt-4 space-y-3 text-sm"><SalaryRow label="税前年收入" value={money(result?.annual?.gross)} /><SalaryRow label="年到手" value={money(detail.result_annual_take_home)} strong /><SalaryRow label="年结余" value={money(result?.annual_savings ?? (monthlySavings == null ? null : monthlySavings * 12))} /><SalaryRow label="公积金双边积累" value={money(result?.annual?.housing_fund_total)} /><SalaryRow label="真实年包估算" value={money(result?.annual?.real_package)} /></dl></section>
     </div>
-    <section className="rounded-[10px] border border-[var(--color-border-light)] p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">生活支出</p><p className="mt-1 text-sm text-[var(--color-text-secondary)]">保存时记录的每月预算</p></div><p className="text-lg font-semibold">{money(livingCost)}</p></div>{costItems.length > 0 ? <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">{costItems.map(([label, value]) => <div key={label} className="rounded-[10px] bg-[var(--color-bg-warm)] p-3"><p className="text-xs text-[var(--color-text-muted)]">{label}</p><p className="mt-1 font-medium">{money(value)}</p></div>)}</div> : <p className="mt-4 text-sm text-[var(--color-text-muted)]">这条较早的记录没有保存逐项生活支出。</p>}</section>
+    <section className="rounded-[10px] border border-[var(--color-border-light)] p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">生活支出</p><p className="mt-1 text-sm text-[var(--color-text-secondary)]">保存时记录的每月预算</p></div><p className="text-lg font-semibold">{money(livingCost)}</p></div>{costItems.length > 0 ? <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">{costItems.map(([label, value]) => <div key={label} className=""><p className="text-xs text-[var(--color-text-muted)]">{label}</p><p className="mt-1 font-medium">{money(value)}</p></div>)}</div> : <p className="mt-4 text-sm text-[var(--color-text-muted)]">这条较早的记录没有保存逐项生活支出。</p>}</section>
     <p className="rounded-[10px] bg-[var(--color-bg-warm)] px-4 py-3 text-xs leading-5 text-[var(--color-text-secondary)]">社保、公积金与个税按保存时的计算口径估算；实际缴费基数、专项扣除和公司福利以当地政策及书面材料为准。</p>
   </div>;
 }
