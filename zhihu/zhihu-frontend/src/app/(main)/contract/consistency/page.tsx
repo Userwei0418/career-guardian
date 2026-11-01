@@ -35,10 +35,10 @@ interface ConsistencyResult {
 }
 
 const statusConfig: Record<string, { label: string; tag: string; icon: string }> = {
-  consistent: { label: "一致", tag: "tag-success", icon: "✅" },
-  vague: { label: "表述不同", tag: "tag-warning", icon: "⚠️" },
-  mismatch: { label: "存在差异", tag: "tag-danger", icon: "❌" },
-  missing: { label: "合同中缺失", tag: "tag-warning", icon: "❓" },
+  consistent: { label: "一致", tag: "tag-success", icon: "" },
+  vague: { label: "表述不同", tag: "tag-warning", icon: "" },
+  mismatch: { label: "存在差异", tag: "tag-danger", icon: "" },
+  missing: { label: "合同中缺失", tag: "tag-warning", icon: "" },
   uncertain: { label: "暂时无法确认", tag: "tag-warning", icon: "?" },
 };
 

@@ -89,7 +89,7 @@ export default function ArticleDrawer({ slug, onClose }: { slug: string | null; 
           {/* 头部 */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--color-border-light)]">
             <div className="flex items-center gap-2">
-              <span className="text-lg">📚</span>
+              <span className="text-lg"></span>
               <span className="text-sm font-semibold text-[var(--color-text-secondary)]">知识学堂</span>
             </div>
             <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-[8px] hover:bg-[var(--color-bg-warm)] transition-colors text-[var(--color-text-muted)]">

@@ -36,14 +36,14 @@ export const PERSONAS: Persona[] = [
   {
     id: "intern",
     title: "实习生专场",
-    icon: "🎓",
+    icon: "",
     hero: "第一段实习，帮你把每一步走明白",
     subtitle: "从找实习到签协议，不再迷茫",
     gradient:"  ",
     tools: [
-      { label: "实习薪资查一查", href:"/salary", icon: "💰", desc: "看看你的实习工资在什么水平" },
-      { label: "实习协议怎么看", href:"/knowledge", icon: "📄", desc: "实习协议、三方、劳动合同的区别" },
-      { label: "面试准备指南", href:"/knowledge", icon: "🎯", desc: "高频面试问题和准备方法" },
+      { label: "实习薪资查一查", href:"/salary", icon: "", desc: "看看你的实习工资在什么水平" },
+      { label: "实习协议怎么看", href:"/knowledge", icon: "", desc: "实习协议、三方、劳动合同的区别" },
+      { label: "面试准备指南", href:"/knowledge", icon: "", desc: "高频面试问题和准备方法" },
     ],
     articles: [
       { slug: "shixi-value", title: "我应该去实习吗" },
@@ -64,14 +64,14 @@ export const PERSONAS: Persona[] = [
   {
     id: "jobseeking",
     title: "找工作专场",
-    icon: "🔍",
+    icon: "",
     hero: "找工作不慌，一步一步来",
     subtitle: "从投简历到选 Offer，陪你做决定",
     gradient:"  ",
     tools: [
-      { label: "两份 Offer 比一比", href:"/offer/compare", icon: "⚖️", desc: "看清楚两份 Offer 的真实差异" },
-      { label: "算算真实到手", href:"/salary", icon: "💰", desc: "税前到税后，算清楚每一步" },
-      { label: "面试要问什么", href:"/knowledge", icon: "🙋", desc: "面试反问环节的高价值问题" },
+      { label: "两份 Offer 比一比", href:"/offer/compare", icon: "", desc: "看清楚两份 Offer 的真实差异" },
+      { label: "算算真实到手", href:"/salary", icon: "", desc: "税前到税后，算清楚每一步" },
+      { label: "面试要问什么", href:"/knowledge", icon: "", desc: "面试反问环节的高价值问题" },
     ],
     articles: [
       { slug: "qiuzhi-guide", title: "求职渠道与时间线" },
@@ -92,14 +92,14 @@ export const PERSONAS: Persona[] = [
   {
     id: "freshgrad",
     title: "应届生专场",
-    icon: "🎯",
+    icon: "",
     hero: "从 Offer 到签约，帮你把每个细节看清楚",
     subtitle: "合同条款、试用期、签约清单，一个都不漏",
     gradient:"  ",
     tools: [
-      { label: "帮我看看合同", href:"/contract/new", icon: "📄", desc: "AI 合同审查 + 说人话解读" },
-      { label: "签约前查一查", href:"/checklist", icon: "✅", desc: "签约前行动清单" },
-      { label: "算算真实年包", href:"/salary", icon: "💰", desc: "公积金、补贴、年终奖全算上" },
+      { label: "帮我看看合同", href:"/contract/new", icon: "", desc: "AI 合同审查 + 说人话解读" },
+      { label: "签约前查一查", href:"/checklist", icon: "", desc: "签约前行动清单" },
+      { label: "算算真实年包", href:"/salary", icon: "", desc: "公积金、补贴、年终奖全算上" },
     ],
     articles: [
       { slug: "xieyi-vs-hetong", title: "实习协议 vs 三方 vs 劳动合同" },
@@ -122,14 +122,14 @@ export const PERSONAS: Persona[] = [
   {
     id: "working",
     title: "在职专场",
-    icon: "💼",
+    icon: "",
     hero: "工作了一段时间，该算算自己的账了",
     subtitle: "工资条、五险一金、攒钱计划，心里有数",
     gradient:"  ",
     tools: [
-      { label: "核对工资条", href:"/payslip", icon: "🧾", desc: "检查工资有没有算错" },
-      { label: "算算到手多少", href:"/salary", icon: "💰", desc: "五险一金和个税明细" },
-      { label: "财务规划", href:"/finance", icon: "🏦", desc: "养老金、医保、公积金估算" },
+      { label: "核对工资条", href:"/payslip", icon: "", desc: "检查工资有没有算错" },
+      { label: "算算到手多少", href:"/salary", icon: "", desc: "五险一金和个税明细" },
+      { label: "财务规划", href:"/finance", icon: "", desc: "养老金、医保、公积金估算" },
     ],
     articles: [
       { slug: "wuxianyijin", title: "五险一金到底是什么" },

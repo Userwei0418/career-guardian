@@ -40,7 +40,7 @@ const careerStages: CareerStageDefinition[] = [
     id: "school",
     key: "在校阶段",
     label: "在校阶段",
-    icon: "📚",
+    icon: "",
     description: "认识岗位，也慢慢认识自己",
     care: "不用急着追上别人的时间表。先知道自己愿意尝试什么，也是一种扎实的准备。",
     tools: [
@@ -52,7 +52,7 @@ const careerStages: CareerStageDefinition[] = [
     id: "job-hunting",
     key: "求职阶段",
     label: "求职阶段",
-    icon: "🔍",
+    icon: "",
     description: "找方向、做准备，也照顾好自己的节奏",
     care: "等待和拒绝并不等于能力被否定。把可控的一步做好，已经是在向前走。",
     tools: [
@@ -64,7 +64,7 @@ const careerStages: CareerStageDefinition[] = [
     id: "signing",
     key: "签约阶段",
     label: "签约阶段",
-    icon: "📝",
+    icon: "",
     description: "在答应之前，把承诺和边界看清楚",
     care: "谨慎不是犹豫。愿意花时间弄懂条款，是在认真保护未来的自己。",
     tools: [
@@ -76,7 +76,7 @@ const careerStages: CareerStageDefinition[] = [
     id: "onboarding",
     key: "入职阶段",
     label: "入职阶段",
-    icon: "🏙️",
+    icon: "",
     description: "安顿生活，也给适应新环境留一点时间",
     care: "刚开始不熟练很正常。先把生活和工作的基本盘安顿好，不必第一天就证明所有能力。",
     tools: [
@@ -88,7 +88,7 @@ const careerStages: CareerStageDefinition[] = [
     id: "finance",
     key: "理财阶段",
     label: "理财阶段",
-    icon: "💰",
+    icon: "",
     description: "让收入慢慢变成生活里的确定感",
     care: "储蓄不是竞赛。先为意外留出缓冲，再谈更远的目标，也完全来得及。",
     tools: [
@@ -100,7 +100,7 @@ const careerStages: CareerStageDefinition[] = [
     id: "growth",
     key: "跳槽成长",
     label: "跳槽/成长",
-    icon: "🔄",
+    icon: "",
     description: "回看积累，再决定下一段路怎么走",
     care: "成长不只发生在升职和跳槽时，也发生在你越来越懂得自己擅长什么、在意什么。",
     tools: [
@@ -159,7 +159,7 @@ export default function CareerStageCompanion({ articles, currentStage, loadFaile
               className={`min-w-[9.25rem] flex-1 rounded-[10px] border px-3 py-3 text-left transition-colors ${confirmed ? "border-[var(--color-primary)]/35 bg-[var(--color-primary-light)]" : "border-[var(--color-border-light)] bg-[var(--color-bg)] hover:border-[var(--color-primary)]/25"}`}
             >
               <span className="flex items-center justify-between gap-2">
-                <span aria-hidden="true">{stage.icon}</span>
+                <span aria-hidden="true">{stage.id}</span>
                 <small className="text-[0.65rem] text-[var(--color-text-muted)]">{loadFailed ? "未读取" : count == null ? "读取中" : `${count} 篇`}</small>
               </span>
               <strong className="mt-2 block text-sm text-[var(--color-text)]">{stage.label}</strong>
@@ -177,7 +177,7 @@ export default function CareerStageCompanion({ articles, currentStage, loadFaile
           return (
             <section key={stage.key} id={`career-stage-${stage.id}`} className="relative scroll-mt-28 pb-11 last:pb-2" aria-labelledby={`career-stage-heading-${stage.id}`}>
               <div className="flex items-start gap-4">
-                <span className={`relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] border-2 bg-white text-xl  ${confirmed ? "border-[var(--color-primary)]" : "border-[var(--color-border-light)]"}`} aria-hidden="true">{stage.icon}</span>
+                <span className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-white font-num text-sm ${confirmed ? "border-[var(--color-primary)]" : "border-[var(--color-border-light)]"}`} aria-hidden="true">{stage.icon}</span>
                 <div className="min-w-0 flex-1 pt-0.5">
                   <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
                     <div>

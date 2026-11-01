@@ -7,9 +7,9 @@ import TermTooltip from "@/components/ui/TermTooltip";
 type Tab = "pension" | "medical" | "housing";
 
 const TABS: { key: Tab; label: string; icon: string }[] = [
-  { key: "pension", label: "养老金估算", icon: "🏛️" },
-  { key: "medical", label: "医保退休", icon: "🏥" },
-  { key: "housing", label: "公积金账户", icon: "🏦" },
+  { key: "pension", label: "养老金估算", icon: "" },
+  { key: "medical", label: "医保退休", icon: "" },
+  { key: "housing", label: "公积金账户", icon: "" },
 ];
 
 const CITIES = ["北京", "上海", "广州", "深圳", "杭州", "成都", "武汉", "南京", "西安", "长沙"];
@@ -211,7 +211,7 @@ function PensionTab() {
               </div>
               {!r.is_enough && (
                 <div className="mt-3 p-3 rounded-[10px] bg-[var(--color-bg-warm)] text-sm text-[var(--color-danger)]">
-                  ⚠️ 缴费年限不足最低要求（{r.min_required_years} 年），退休后可能无法领取养老金
+                  缴费年限不足最低要求（{r.min_required_years} 年），退休后可能无法领取养老金
                 </div>
               )}
             </div>
@@ -219,7 +219,7 @@ function PensionTab() {
             {/* 说明 */}
             <div className="card bg-[var(--color-bg-warm)]">
               <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
-                💡 以上估算基于：社平工资年增长 3%、你的工资年增长 5%、个人账户记账利率 3%。
+                以上估算基于：社平工资年增长 3%、你的工资年增长 5%、个人账户记账利率 3%。
                 实际养老金受政策调整、缴费基数变化等因素影响，仅供参考。
                 国际劳工组织建议替代率 55% 以上才能维持退休前生活水平。
               </p>
@@ -318,7 +318,7 @@ function MedicalTab() {
               </p>
               <p className="text-sm mt-2">
                 {r.is_enough
-                  ? `你计划缴 ${r.contribution_years} 年，✅ 满足要求`
+                  ? `你计划缴 ${r.contribution_years} 年，满足要求`
                   : `你计划缴 ${r.contribution_years} 年，还差 ${r.remaining_years} 年`
                 }
               </p>
@@ -339,7 +339,7 @@ function MedicalTab() {
                 </div>
               </div>
               <p className="text-xs text-[var(--color-text-muted)] mt-3">
-                💡 退休后报销比例通常比在职高 10% 左右，这是坚持缴医保的好处之一。
+                退休后报销比例通常比在职高 10% 左右，这是坚持缴医保的好处之一。
               </p>
             </div>
 
@@ -351,13 +351,13 @@ function MedicalTab() {
                 <StatCard label="20年累计" value={`¥${r.account_balance.toLocaleString()}`} sub="可用于门诊/药店" />
               </div>
               <p className="text-xs text-[var(--color-text-muted)] mt-3">
-                💡 退休后医保个人账户由统筹基金按月划入，金额固定，不再与个人缴费挂钩。
+                退休后医保个人账户由统筹基金按月划入，金额固定，不再与个人缴费挂钩。
               </p>
             </div>
 
             {!r.is_enough && (
               <div className="card bg-[var(--color-bg-warm)]">
-                <p className="text-sm text-[var(--color-danger)] font-medium">⚠️ 缴费年限不足</p>
+                <p className="text-sm text-[var(--color-danger)] font-medium">缴费年限不足</p>
                 <p className="text-sm text-[var(--color-text-secondary)] mt-1">
                   {r.city}医保最低需缴 {r.min_years} 年，你计划缴 {r.contribution_years} 年，还差 {r.remaining_years} 年。
                   退休时如不满足，可能需要一次性补缴或继续按月缴费。
@@ -453,7 +453,7 @@ function HousingTab() {
                 <StatCard label="10 年后" value={`¥${r.balance_10y.toLocaleString()}`} accent />
               </div>
               <p className="text-xs text-[var(--color-text-muted)] mt-3">
-                💡 按年利率 1.5% 复利计算。公积金利息虽不高，但双边缴存相当于强制储蓄。
+                按年利率 1.5% 复利计算。公积金利息虽不高，但双边缴存相当于强制储蓄。
               </p>
             </div>
 
@@ -464,8 +464,7 @@ function HousingTab() {
                 {r.withdrawal_rules.map((rule, i) => (
                   <div key={i} className="card-inner">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-base">{["🏠", "🏡", "💳", "🚪", "🏛️"][i]}</span>
-                      <span className="font-medium text-sm">{rule.scene}</span>
+                                            <span className="font-medium text-sm">{rule.scene}</span>
                     </div>
                     <p className="text-xs text-[var(--color-text-muted)]">条件：{rule.condition}</p>
                     <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">额度：{rule.amount}</p>
@@ -509,7 +508,7 @@ export default function FinancePage() {
                 ? "bg-[var(--color-primary-light)] border-2 border-[var(--color-primary)] text-[var(--color-primary-dark)]"
                 : "bg-[var(--color-bg-warm)] border-2 border-transparent hover:border-[var(--color-border)] text-[var(--color-text-secondary)]"
             }`}>
-            <span className="mr-1.5">{t.icon}</span>
+            
             {t.label}
           </button>
         ))}

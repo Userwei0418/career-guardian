@@ -52,9 +52,8 @@ export default function WelcomePage() {
       <div className="w-full max-w-md px-6">
         {/* 品牌 */}
         <div className="text-center mb-8">
-          <span className="text-[28px]">🛡️</span>
-          <h1 className="text-2xl font-bold text-[var(--color-primary)] mt-2">职护</h1>
-          <p className="text-sm text-[var(--color-text-secondary)] mt-1">你的职场全方位保障</p>
+                    <h1 className="text-2xl font-bold text-[var(--color-primary)] mt-2">职护</h1>
+          <p className="text-sm text-[var(--color-text-secondary)] mt-1">求职、合同与工资记录</p>
         </div>
 
         {/* 登录/注册卡片 */}

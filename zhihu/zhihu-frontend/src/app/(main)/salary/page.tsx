@@ -117,7 +117,7 @@ function Bar({ value, max, color, label, amount }: { value: number; max: number;
 function InputRow({ label, value, onChange, icon, suffix }: { label: React.ReactNode; value: number; onChange: (v: number) => void; icon: string; suffix?: string }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-base w-6">{icon}</span>
+      {icon ? <span className="w-6 text-base">{icon}</span> : null}
       <span className="text-xs text-[var(--color-text-muted)] w-12 shrink-0">{label}</span>
       <input type="number" value={value} onChange={e => onChange(Number(e.target.value))}
         className="flex-1 px-2 py-1.5 rounded-[8px] border border-[var(--color-border)] bg-white text-sm text-right focus:outline-none focus:border-[var(--color-primary)] transition-colors" />
@@ -410,9 +410,9 @@ export default function SalaryPage() {
                   {cityNames.map(c => <option key={c}>{c}</option>)}
                 </select>
               </div>
-              <InputRow label="基本月薪" value={salary} onChange={setSalary} icon="💰" suffix="元" />
-              <InputRow label={<TermTooltip term="绩效工资">绩效工资</TermTooltip>} value={performance} onChange={setPerformance} icon="📊" suffix="元" />
-              <InputRow label={<TermTooltip term="年终奖">年终奖</TermTooltip>} value={bonusMonths} onChange={setBonusMonths} icon="🎁" suffix="月" />
+              <InputRow label="基本月薪" value={salary} onChange={setSalary} icon="" suffix="元" />
+              <InputRow label={<TermTooltip term="绩效工资">绩效工资</TermTooltip>} value={performance} onChange={setPerformance} icon="" suffix="元" />
+              <InputRow label={<TermTooltip term="年终奖">年终奖</TermTooltip>} value={bonusMonths} onChange={setBonusMonths} icon="" suffix="月" />
             </div>
           </div>
 
@@ -427,10 +427,10 @@ export default function SalaryPage() {
             </button>
             {showSubsidies && (
               <div className="space-y-3 mt-3">
-                <InputRow label="餐补" value={mealSubsidy} onChange={setMealSubsidy} icon="🍜" suffix="元" />
-                <InputRow label="交通补贴" value={transportSubsidy} onChange={setTransportSubsidy} icon="🚇" suffix="元" />
-                <InputRow label="住房补贴" value={housingSubsidy} onChange={setHousingSubsidy} icon="🏠" suffix="元" />
-                <InputRow label="通讯补贴" value={communicationSubsidy} onChange={setCommunicationSubsidy} icon="📱" suffix="元" />
+                <InputRow label="餐补" value={mealSubsidy} onChange={setMealSubsidy} icon="" suffix="元" />
+                <InputRow label="交通补贴" value={transportSubsidy} onChange={setTransportSubsidy} icon="" suffix="元" />
+                <InputRow label="住房补贴" value={housingSubsidy} onChange={setHousingSubsidy} icon="" suffix="元" />
+                <InputRow label="通讯补贴" value={communicationSubsidy} onChange={setCommunicationSubsidy} icon="" suffix="元" />
                 <p className="text-xs text-[var(--color-text-muted)]">补贴计入税前总收入，参与五险一金和个税计算</p>
               </div>
             )}
@@ -461,7 +461,7 @@ export default function SalaryPage() {
                 {/* 补充公积金滑块 */}
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-xs text-[var(--color-text-muted)]">💎 <TermTooltip term="补充公积金">补充公积金</TermTooltip></span>
+                    <span className="text-xs text-[var(--color-text-muted)]"><TermTooltip term="补充公积金">补充公积金</TermTooltip></span>
                     <span className="text-sm font-semibold">{supplementaryHousing > 0 ? `${supplementaryHousing}%` : "未缴纳"}</span>
                   </div>
                   <input type="range" min={0} max={5} step={1} value={supplementaryHousing}
@@ -475,7 +475,7 @@ export default function SalaryPage() {
                 {/* 补充医疗保险 */}
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-xs text-[var(--color-text-muted)]">🏥 <TermTooltip term="补充医疗保险">补充医疗保险</TermTooltip></span>
+                    <span className="text-xs text-[var(--color-text-muted)]"><TermTooltip term="补充医疗保险">补充医疗保险</TermTooltip></span>
                     <span className="text-sm font-semibold">{supplementaryMedical > 0 ? `¥${supplementaryMedical}/月` : "未缴纳"}</span>
                   </div>
                   <input type="range" min={0} max={500} step={10} value={supplementaryMedical}
@@ -523,7 +523,7 @@ export default function SalaryPage() {
                 {/* 专项附加扣除 */}
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-xs text-[var(--color-text-muted)]">📑 <TermTooltip term="专项附加扣除">专项附加扣除</TermTooltip></span>
+                    <span className="text-xs text-[var(--color-text-muted)]"><TermTooltip term="专项附加扣除">专项附加扣除</TermTooltip></span>
                     <span className="text-sm font-semibold">{specialDeduction > 0 ? `¥${specialDeduction}` : "未设置"}</span>
                   </div>
                   <input type="range" min={0} max={5000} step={100} value={specialDeduction}
@@ -549,13 +549,13 @@ export default function SalaryPage() {
             </button>
             {showCostDetail ? (
               <div className="space-y-3 mt-3">
-                <InputRow label="房租" value={rent} onChange={setRent} icon="🏠" suffix="元" />
-                <InputRow label="餐饮" value={food} onChange={setFood} icon="🍜" suffix="元" />
-                <InputRow label="交通" value={transport} onChange={setTransport} icon="🚇" suffix="元" />
-                <InputRow label="水电燃气" value={utilities} onChange={setUtilities} icon="💡" suffix="元" />
-                <InputRow label="通讯网费" value={communication} onChange={setCommunication} icon="📱" suffix="元" />
-                <InputRow label="日用购物" value={daily} onChange={setDaily} icon="🛒" suffix="元" />
-                <InputRow label="社交娱乐" value={entertainment} onChange={setEntertainment} icon="🎮" suffix="元" />
+                <InputRow label="房租" value={rent} onChange={setRent} icon="" suffix="元" />
+                <InputRow label="餐饮" value={food} onChange={setFood} icon="" suffix="元" />
+                <InputRow label="交通" value={transport} onChange={setTransport} icon="" suffix="元" />
+                <InputRow label="水电燃气" value={utilities} onChange={setUtilities} icon="" suffix="元" />
+                <InputRow label="通讯网费" value={communication} onChange={setCommunication} icon="" suffix="元" />
+                <InputRow label="日用购物" value={daily} onChange={setDaily} icon="" suffix="元" />
+                <InputRow label="社交娱乐" value={entertainment} onChange={setEntertainment} icon="" suffix="元" />
               </div>
             ) : (
               <p className="text-xs text-[var(--color-text-muted)] mt-2">{city}生活成本参考，展开可逐项调整</p>
@@ -647,7 +647,7 @@ export default function SalaryPage() {
           {r && r.bonus.amount > 0 && (
             <div className="card">
               <button onClick={() => setShowBonusDetail(!showBonusDetail)} className="flex items-center justify-between w-full mb-3">
-                <h2 className="text-sm font-semibold text-[var(--color-text-secondary)]">🎁 年终奖计税优化</h2>
+                <h2 className="text-sm font-semibold text-[var(--color-text-secondary)]">年终奖计税优化</h2>
                 <span className="text-xs text-[var(--color-text-muted)]">{showBonusDetail ? "▲" : "▼"}</span>
               </button>
               <div className="card-inner flex justify-between text-sm mb-3">
@@ -669,7 +669,7 @@ export default function SalaryPage() {
                     </div>
                   </div>
                   <div className="p-3 rounded-[10px] bg-[var(--color-primary-soft)] text-sm text-center">
-                    💡 建议 <strong>{r.bonus.recommendation}</strong>，可少缴 ¥{Math.abs(r.bonus.tax_separate - r.bonus.tax_combined).toLocaleString()} 税
+                    建议 <strong>{r.bonus.recommendation}</strong>，可少缴 ¥{Math.abs(r.bonus.tax_separate - r.bonus.tax_combined).toLocaleString()} 税
                   </div>
                 </div>
               )}
@@ -732,7 +732,7 @@ export default function SalaryPage() {
            保存本次计算
         </button>
         <button type="button" onClick={() => { setShowSaved(!showSaved); if (!showSaved) void loadSaved(); }} className="btn-secondary w-full px-6 py-2 text-sm sm:w-auto">
-          📋 我的计算记录 {savedCalcs.length > 0 && `(${savedCalcs.length})`}
+          我的计算记录 {savedCalcs.length > 0 && `(${savedCalcs.length})`}
         </button>
       </div>
       {saveFeedback && <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] px-5 py-4 text-sm text-[var(--color-primary-dark)]" role="status"><div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center"><span>{saveFeedback}</span>{sourceOffer && <Link href={`/decision#offer-${sourceOffer.id}`} className="shrink-0 font-semibold hover:underline">去决策守护查看 →</Link>}</div></div>}

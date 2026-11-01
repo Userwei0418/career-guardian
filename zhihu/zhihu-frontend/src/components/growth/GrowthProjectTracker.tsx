@@ -1545,7 +1545,7 @@ export default function GrowthProjectTracker() {
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs leading-5 text-[var(--color-text-muted)]">Agent 只提出对目标的影响建议；工作线归属、进展变化和下次跟进由你最后确认。</p>
             <div className="flex items-center gap-3">
-              <span className="hidden text-xs text-[var(--color-primary-dark)] sm:inline">⌘ / Ctrl + Enter</span>
+              <span className="hidden text-xs text-[var(--color-primary-dark)] sm:inline">/ Ctrl + Enter</span>
               <button disabled={materialBusy || !content.trim()} className="btn-primary min-w-44 disabled:opacity-40">{materialBusy
                 ? submissionMode === "analyze" ? "正在分析项目影响…" : "正在暂存材料…"
                 : submissionMode === "analyze" ? "分析它对项目的影响" : submissionMode === "project_pending" ? "暂存到项目，稍后分析" : "暂存待归位"}</button>

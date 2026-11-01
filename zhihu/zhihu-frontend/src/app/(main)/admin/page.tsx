@@ -662,7 +662,7 @@ export default function AdminPage() {
   if (!isAdmin) {
     return (
       <div className="max-w-2xl mx-auto text-center py-20">
-        <p className="text-[28px] mb-4">🔒</p>
+        <p className="text-[28px] mb-4"></p>
         <p className="text-lg font-medium text-[var(--color-text-secondary)]">需要管理员权限</p>
         <Link href="/today" className="btn-primary text-sm py-2 px-6 mt-6 inline-block">返回首页</Link>
       </div>
@@ -670,14 +670,14 @@ export default function AdminPage() {
   }
 
   const navItems = [
-    { key: "users" as const, icon: "👥", label: "用户管理" },
+    { key: "users" as const, icon: "", label: "用户管理" },
     { key: "companies" as const, icon: "▣", label: "公司管理" },
     { key: "schools" as const, icon: "▤", label: "学校管理" },
     { key: "jobs" as const, icon: "◎", label: "职位管理" },
     { key: "market" as const, icon: "◫", label: "数据采集" },
     { key: "gate" as const, icon: "◇", label: "数据准入" },
-    { key: "rules" as const, icon: "📋", label: "审查规则" },
-    { key: "ai" as const, icon: "✦", label: "服务配置" },
+    { key: "rules" as const, icon: "", label: "审查规则" },
+    { key: "ai" as const, icon: "", label: "服务配置" },
   ];
 
   return <div className="mx-auto flex max-w-[1600px] flex-col gap-5 lg:flex-row lg:items-start">
@@ -687,7 +687,7 @@ export default function AdminPage() {
         {!navCollapsed && <div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">ADMIN</p><h1 className="mt-1 text-xl font-semibold">管理后台</h1></div>}
         <button type="button" onClick={() => setNavCollapsed(!navCollapsed)} aria-label={navCollapsed ? "展开管理导航" : "收起管理导航"} title={navCollapsed ? "展开导航" : "收起导航"} className="ml-auto grid h-9 w-9 place-items-center rounded-[10px] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)]">{navCollapsed ? "→" : "←"}</button>
       </div>
-      <nav className="flex gap-2 overflow-x-auto lg:flex-col" aria-label="管理后台导航">{navItems.map((item) => <button key={item.key} type="button" onClick={() => setTab(item.key)} title={navCollapsed ? item.label : undefined} className={`flex shrink-0 items-center gap-3 rounded-[10px] px-3 py-3 text-left text-sm font-medium transition-colors ${tab === item.key ? "bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)]"} ${navCollapsed ? "lg:justify-center" : ""}`}><span aria-hidden>{item.icon}</span>{!navCollapsed && <span>{item.label}</span>}</button>)}</nav>
+      <nav className="flex gap-2 overflow-x-auto lg:flex-col" aria-label="管理后台导航">{navItems.map((item) => <button key={item.key} type="button" onClick={() => setTab(item.key)} title={navCollapsed ? item.label : undefined} className={`flex shrink-0 items-center gap-3 rounded-[10px] px-3 py-3 text-left text-sm font-medium transition-colors ${tab === item.key ? "bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)]"} ${navCollapsed ? "lg:justify-center" : ""}`}>{navCollapsed && <span aria-hidden>{item.label.slice(0, 1)}</span>}{!navCollapsed && <span>{item.label}</span>}</button>)}</nav>
     </aside>
     <main className="min-w-0 flex-1">{tab === "users" ? <UsersTab /> : tab === "companies" ? <CompanyManagementTab /> : tab === "schools" ? <SchoolManagementTab onOpenCollection={() => setTab("market")} /> : tab === "jobs" ? <JobManagementTab /> : tab === "rules" ? <RulesTab /> : tab === "market" ? <MarketDataTab /> : tab === "gate" ? <QualityGateTab /> : <AIConfigurationTab />}</main>
   </div>;

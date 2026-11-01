@@ -88,7 +88,7 @@ export default function ChecklistPage() {
 
       {allMustDone && items.length > 0 && (
         <div className="card bg-[var(--color-primary-soft)] text-center">
-          <p className="text-[var(--color-success)] font-medium text-lg mb-1">关键事项已经确认完成 🎉</p>
+          <p className="text-[var(--color-success)] font-medium text-lg mb-1">关键事项已经确认完成 </p>
           <p className="text-sm text-[var(--color-text-secondary)]">记得保存 Offer、合同和沟通记录。</p>
         </div>
       )}

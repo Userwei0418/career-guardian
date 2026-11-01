@@ -292,7 +292,7 @@ export default function ContractNewPage() {
                 placeholder="把劳动合同、实习协议、竞业协议或相关条款粘贴在这里……"
                 className="mt-2 min-h-72 w-full resize-y rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg-warm)]/30 p-4 font-normal leading-7 outline-none focus:border-[var(--color-primary)]"
               />
-              <span className="mt-2 block text-xs font-normal text-[var(--color-text-muted)]">至少 50 个字；⌘/Ctrl + Enter 可直接开始审查。</span>
+              <span className="mt-2 block text-xs font-normal text-[var(--color-text-muted)]">至少 50 个字；/Ctrl + Enter 可直接开始审查。</span>
             </label>
           )}
 

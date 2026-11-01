@@ -14,11 +14,10 @@ export default function PersonaPage() {
   return (
     <div className="space-y-8">
       {/* Hero */}
-      <section className={`-mx-6 -mt-8 px-6 pt-10 pb-8  ${persona.gradient}`}>
+      <section className={`-mx-6 -mt-8 px-6 pt-10 pb-8  bg-[var(--color-bg-subtle)] border-b border-[var(--color-border)]`}>
         <div className="max-w-3xl">
           <div className="flex items-center gap-3 mb-3">
-            <span className="text-[28px]">{persona.icon}</span>
-            <span className="text-sm font-medium text-[var(--color-primary)] bg-white px-3 py-1 rounded-full">
+                        <span className="text-sm font-medium text-[var(--color-primary)] bg-white px-3 py-1 rounded-full">
               {persona.title}
             </span>
           </div>
@@ -30,7 +29,7 @@ export default function PersonaPage() {
       {/* 马上用 — 工具入口 */}
       <section>
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <span>⚡</span> 马上用
+          <span></span> 马上用
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {persona.tools.map((tool) => (
@@ -54,7 +53,7 @@ export default function PersonaPage() {
       {/* 推荐阅读 */}
       <section>
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <span>📖</span> 推荐阅读
+          <span></span> 推荐阅读
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {persona.articles.map((article) => (
@@ -79,7 +78,7 @@ export default function PersonaPage() {
       {/* 我的旅程 — 这个阶段的关键节点 */}
       <section>
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <span>🗺️</span> 这个阶段的关键节点
+          <span></span> 这个阶段的关键节点
         </h2>
         <div className="relative pl-6 space-y-3">
           <div className="absolute left-2 top-2 bottom-2 w-0.5 bg-[var(--color-border)]" />
@@ -125,10 +124,10 @@ export default function PersonaPage() {
         </div>
       </section>
 
-      {/* 💡 你知道吗 */}
+      {/* 你知道吗 */}
       <section className="card border-[var(--color-primary)]/10">
         <div className="flex items-start gap-3">
-          <span className="text-2xl">💡</span>
+          <span className="text-2xl"></span>
           <div>
             <p className="text-xs font-semibold text-[var(--color-primary)] mb-1">{persona.tipLabel}</p>
             <p className="text-sm text-[var(--color-text)] leading-relaxed">{persona.tip}</p>
@@ -146,7 +145,7 @@ export default function PersonaPage() {
               href={`/persona/${p.id}`}
               className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[var(--color-border-light)] hover:border-[var(--color-primary)]/30 transition-all text-sm"
             >
-              <span>{p.icon}</span>
+              
               <span className="text-[var(--color-text-secondary)]">{p.title}</span>
             </Link>
           ))}

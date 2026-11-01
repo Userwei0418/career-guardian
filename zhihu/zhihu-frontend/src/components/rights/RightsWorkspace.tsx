@@ -141,14 +141,12 @@ export default function RightsWorkspace() {
               <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">不用整理，也不用先关联 Offer。合同原文会和审查结果一起保存，之后随时可以回来查看。</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Link href="/contract/new?mode=upload" className="rounded-[10px] border border-[var(--color-primary)]/30 bg-[var(--color-primary-light)] p-5 transition hover:-translate-y-0.5">
-                <span className="text-2xl" aria-hidden>↑</span>
-                <h3 className="mt-5 font-semibold">上传文件</h3>
+              <Link href="/contract/new?mode=upload" className="rounded-[10px] border border-[var(--color-primary)]/30 bg-[var(--color-primary-light)] p-5 transition-colors">
+                                <h3 className="font-semibold">上传文件</h3>
                 <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">适合 PDF、Word 和 TXT</p>
               </Link>
-              <Link href="/contract/new?mode=paste" className="rounded-[10px] border border-[var(--color-border-light)] p-5 transition hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30">
-                <span className="text-2xl" aria-hidden>⌘</span>
-                <h3 className="mt-5 font-semibold">粘贴文字</h3>
+              <Link href="/contract/new?mode=paste" className="rounded-[10px] border border-[var(--color-border-light)] p-5 transition-colors hover:border-[var(--color-primary)]/30">
+                                <h3 className="font-semibold">粘贴文字</h3>
                 <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">适合微信、邮件里的合同内容</p>
               </Link>
             </div>

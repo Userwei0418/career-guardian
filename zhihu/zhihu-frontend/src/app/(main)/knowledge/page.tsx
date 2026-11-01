@@ -24,14 +24,14 @@ const categoryOrder = [
 ];
 
 const categoryIcons: Record<string, string> = {
-  "新手必知": "📘",
-  "看懂薪资": "💡",
-  "在校阶段": "📚",
-  "求职阶段": "🔍",
-  "签约阶段": "📝",
-  "入职阶段": "🏙️",
-  "理财阶段": "💰",
-  "跳槽成长": "🔄",
+  "新手必知": "",
+  "看懂薪资": "",
+  "在校阶段": "",
+  "求职阶段": "",
+  "签约阶段": "",
+  "入职阶段": "",
+  "理财阶段": "",
+  "跳槽成长": "",
 };
 
 export default function KnowledgePage() {
@@ -97,7 +97,7 @@ export default function KnowledgePage() {
     <div className="space-y-8">
       {/* 头部 */}
       <div>
-        <h1 className="text-2xl font-semibold mb-2">📚 知识学堂</h1>
+        <h1 className="text-2xl font-semibold mb-2">知识学堂</h1>
         <p className="text-[var(--color-text-secondary)]">
           职场里的那些事，我们帮你一篇篇讲清楚
         </p>
@@ -141,7 +141,7 @@ export default function KnowledgePage() {
                 : "bg-[var(--color-bg-warm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-light)]"
             }`}
           >
-            {categoryIcons[cat] || "📄"} {cat}
+            {cat}
           </button>
         ))}
       </div>
@@ -159,7 +159,7 @@ export default function KnowledgePage() {
       {sortedCategories.map((category) => (
         <div key={category}>
           <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <span>{categoryIcons[category] || "📄"}</span>
+            
             {category}
             <span className="text-sm font-normal text-[var(--color-text-muted)]">({grouped[category].length})</span>
           </h2>
@@ -202,7 +202,7 @@ export default function KnowledgePage() {
       {/* 空状态 */}
       {sortedCategories.length === 0 && !loading && (
         <div className="text-center py-16 text-[var(--color-text-muted)]">
-          <p className="text-[28px] mb-4">📭</p>
+          <p className="text-[28px] mb-4"></p>
           <p>没有找到匹配的文章</p>
         </div>
       )}

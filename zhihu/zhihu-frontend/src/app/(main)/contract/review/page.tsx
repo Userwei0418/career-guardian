@@ -492,7 +492,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
               <label htmlFor="contract-follow-up" className="sr-only">继续追问这段条款</label>
               <textarea id="contract-follow-up" value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={(event) => { if ((event.metaKey || event.ctrlKey) && event.key === "Enter") void sendQuestion(); }} rows={3} maxLength={600} placeholder="比如：这里没写具体日期，会影响什么？我还要对照哪一段？" className="w-full resize-none rounded-[10px] border border-[var(--color-border-light)] px-4 py-3 text-sm outline-none focus:border-[var(--color-primary)]" />
               <div className="mt-3 flex items-center justify-between gap-3">
-                <span className="text-xs text-[var(--color-text-muted)]">⌘ / Ctrl + Enter 发送</span>
+                <span className="text-xs text-[var(--color-text-muted)]">/ Ctrl + Enter 发送</span>
                 <button type="button" onClick={() => void sendQuestion()} disabled={historyLoading || sending || question.trim().length < 2} className="btn-primary px-5 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50">{sending ? "回答中…" : "发送问题"}</button>
               </div>
             </div>
