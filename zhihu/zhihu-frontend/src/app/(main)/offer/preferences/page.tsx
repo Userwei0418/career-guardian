@@ -192,7 +192,7 @@ export default function OfferPreferencesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 pb-12">
+    <div className="w-full space-y-4 pb-12">
       <StepProgress current={3} total={3} labels={["放入 Offer", "核对事实", "说清底线"]} />
 
       <header className="grid gap-5 md:grid-cols-[1fr_18rem] md:items-center">

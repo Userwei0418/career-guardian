@@ -129,12 +129,12 @@ export default function OfferComparePage() {
     window.setTimeout(() => document.getElementById("comparison-builder")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   };
 
-  if (loading) return <div className="mx-auto max-w-6xl space-y-5" aria-label="正在读取 Offer 决策档案"><div className="h-8 w-40 animate-pulse rounded-full bg-white" /><div className="h-72 animate-pulse rounded-[10px] bg-white" /><div className="h-48 animate-pulse rounded-[10px] bg-white" /></div>;
+  if (loading) return <div className="w-full space-y-5" aria-label="正在读取 Offer 决策档案"><div className="h-8 w-40 animate-pulse rounded-full bg-white" /><div className="h-72 animate-pulse rounded-[10px] bg-white" /><div className="h-48 animate-pulse rounded-[10px] bg-white" /></div>;
   if (error && offers.length === 0) return <div className="mx-auto max-w-3xl"><section className="text-center"><h1 className="text-2xl mt-1 font-bold leading-[34px]">比较档案暂时没有读出来</h1><p className="mx-auto mt-2 max-w-xl text-[var(--color-text-secondary)] text-sm">{error}。这次读取失败不会创建或覆盖比较记录。</p><div className="mt-7 flex flex-wrap justify-center gap-3"><button type="button" onClick={() => window.location.reload()} className="btn-primary">重新读取</button><Link href="/decision" className="btn-secondary">返回决策首页</Link></div></section></div>;
   if (offers.length < 2) return <div className="mx-auto max-w-3xl"><section className="text-center"><h1 className="text-2xl mt-1 font-bold leading-[34px]">至少需要两份 Offer</h1><p className="mx-auto mt-2 max-w-xl text-[var(--color-text-secondary)] text-sm">先把收到的书面 Offer 或口头意向保存到决策档案，再用同一套事实和假设进行比较。</p><Link href="/offer/new" className="btn-primary mt-7 inline-flex">记录一份 Offer</Link></section></div>;
   const names = current ? { a: snapshotLabel(current.offer_snapshot.a), b: snapshotLabel(current.offer_snapshot.b) } : { a: "Offer A", b: "Offer B" };
 
-  return <div className="mx-auto max-w-6xl space-y-6">
+  return <div className="w-full space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3"><Link href="/decision" className="text-sm text-[var(--color-primary-dark)] hover:underline">← 返回 Offer 决策档案</Link>{comparisons.length > 0 && <span className="text-sm text-[var(--color-text-muted)]">已保存 {comparisons.length} 次比较</span>}</div>
     {activeOffers.length > 2 && <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
       <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end"><div><h2 className="text-base mt-2 font-semibold">先看全局，再选两份深入比较</h2><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">按回复期限排序。这里不替你挑“最好”的两份，只帮助你看清期限、书面程度和事实缺口。</p></div><span className="text-sm text-[var(--color-text-muted)]">正在考虑 {activeOffers.length} 份</span></div>

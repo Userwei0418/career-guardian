@@ -128,7 +128,7 @@ export default function OfferConfirmPage() {
   }).length;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 pb-12">
+    <div className="w-full space-y-4 pb-12">
       {!editingOfferId && <StepProgress current={2} total={3} labels={["放入 Offer", "核对事实", "说清底线"]} />}
 
       <header className="grid gap-5 md:grid-cols-[1fr_auto] md:items-end">

@@ -163,7 +163,7 @@ export default function ContractNewPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 pb-12">
+    <div className="w-full max-w-[1120px] space-y-5 pb-12">
       <header className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
         <div className="grid gap-7 p-6 md:p-9 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
           <div>

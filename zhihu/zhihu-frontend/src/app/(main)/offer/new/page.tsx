@@ -114,7 +114,7 @@ export default function OfferNewPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 pb-12">
+    <div className="w-full max-w-[1120px] space-y-4 pb-12">
       <StepProgress current={1} total={3} labels={["放入 Offer", "核对事实", "说清底线"]} />
 
       <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">

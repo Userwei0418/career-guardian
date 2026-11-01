@@ -9,5 +9,5 @@ const WIDE = ["/admin", "/growth"];
 export function ContentWidth({ children }: { children: ReactNode }) {
   const path = (usePathname() || "").replace(/^\/career/, "");
   const wide = WIDE.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
-  return <div className={wide ? "w-full" : "mx-auto w-full max-w-[1032px]"}>{children}</div>;
+  return <div className={wide ? "w-full" : "w-full"}>{children}</div>;
 }

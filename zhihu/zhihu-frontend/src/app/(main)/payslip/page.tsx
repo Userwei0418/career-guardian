@@ -1150,7 +1150,7 @@ export default function PayslipPage() {
   const amountInput = "mt-1 w-full rounded-[8px] border border-[var(--color-border)] px-3 py-2 text-sm outline-none focus:border-[var(--color-primary)]";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="max-w-[960px] space-y-6">
       <section className="text-[var(--color-text)]">
         
         <h1 className="text-2xl mt-1 font-bold leading-[34px]">工资条录入与核对</h1>

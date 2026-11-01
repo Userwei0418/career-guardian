@@ -80,7 +80,7 @@ export default function ConsistencyPage() {
   const issues = diffs.filter(d => d.status !== "consistent");
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 pb-12">
+    <div className="w-full space-y-6 pb-12">
       <header className="">
         <p className="text-xs font-semibold text-[var(--color-primary-dark)]">OFFER × CONTRACT</p>
         <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">

@@ -250,7 +250,7 @@ export default function HRQuestionsPage() {
   if (loading) return <div className="py-20 text-center text-[var(--color-text-muted)]">正在整理确认事项和谈薪依据…</div>;
   if (!offerId) return <div className="mx-auto max-w-2xl"><div className="card py-10 text-center"><p>请先选择一份 Offer</p><button onClick={() => router.push("/decision")} className="btn-primary mt-5">返回决策档案</button></div></div>;
 
-  return <div className="mx-auto max-w-6xl space-y-6">
+  return <div className="w-full space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3 text-sm"><Link href={`/offer/report?offerId=${offerId}`} className="text-[var(--color-primary-dark)] hover:underline">← 返回单 Offer 工作区</Link><Link href="/decision" className="text-[var(--color-primary-dark)] hover:underline">Offer 决策档案</Link></div>
 
     <section className="text-[var(--color-text)]"><div className="flex flex-col justify-between gap-6 md:flex-row md:items-end"><div><h1 className="text-2xl mt-1 font-bold leading-[34px]">HR 沟通记录</h1><p className="mt-2 max-w-3xl text-[var(--color-text-secondary)] text-sm">复制的话术不会自动发送，记录的回复也不会自动修改 Offer，需你确认后才更新。</p></div><div className="rounded-[10px] bg-white px-5 py-4"><p className="text-sm text-[var(--color-text-secondary)]">已写入事实</p><p className="mt-1 text-[28px] font-semibold">{appliedCount}<span className="text-base font-normal text-[var(--color-text-secondary)]"> / {questions.length}</span></p></div></div></section>

@@ -612,7 +612,7 @@ export default function ContractReviewPage() {
 
   if (contract.parse_status === "failed") {
     return (
-      <section className="mx-auto max-w-3xl">
+      <section className="max-w-[960px]">
         <p className="text-sm font-medium text-[var(--color-primary-dark)]">原件已保留，但文字没有可靠识别</p>
         <h1 className="text-2xl mt-2 font-bold leading-[34px]">换成粘贴文字，审查会更准确。</h1>
         <p className="mt-2 text-sm text-[var(--color-primary-dark)]">{contract.parse_notice || "当前无法从文件中提取足够的合同文字，因此没有生成审查结论。"}</p>
