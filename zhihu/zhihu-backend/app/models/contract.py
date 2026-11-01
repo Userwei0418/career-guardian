@@ -126,3 +126,15 @@ class ContractFollowUpTurn(Base):
     redaction_version = Column(String(80), nullable=True)
     review_method = Column(String(100), nullable=True)
     created_at = Column(DateTime, nullable=False, server_default=func.now())
+
+
+class ContractConsistencyCache(Base):
+    """Last successful Offer↔contract model comparison for one (text, offer facts, model) key."""
+
+    __tablename__ = "contract_consistency_cache"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    cache_key = Column(String(64), nullable=False, unique=True, index=True)
+    contract_id = Column(Integer, ForeignKey("contracts.id", ondelete="CASCADE"), nullable=False, index=True)
+    payload = Column(JSON, nullable=False)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)

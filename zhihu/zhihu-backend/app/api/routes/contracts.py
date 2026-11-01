@@ -857,7 +857,7 @@ def delete_contract(contract_id: int, user: User = Depends(get_current_user), db
 
 # Same contract text + same Offer facts + same model => same comparison. Avoids a
 # 20-40s model call (and cost) on every page visit; ?refresh=1 forces a re-run.
-_CONSISTENCY_CACHE: dict[str, object] = {}
+# Stored in contract_consistency_cache so it survives restarts.
 
 
 def _consistency_cache_key(contract_id: int, raw_text: str, offer_data: dict, db: Session) -> str:
@@ -898,7 +898,13 @@ def check_consistency_endpoint(contract_id: int, refresh: bool = False, user: Us
     latest_review = _latest_review(db, contract.id)
     clause_segments = list(latest_review.clause_segments or []) if latest_review is not None else segment_contract_text(contract.raw_text or "")
     cache_key = _consistency_cache_key(contract.id, contract.raw_text or "", offer_data, db)
-    ai_result = None if refresh else _CONSISTENCY_CACHE.get(cache_key)
+    from dataclasses import asdict
+
+    from app.models.contract import ContractConsistencyCache
+    from app.services.contract_ai_review_service import AIConsistencyResult
+
+    cached = None if refresh else db.query(ContractConsistencyCache).filter_by(cache_key=cache_key).first()
+    ai_result = AIConsistencyResult(**cached.payload) if cached is not None else None
     if ai_result is None:
         ai_result = compare_offer_contract_with_ai(
             db,
@@ -909,9 +915,11 @@ def check_consistency_endpoint(contract_id: int, refresh: bool = False, user: Us
             user_id=user.id,
         )
         if ai_result.model_status == "success":
-            _CONSISTENCY_CACHE[cache_key] = ai_result
-            while len(_CONSISTENCY_CACHE) > 256:
-                _CONSISTENCY_CACHE.pop(next(iter(_CONSISTENCY_CACHE)))
+            row = db.query(ContractConsistencyCache).filter_by(cache_key=cache_key).first()
+            if row is None:
+                db.add(ContractConsistencyCache(cache_key=cache_key, contract_id=contract.id, payload=asdict(ai_result)))
+            else:
+                row.payload = asdict(ai_result)
     diffs = ai_result.diffs
     synced_findings, synced_actions = _sync_consistency_diffs(db, contract, diffs)
     db.commit()

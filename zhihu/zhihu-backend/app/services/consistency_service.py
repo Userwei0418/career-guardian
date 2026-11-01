@@ -1,5 +1,7 @@
 """Offer 与合同一致性检查服务。"""
 
+import re
+
 
 def check_consistency(offer_data: dict, contract_data: dict) -> list[dict]:
     """逐项对比 Offer 和合同的关键字段，返回差异列表。
@@ -69,7 +71,8 @@ def check_consistency(offer_data: dict, contract_data: dict) -> list[dict]:
     offer_probation = offer_data.get("probation_months")
     contract_probation = contract_data.get("probation", "")
     if offer_probation and contract_probation:
-        offer_p = str(int(offer_probation))
+        digits = re.search(r"\d+", str(offer_probation))
+        offer_p = digits.group(0) if digits else str(offer_probation)
         if offer_p in str(contract_probation):
             diffs.append({
                 "field": "试用期",

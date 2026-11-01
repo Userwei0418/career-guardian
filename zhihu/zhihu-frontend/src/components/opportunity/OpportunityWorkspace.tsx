@@ -453,7 +453,7 @@ export default function OpportunityWorkspace() {
   }, [jobs]);
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="space-y-5 pb-4">
       <section>
         <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
           <div>
@@ -553,15 +553,15 @@ export default function OpportunityWorkspace() {
       )}
 
       {view === "jobs" && <section aria-labelledby="job-exploration-title">
-        <div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">精细岗位筛选</p><h2 id="job-exploration-title" className="text-base mt-1 font-semibold">{directionOverview ? `${directionOverview.scope_label} · 具体岗位` : "查找具体岗位"}</h2><p className="mt-2 text-sm text-[var(--color-text-muted)]">组合职务、公司、城市、专业和招聘类型，缩小到值得深入核对的机会。</p></div>
-        <form onSubmit={handleSearch} className="mt-5 grid gap-3 rounded-[10px] bg-[var(--color-bg-warm)] p-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_0.75fr_1fr_0.75fr_auto]">
-          <label className="grid gap-1.5 text-sm text-[var(--color-text-secondary)]">职务<input value={filters.jobTitle} onChange={(event) => updateFilter("jobTitle", event.target.value)} className="rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-3 text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]" placeholder="如 数据分析师" /></label>
-          <label className="grid gap-1.5 text-sm text-[var(--color-text-secondary)]">公司<input value={filters.company} onChange={(event) => updateFilter("company", event.target.value)} className="rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-3 text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]" placeholder="公司名称或简称" /></label>
-          <label className="grid gap-1.5 text-sm text-[var(--color-text-secondary)]">城市<input value={filters.city} onChange={(event) => updateFilter("city", event.target.value)} className="rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-3 text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]" placeholder="如 上海" /></label>
-          <label className="grid gap-1.5 text-sm text-[var(--color-text-secondary)]">专业要求<input value={filters.major} onChange={(event) => updateFilter("major", event.target.value)} className="rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-3 text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]" placeholder="如 计算机、材料" /></label>
-          <label className="grid gap-1.5 text-sm text-[var(--color-text-secondary)]">招聘类型<select value={filters.recruitmentType} onChange={(event) => updateFilter("recruitmentType", event.target.value as RecruitmentFilter)} className="rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-3 text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"><option value="">全部</option><option value="internship">实习</option><option value="campus">校招</option><option value="social">社招</option></select></label>
+        <div className={directionOverview ? "" : "sr-only"}><h2 id="job-exploration-title" className="text-base font-semibold">{directionOverview ? `${directionOverview.scope_label} · 具体岗位` : "查找具体岗位"}</h2></div>
+        <form onSubmit={handleSearch} className="mt-3 grid gap-3 rounded-[10px] bg-[var(--color-bg-warm)] p-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_0.75fr_1fr_0.75fr_auto]">
+          <label className="grid gap-1.5 text-sm text-[var(--color-text-secondary)]">职务<input value={filters.jobTitle} onChange={(event) => updateFilter("jobTitle", event.target.value)} className="rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-2 text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]" placeholder="如 数据分析师" /></label>
+          <label className="grid gap-1.5 text-sm text-[var(--color-text-secondary)]">公司<input value={filters.company} onChange={(event) => updateFilter("company", event.target.value)} className="rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-2 text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]" placeholder="公司名称或简称" /></label>
+          <label className="grid gap-1.5 text-sm text-[var(--color-text-secondary)]">城市<input value={filters.city} onChange={(event) => updateFilter("city", event.target.value)} className="rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-2 text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]" placeholder="如 上海" /></label>
+          <label className="grid gap-1.5 text-sm text-[var(--color-text-secondary)]">专业要求<input value={filters.major} onChange={(event) => updateFilter("major", event.target.value)} className="rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-2 text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]" placeholder="如 计算机、材料" /></label>
+          <label className="grid gap-1.5 text-sm text-[var(--color-text-secondary)]">招聘类型<select value={filters.recruitmentType} onChange={(event) => updateFilter("recruitmentType", event.target.value as RecruitmentFilter)} className="rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-2 text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"><option value="">全部</option><option value="internship">实习</option><option value="campus">校招</option><option value="social">社招</option></select></label>
           <button type="submit" disabled={loading} className="btn-primary self-end disabled:cursor-wait disabled:opacity-60">{loading ? "正在查找" : "查找岗位"}</button>
-          <p className="text-xs leading-5 text-[var(--color-text-muted)] md:col-span-2 xl:col-span-6">各条件同时生效；专业要求会优先检索岗位明确填写的专业字段，并兼顾职责与任职要求原文。</p>
+          
         </form>
       </section>}
 
@@ -579,7 +579,7 @@ export default function OpportunityWorkspace() {
           {filters.jobTitle && <div className="mb-5 inline-flex rounded-[10px] bg-[var(--color-bg-warm)] p-1"><button type="button" onClick={() => switchListMode("recommended")} className={`rounded-[8px] px-4 py-2 text-sm font-medium ${listMode === "recommended" ? "bg-white text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)]"}`}>智能推荐</button><button type="button" onClick={() => switchListMode("all")} className={`rounded-[8px] px-4 py-2 text-sm font-medium ${listMode === "all" ? "bg-white text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)]"}`}>全部岗位</button></div>}
           <div className="sticky top-14 z-10 -mx-6 -mt-6 flex flex-col justify-between gap-4 rounded-t-[10px] border-b border-[var(--color-border-light)] bg-white px-6 py-5 xl:flex-row xl:items-end">
             <div>
-              <p className="text-xs font-semibold text-[var(--color-primary-dark)]">岗位探索</p>
+
               <div className="mt-1 flex items-center gap-2">
                 <h2 id="visible-job-list-title" className="text-base font-semibold">{listMode === "recommended" ? "优先推荐" : "全部岗位"}</h2>
                 {listMode === "recommended" && (
@@ -614,7 +614,7 @@ export default function OpportunityWorkspace() {
           {jobs.jobs.length === 0 ? (
             <div className="mt-5 rounded-[10px] border border-dashed border-[var(--color-border)] bg-[var(--color-bg-warm)] p-8 text-center text-[var(--color-text-secondary)]">没有找到符合当前条件的岗位。</div>
           ) : (
-            <div className="mt-5 divide-y divide-[var(--color-border-light)]">
+            <div className="mt-3 max-h-[calc(100vh-470px)] min-h-[240px] divide-y divide-[var(--color-border-light)] overflow-y-auto">
               {jobs.jobs.map((job) => {
                 const jobSkillMatch = matchJobSkills(job, confirmedSkills);
                 return (
@@ -634,7 +634,7 @@ export default function OpportunityWorkspace() {
             </div>
           )}
           {jobs.total_pages > 1 && (
-            <nav className="mt-6 flex flex-wrap items-center justify-center gap-2 border-t border-[var(--color-border-light)] pt-5" aria-label="岗位分页">
+            <nav className="mt-3 flex flex-wrap items-center justify-center gap-2 border-t border-[var(--color-border-light)] pt-3" aria-label="岗位分页">
               <button type="button" onClick={() => void goToPage(jobs.page - 1)} disabled={!jobs.has_previous || loading} className="rounded-[8px] border border-[var(--color-border)] px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40">上一页</button>
               {paginationPages[0] > 1 && <span className="px-1 text-sm text-[var(--color-text-muted)]">…</span>}
               {paginationPages.map((pageNumber) => <button key={pageNumber} type="button" onClick={() => void goToPage(pageNumber)} disabled={loading} aria-current={pageNumber === jobs.page ? "page" : undefined} className={`min-w-10 rounded-[8px] px-3 py-2 text-sm ${pageNumber === jobs.page ? "bg-[var(--color-primary)] font-medium text-white" : "border border-[var(--color-border)]"}`}>{pageNumber}</button>)}
@@ -664,11 +664,11 @@ export default function OpportunityWorkspace() {
         </section>
       )}
 
-      <KnowledgePreview
+      {view === "market" && <KnowledgePreview
         categories={["求职阶段", "在校阶段"]}
         keywords={knowledgeSignals}
         title="找岗位前值得先知道"
-      />
+      />}
     </div>
   );
 }

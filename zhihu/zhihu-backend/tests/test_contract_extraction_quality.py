@@ -32,3 +32,18 @@ def test_legal_probation_not_flagged():
     codes = {f["code"] for f in review_contract(TEXT)}
     assert "probation_exceeds_statutory_limit" not in codes  # 3 年合同 / 3 个月
     assert "probation_pay_below_statutory" not in codes  # 百分之八十
+
+
+def test_short_pasted_contract_is_labor_contract():
+    from app.services.contract_review_service import classify_labor_document
+
+    assert classify_labor_document(TEXT) == "labor_contract"
+    assert extract_contract_fields(TEXT)["contract_term"]["status"] == "extracted"
+    assert classify_labor_document("请于周五前提交报销单。") == "other_employment_document"
+
+
+def test_consistency_rules_accept_month_label():
+    from app.services.consistency_service import check_consistency
+
+    diffs = check_consistency({"probation_months": "3 个月"}, {"probation": "三个月，试用期工资为转正工资的百分之八十"})
+    assert any(d["field"] == "试用期" for d in diffs)

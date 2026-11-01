@@ -300,7 +300,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
         <div className="mb-5">
           
           <h2 id="clauses-title" className="text-base mt-1 font-semibold">合同里是怎么写的</h2>
-          <p className="mt-2 text-sm text-[var(--color-text-muted)]">本地从原文拆出的真实条款，未做改写。</p>
+
         </div>
         {visibleSegments.map((segment) => {
           const active = findings.some((finding) => finding.code === activeSelectedCode && finding.clause_id === segment.id);
@@ -331,7 +331,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
         <div className="mb-5">
           
           <h2 id="findings-title" className="text-base mt-1 font-semibold">这段条款意味着什么</h2>
-          <p className="mt-2 text-sm text-[var(--color-text-muted)]">先解释影响，再告诉你还需要核对什么，不替你作法律结论。</p>
+
         </div>
         {pending && (
           <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-5">
@@ -668,7 +668,7 @@ export default function ContractReviewPage() {
         <div className="mt-3 grid min-w-0 gap-3 md:grid-cols-2 xl:grid-cols-4">
           <div className="min-w-0 rounded-[10px] bg-[var(--color-bg-warm)] p-4">
             <p className="text-xs font-semibold text-[var(--color-text-muted)]">本地读取质量</p>
-            <p className="mt-1 text-sm font-medium">已读出 {contract.text_page_count ?? 0}{contract.ocr_page_count ?` + OCR ${contract.ocr_page_count}` : ""} / {contract.page_count ?? "?"} 页</p>
+            <p className="mt-1 text-sm font-medium">{contract.page_count ? `已读出 ${contract.text_page_count ?? 0}${contract.ocr_page_count ? ` + OCR ${contract.ocr_page_count}` : ""} / ${contract.page_count} 页` : `粘贴文本 · ${(contract.raw_text || "").length.toLocaleString()} 字`}</p>
             <p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">本地判断：{documentProfileLabel} · 空白页不生成结论</p>
           </div>
           <div className="min-w-0 rounded-[10px] bg-[var(--color-bg-warm)] p-4">
@@ -734,7 +734,7 @@ export default function ContractReviewPage() {
         </section>
       ) : <ReviewMap contractId={contract.id} segments={segments} findings={findings} pending={Boolean(reviewPending)} />}
 
-      <footer className="flex flex-col gap-3 rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="flex flex-col gap-3 rounded-[10px] border border-[var(--color-border-light)] bg-white px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-2xl text-xs leading-5 text-[var(--color-text-muted)]">模型与规则提供的是核对线索，不是合同有效性或违法性的最终结论。复杂争议应结合完整材料和当地最新规则向专业人士确认。</p>
         <div className="flex shrink-0 flex-wrap gap-2"><Link href="/rights" className="btn-secondary text-sm">返回合同列表</Link>{contract.linked_offer_id && <Link href={`/contract/consistency?contractId=${contract.id}`} className="btn-primary text-sm">可选：对照 Offer 承诺</Link>}</div>
       </footer>

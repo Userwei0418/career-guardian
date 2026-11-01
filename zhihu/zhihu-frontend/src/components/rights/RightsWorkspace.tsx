@@ -90,38 +90,14 @@ export default function RightsWorkspace() {
   }
 
   return (
-    <div className="space-y-8 pb-12">
-      <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
-        <div className="grid gap-7 px-6 py-8 md:px-10 md:py-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
-          <div>
-            <p className="text-sm font-medium text-[var(--color-primary-dark)]">权益 · 劳动合同</p>
-            <h1 className="text-2xl mt-1 max-w-3xl font-bold leading-[34px]">
-              劳动合同审查
-            </h1>
-            <p className="mt-2 max-w-2xl text-[var(--color-text-secondary)] text-sm">
-              上传文件或粘贴文字，逐项查看试用期、工资、工时、调岗、竞业和解除条款，原文与解释并排显示。
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-            <Link href="/contract/new" className="btn-primary min-h-12 justify-center text-center">看看这份合同</Link>
-            <p className="text-sm leading-6 text-[var(--color-text-muted)]">PDF、Word、TXT 可以直接读取；图片暂时读不出来时，可以粘贴文字补充。</p>
-          </div>
+    <div className="space-y-6 pb-6">
+      <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold leading-[34px]">劳动合同审查</h1>
+          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">逐项查看试用期、工资、工时、调岗、竞业和解除条款，原文与解释并排显示。PDF、Word、TXT 可直接读取，图片读不出时可粘贴文字。</p>
         </div>
-        <div className="grid border-t border-[var(--color-border-light)] bg-[var(--color-bg-warm)] sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            ["01", "试用期", "多久、多少钱、怎么转正"],
-            ["02", "竞业与违约", "限制了什么，要承担什么"],
-            ["03", "工时与调岗", "怎么加班，会不会被调岗"],
-            ["04", "解除与社保", "什么情况下能解除，社保怎么约定"],
-          ].map(([index, title, description]) => (
-            <div key={title} className="border-b border-[var(--color-border-light)] p-5 last:border-b-0 lg:border-b-0 lg:border-l lg:first:border-l-0">
-              <span className="text-xs font-semibold text-[var(--color-primary-dark)]">{index}</span>
-              <p className="mt-2 font-medium">{title}</p>
-              <p className="mt-1 text-sm text-[var(--color-text-muted)]">{description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+        <Link href="/contract/new" className="btn-primary shrink-0 justify-center text-center">看看这份合同</Link>
+      </header>
 
       {loading && <div className="h-64 animate-pulse rounded-[10px] bg-white" aria-label="正在读取合同记录" />}
       {!loading && error && (

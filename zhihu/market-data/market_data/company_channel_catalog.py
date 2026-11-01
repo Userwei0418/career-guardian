@@ -28,6 +28,10 @@ TEMPLATES = {
 BUILT_IN_PLATFORM_PARSERS = {"zhiye"}
 
 
+# Catalog names that are the same employer as an existing company (merged 2026-11-01).
+COMPANY_ALIASES = {"中国第一汽车集团有限公司": "一汽集团"}
+
+
 def load_company_channel_catalog(path: Path = CATALOG_PATH) -> dict:
     payload = json.loads(path.read_text(encoding="utf-8"))
     if payload.get("schema_version") != "career-guardian-company-channels-v1":
@@ -206,6 +210,7 @@ def migrate_company_channel_catalog(
     companies: dict[str, RecruitmentCompany] = {}
     for row in catalog["companies"]:
         name = str(row.get("company_name") or "").strip()
+        name = COMPANY_ALIASES.get(name, name)
         if not name:
             continue
         company = companies.get(name)

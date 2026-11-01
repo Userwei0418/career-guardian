@@ -180,6 +180,12 @@ def classify_labor_document(raw_text: str) -> str:
         return "employee_handbook"
     if "劳动合同" in head and has_parties:
         return "labor_contract"
+    # Short pasted excerpts often drop the 甲方/乙方 header; treat them as a
+    # contract when they clearly carry several core labor-contract terms.
+    if len(raw_text) <= 3_000:
+        topics = (r"合同期", r"试用期", r"工资|薪酬|月薪", r"竞业", r"工时|工作时间|加班", r"社保|社会保险|公积金", r"解除|终止")
+        if sum(1 for pattern in topics if re.search(pattern, raw_text)) >= 3:
+            return "labor_contract"
     return "other_employment_document"
 
 
@@ -599,8 +605,7 @@ def _statutory_probation_findings(raw_text: str, clause_segments: list[dict]) ->
             out.append(finding(
                 "probation_exceeds_statutory_limit", pm,
                 f"试用期 {months} 个月超过法定上限 {limit} 个月",
-                f"合同期限约 {term_label}；按《劳动合同法》第十九条，这类合同试用期最长 {limit} 个月。"
-                "超出部分按规定应视为已转正期间（以当地实践为准）。",
+                f"合同期限约 {term_label}；《劳动合同法》第十九条规定这类合同试用期最长 {limit} 个月，合同约定 {months} 个月，超出法定上限。",
                 "请单位按法定上限修改试用期，或书面说明合同期限的准确写法。",
             ))
     rate = re.search(r"试用期[^。；;\n]{0,20}?(?:工资|薪资|薪酬)[^。；;\n]{0,12}?(?:百分之([一二三四五六七八九十]+)|(\d{1,3})\s*[%％])", raw_text)
