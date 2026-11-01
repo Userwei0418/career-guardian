@@ -194,7 +194,7 @@ function SynchronizedComparison({ draft, changes, sourceVersionLabel, targetTitl
 function DraftDialog({ draft, confirming, sourceVersionLabel, targetTitle, planSummary, onClose, onConfirm }: { draft: TailoringDraft; confirming: boolean; sourceVersionLabel: string; targetTitle: string; planSummary?: string; onClose: () => void; onConfirm: () => void }) {
   const meaningfulChanges = draft.changes.filter((change) => (change.before || "").trim() !== (change.after || "").trim());
   const actionableWarnings = draft.warnings.filter((item) => !item.includes("AI 暂时没有") && !item.includes("这次没有发现值得强行改写"));
-  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
+  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(28,26,23,0.4)] p-4">
     <div className="max-h-[92vh] w-full max-w-6xl overflow-y-auto rounded-[10px] bg-white p-5 md:p-7">
       <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">简历微调草稿</p><h2 className="text-base mt-1 font-semibold">先看变化，再决定是否保存</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">AI 只能重组已有事实；请逐项核对，确认后才会生成新的简历版本。</p></div><button type="button" onClick={onClose} className="rounded-[8px] px-3 py-2 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)]">关闭</button></div>
       {planSummary && <div className="mt-5 rounded-[10px] bg-[var(--color-bg-subtle)] px-4 py-3 text-sm leading-6 text-[var(--color-text-secondary)]"><span className="font-semibold">与能力路线保持同一判断：</span>{planSummary}</div>}

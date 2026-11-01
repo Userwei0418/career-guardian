@@ -91,7 +91,7 @@ function FullInterviewGrowth({ items }: { items: MockInterviewSession[] }) {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map((metric) => <div key={metric.label} className={`rounded-[10px] px-5 py-4 ${metric.tone}`}>
           <p className="text-xs opacity-65">{metric.label}</p>
-          <p className="mt-2 text-[28px] font-semibold tabular-nums">{metric.value}<span className="ml-1 text-sm font-medium opacity-65">{metric.suffix}</span></p>
+          <p className="mt-2 text-[28px] font-semibold font-num tabular-nums">{metric.value}<span className="ml-1 text-sm font-medium opacity-65">{metric.suffix}</span></p>
         </div>)}
       </div>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,.7fr)]">
@@ -110,7 +110,7 @@ function FullInterviewGrowth({ items }: { items: MockInterviewSession[] }) {
                 <div key={`${dimension.name}-${index}`}>
                   <div className="mb-2 flex items-center justify-between gap-3 text-sm">
                     <span>{dimension.name || "能力维度"}</span>
-                    <span className="font-semibold tabular-nums text-[var(--color-primary-dark)]">
+                    <span className="font-semibold font-num tabular-nums text-[var(--color-primary-dark)]">
                       {score}
                       {dimensionDelta !== null && <small className={`ml-1.5 font-normal ${dimensionDelta >= 0 ? "text-[var(--color-primary)]" : "text-[var(--color-danger)]"}`}>{dimensionDelta >= 0 ? "+" : ""}{dimensionDelta}</small>}
                     </span>

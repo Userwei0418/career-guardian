@@ -739,7 +739,7 @@ export default function SalaryPage() {
 
       {/* 保存对话框 */}
       {showSaveDialog && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/30" onClick={() => { if (!saving) setShowSaveDialog(false); }}>
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-[rgba(28,26,23,0.4)]" onClick={() => { if (!saving) setShowSaveDialog(false); }}>
           <div className="bg-white rounded-[10px] p-6 w-full max-w-sm mx-4" onClick={e => e.stopPropagation()}>
             <h3 className="text-[15px] font-semibold mb-4">保存计算结果</h3>
             <input

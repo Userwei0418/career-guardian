@@ -78,7 +78,7 @@ export default function CashflowAnalysisDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-[85] bg-[var(--color-primary)]"
+      className="fixed inset-0 z-[85] bg-[rgba(28,26,23,0.4)]"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -112,12 +112,12 @@ export default function CashflowAnalysisDrawer({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-[10px] bg-[var(--color-bg-warm)] px-4 py-3">
               <p className="text-xs text-[var(--color-text-muted)]">匹配明细</p>
-              <p className="mt-1 text-xl font-semibold tabular-nums">{displayCount} 笔</p>
+              <p className="mt-1 text-xl font-semibold font-num tabular-nums">{displayCount} 笔</p>
             </div>
             {target.summaryAmount != null && (
               <div className="rounded-[10px] bg-[var(--color-bg-subtle)] px-4 py-3">
                 <p className="text-xs text-[var(--color-text-secondary)]">范围合计</p>
-                <p className="mt-1 text-xl font-semibold tabular-nums text-[var(--color-text-secondary)]">{formatCny(target.summaryAmount)}</p>
+                <p className="mt-1 text-xl font-semibold font-num tabular-nums text-[var(--color-text-secondary)]">{formatCny(target.summaryAmount)}</p>
               </div>
             )}
           </div>
@@ -166,7 +166,7 @@ export default function CashflowAnalysisDrawer({
                         <p className="mt-1 text-xs text-[var(--color-text-muted)]">{item.transaction_date}</p>
                       </div>
                     </div>
-                    <strong className={`shrink-0 text-base tabular-nums ${meta.amountTone}`}>
+                    <strong className={`shrink-0 text-base font-num tabular-nums ${meta.amountTone}`}>
                       {item.direction === "income" ? "+" : item.direction === "expense" ? "−" : ""}{formatCny(amount)}
                     </strong>
                   </article>
@@ -178,7 +178,7 @@ export default function CashflowAnalysisDrawer({
           {!loading && !error && pageCount > 1 && (
             <nav aria-label="分析明细分页" className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--color-border-light)] pt-4">
               <button type="button" onClick={() => onPage(Math.max(0, page - 1))} disabled={page <= 0} className="btn-secondary px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-35">上一页</button>
-              <span className="text-xs tabular-nums text-[var(--color-text-muted)]">第 {page + 1} / {pageCount} 页</span>
+              <span className="text-xs font-num tabular-nums text-[var(--color-text-muted)]">第 {page + 1} / {pageCount} 页</span>
               <button type="button" onClick={() => onPage(Math.min(pageCount - 1, page + 1))} disabled={page >= pageCount - 1} className="btn-secondary px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-35">下一页</button>
             </nav>
           )}

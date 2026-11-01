@@ -1147,10 +1147,10 @@ export default function PayslipPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <section className="rounded-[10px] bg-[var(--color-text)] p-7 text-white md:p-9">
+      <section className="border border-[var(--color-border)] rounded-[10px] bg-[var(--color-bg-warm)] p-7 text-[var(--color-text)] md:p-9">
         
         <h1 className="text-2xl sm:text-[28px] mt-3 font-semibold">第一份工资条，不应该靠猜。</h1>
-        <p className="mt-4 max-w-2xl leading-7 text-white/70">按工资条原样填写。空白就是尚未记录，不会自动带入演示金额；先核对“应发－扣除＝实发”，再看它和 Offer 承诺是否一致。</p>
+        <p className="mt-4 max-w-2xl leading-7 text-[var(--color-text-secondary)]">按工资条原样填写。空白就是尚未记录，不会自动带入演示金额；先核对“应发－扣除＝实发”，再看它和 Offer 承诺是否一致。</p>
       </section>
 
       {eventId && <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-4"><p className="font-medium text-[var(--color-primary-dark)]">正在继续接受 Offer 后的首薪待办</p><p className="mt-1 text-sm leading-6 text-[var(--color-primary-dark)]">这份工资条会回写到同一条收支守护事件；成功保存后，“核对首份工资”待办才会完成。</p></div>}
@@ -1386,7 +1386,7 @@ export default function PayslipPage() {
         {!arrivalLoading && arrivalSuggestions.length === 0 && (!arrivalSummary || arrivalSummary.match_status !== "matched") && <div className="mt-5 rounded-[10px] border border-dashed border-[var(--color-border)] bg-[var(--color-bg-warm)]/35 p-5"><p className="font-medium">暂未找到可用的已确认收入流水</p><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">系统不会用工资条实发自动伪造一笔银行到账。可先在收支守护中导入或手工确认这笔收入。</p><Link href="/income" className="mt-3 inline-flex text-sm font-medium text-[var(--color-primary-dark)] underline underline-offset-4">去收支守护录入到账</Link></div>}
         {arrivalError && <p className="mt-4 rounded-[10px] bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]" role="alert">{arrivalError}</p>}
       </section>}
-      {pendingPayslipDelete && <div className="fixed inset-0 z-[80] grid place-items-center bg-black/35 p-5" role="dialog" aria-modal="true" aria-labelledby="delete-payslip-title"><div className="w-full max-w-md rounded-[10px] bg-white p-6"><h2 id="delete-payslip-title" className="text-base font-semibold">删除这份工资条？</h2><p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">工资条 #{pendingPayslipDelete.id} 将不再参与收入分析和导出，相关到账关系会撤销。版本不会物理删除，可以从历史中恢复。</p><div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setPendingPayslipDelete(null)} disabled={lifecycleBusyId === pendingPayslipDelete.id} className="btn-secondary">取消</button><button type="button" onClick={() => void deleteExistingPayslip()} disabled={lifecycleBusyId === pendingPayslipDelete.id} className="rounded-[10px] bg-[var(--color-danger)] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{lifecycleBusyId === pendingPayslipDelete.id ? "删除中…" : "确认删除"}</button></div></div></div>}
+      {pendingPayslipDelete && <div className="fixed inset-0 z-[80] grid place-items-center bg-[rgba(28,26,23,0.4)] p-5" role="dialog" aria-modal="true" aria-labelledby="delete-payslip-title"><div className="w-full max-w-md rounded-[10px] bg-white p-6"><h2 id="delete-payslip-title" className="text-base font-semibold">删除这份工资条？</h2><p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">工资条 #{pendingPayslipDelete.id} 将不再参与收入分析和导出，相关到账关系会撤销。版本不会物理删除，可以从历史中恢复。</p><div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setPendingPayslipDelete(null)} disabled={lifecycleBusyId === pendingPayslipDelete.id} className="btn-secondary">取消</button><button type="button" onClick={() => void deleteExistingPayslip()} disabled={lifecycleBusyId === pendingPayslipDelete.id} className="rounded-[10px] bg-[var(--color-danger)] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{lifecycleBusyId === pendingPayslipDelete.id ? "删除中…" : "确认删除"}</button></div></div></div>}
     </div>
   );
 }

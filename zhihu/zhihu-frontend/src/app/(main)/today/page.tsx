@@ -306,11 +306,20 @@ export default function TodayPage() {
         {growthState && <p className="mt-3 text-xs text-[var(--color-text-muted)]">成长记录：{growthState.title}（{formatRecordTime(growthState.updated_at)}）{choiceState ? ` · ${choiceState.label.replace("守护", "")}：${choiceState.title}` : ""}</p>}
       </section>
 
-      <CareerStageCompanion
-        articles={knowledgeArticles}
-        currentStage={currentCareerStage}
-        loadFailed={knowledgeError}
-      />
+      <details className="group border-t border-[var(--color-border)] pt-6">
+        <summary className="flex cursor-pointer list-none items-baseline justify-between text-base font-semibold text-[var(--color-text)]">
+          <span>职业阶段与对应资料<span className="ml-2 text-[13px] font-normal text-[var(--color-text-muted)]">{currentCareerStage ? `当前：${currentCareerStage}` : "6 个阶段"}</span></span>
+          <span className="text-[13px] font-medium text-[var(--color-primary)] group-open:hidden">展开</span>
+          <span className="hidden text-[13px] font-medium text-[var(--color-primary)] group-open:inline">收起</span>
+        </summary>
+        <div className="mt-6">
+          <CareerStageCompanion
+            articles={knowledgeArticles}
+            currentStage={currentCareerStage}
+            loadFailed={knowledgeError}
+          />
+        </div>
+      </details>
     </div>
   );
 }

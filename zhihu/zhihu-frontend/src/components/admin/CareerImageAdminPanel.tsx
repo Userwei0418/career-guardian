@@ -109,8 +109,8 @@ export function CareerImageAdminPanel() {
             <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               <div className="rounded-[10px] bg-white p-3 text-sm"><p className="text-xs text-[var(--color-text-muted)]">兼容横图</p><p className="mt-1 font-medium">{item.landscape_size} · {statusLabels[item.landscape_status as CareerImageStatus] || item.landscape_status}</p>{item.landscape_error && <p className="mt-2 break-words text-xs leading-5 text-[var(--color-danger)]">{item.landscape_error}</p>}</div>
               <div className="rounded-[10px] bg-white p-3 text-sm"><p className="text-xs text-[var(--color-text-muted)]">首页 / 个人中心方图</p><p className="mt-1 font-medium">{item.square_size} · {statusLabels[item.square_status as CareerImageStatus] || item.square_status}</p>{item.square_error && <p className="mt-2 break-words text-xs leading-5 text-[var(--color-danger)]">{item.square_error}</p>}</div>
-              <div className="rounded-[10px] bg-white p-3 text-sm"><p className="text-xs text-[var(--color-text-muted)]">提交时间</p><p className="mt-1 tabular-nums">{formatDate(item.submitted_at)}</p></div>
-              <div className="rounded-[10px] bg-white p-3 text-sm"><p className="text-xs text-[var(--color-text-muted)]">完成 / 更新时间</p><p className="mt-1 tabular-nums">{formatDate(item.completed_at || item.updated_at)}</p></div>
+              <div className="rounded-[10px] bg-white p-3 text-sm"><p className="text-xs text-[var(--color-text-muted)]">提交时间</p><p className="mt-1 font-num tabular-nums">{formatDate(item.submitted_at)}</p></div>
+              <div className="rounded-[10px] bg-white p-3 text-sm"><p className="text-xs text-[var(--color-text-muted)]">完成 / 更新时间</p><p className="mt-1 font-num tabular-nums">{formatDate(item.completed_at || item.updated_at)}</p></div>
             </div>
           </article>
         )) : <div className="py-10 text-center text-sm text-[var(--color-text-muted)]">当前筛选条件下没有职业形象任务</div>}

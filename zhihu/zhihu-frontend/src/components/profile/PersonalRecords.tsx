@@ -313,7 +313,7 @@ export default function PersonalRecords() {
 
       {!loading && tab === "attachments" && <div className="space-y-3">{attachments.length ? attachments.map((item) => <div key={item.id} className="card flex flex-wrap items-center justify-between gap-4"><div><div className="flex flex-wrap items-center gap-2"><p className="font-medium">{typeNames[item.document_type] || item.document_type} v{item.version_number} · {item.display_name}</p>{item.is_active && <span className="tag tag-primary">当前版本</span>}</div><p className="mt-1 text-xs text-[var(--color-text-muted)]">{item.original_filename} · {(item.file_size / 1024).toFixed(1)} KB · {new Date(item.created_at).toLocaleString("zh-CN")}</p></div><button type="button" onClick={() => void openAttachment(item)} className="btn-secondary px-4 py-2 text-sm">查看 / 下载原件</button></div>) : <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-6 text-sm text-[var(--color-text-secondary)]">还没有保存的原始附件。从现在开始，简历和 Offer 文件每次上传都会形成独立版本。</div>}</div>}
 
-      {offerToDelete && <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--color-primary)] sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !offerDeleteBusy) setOfferToDelete(null); }}>
+      {offerToDelete && <div className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(28,26,23,0.4)] sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !offerDeleteBusy) setOfferToDelete(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="material-offer-delete-title" className="w-full max-w-lg rounded-t-[10px] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-[10px] md:p-8">
           
           <h3 id="material-offer-delete-title" className="text-[15px] mt-2 font-semibold">删除“{offerToDelete.name || offerToDelete.company_name || "这份 Offer"}”？</h3>
@@ -330,7 +330,7 @@ export default function PersonalRecords() {
         </section>
       </div>}
 
-      {contractToDelete && <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--color-primary)] sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !contractDeleteBusy) setContractToDelete(null); }}>
+      {contractToDelete && <div className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(28,26,23,0.4)] sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !contractDeleteBusy) setContractToDelete(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="material-contract-delete-title" className="w-full max-w-lg rounded-t-[10px] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-[10px] md:p-8">
           <p className="text-xs font-semibold text-[var(--color-danger)]">合同材料管理</p>
           <h3 id="material-contract-delete-title" className="text-[15px] mt-2 font-semibold">删除“{contractToDelete.display_name || "这份合同"}”？</h3>
@@ -347,7 +347,7 @@ export default function PersonalRecords() {
         </section>
       </div>}
 
-      {(salaryDetail || salaryDetailLoadingId !== null || salaryDetailError) && <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--color-primary)] sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && salaryDetailLoadingId === null) closeSalarySnapshot(); }}>
+      {(salaryDetail || salaryDetailLoadingId !== null || salaryDetailError) && <div className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(28,26,23,0.4)] sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && salaryDetailLoadingId === null) closeSalarySnapshot(); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="salary-snapshot-title" className="max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-t-[10px] bg-white sm:rounded-[10px]">
           {salaryDetailLoadingId !== null && <div className="flex min-h-80 items-center justify-center p-8 text-sm text-[var(--color-text-muted)]">正在读取保存时的计算结果…</div>}
           {salaryDetailLoadingId === null && salaryDetailError && <div className="p-6 md:p-8"><h3 id="salary-snapshot-title" className="text-[15px] font-semibold">结果暂时没有读出来</h3><p className="mt-3 rounded-[10px] bg-[var(--color-danger-light)] p-4 text-sm text-[var(--color-danger)]" role="alert">{salaryDetailError}</p><button type="button" onClick={closeSalarySnapshot} className="btn-secondary mt-6">关闭</button></div>}

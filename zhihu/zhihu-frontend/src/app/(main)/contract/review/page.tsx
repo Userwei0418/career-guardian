@@ -69,7 +69,7 @@ function Modal({ open, title, onClose, children }: { open: boolean; title: strin
   }, [onClose, open]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[var(--color-primary)] p-3" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[rgba(28,26,23,0.4)] p-3" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section role="dialog" aria-modal="true" aria-label={title} className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[10px] border border-white/70 bg-white">
         <header className="flex items-center justify-between gap-4 border-b border-[var(--color-border-light)] px-5 py-4 md:px-7">
           <h2 className="text-base font-semibold">{title}</h2>

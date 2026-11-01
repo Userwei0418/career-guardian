@@ -525,7 +525,7 @@ export default function ProfilePage() {
       )}
 
       {resumeToDelete && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !resumeDeleteBusy) setResumeToDelete(null); }}>
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(28,26,23,0.4)] sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !resumeDeleteBusy) setResumeToDelete(null); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="resume-delete-title" className="w-full max-w-lg rounded-t-[10px] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-[10px]">
             
             <h3 id="resume-delete-title" className="text-[15px] mt-2 font-semibold">删除 v{resumeToDelete.version_number} · {resumeToDelete.display_name}？</h3>
@@ -545,7 +545,7 @@ export default function ProfilePage() {
 
       {/* 清空数据确认弹窗 */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-[rgba(28,26,23,0.4)] flex items-center justify-center z-50">
           <div className="bg-white rounded-[10px] p-6 max-w-sm w-full mx-4">
             <h3 className="text-[15px] font-semibold mb-2">确认清空数据？</h3>
             <p className="text-sm text-[var(--color-text-muted)] mb-4">将永久删除简历、机会分析、Offer、合同、工资条、收支账本、未完成识别批次、OCR 文字与切片、计算记录等全部业务数据。账号保留，可以重新使用；此操作不可恢复。</p>
@@ -561,7 +561,7 @@ export default function ProfilePage() {
 
       {/* 删除账号确认弹窗 */}
       {showAccountDeleteConfirm && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-[rgba(28,26,23,0.4)] flex items-center justify-center z-50">
           <div className="bg-white rounded-[10px] p-6 max-w-sm w-full mx-4">
             <h3 className="text-[15px] font-semibold mb-2">确认删除账号？</h3>
             <p className="text-sm text-[var(--color-text-muted)] mb-4">将永久删除账号，以及简历、机会分析、Offer、合同、工资条、收支账本、未完成识别批次、OCR 文字与切片、计算记录等全部数据。此操作不可恢复。</p>
@@ -586,7 +586,7 @@ function ResumeDetailDialog({ detail, busy, onClose, onReparse, onOpenOriginal }
     { title: "项目经历", entries: profile.projects },
   ];
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-label="简历版本详情">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[rgba(28,26,23,0.4)] p-4" role="dialog" aria-modal="true" aria-label="简历版本详情">
       <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[10px] bg-white p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
