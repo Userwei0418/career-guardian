@@ -657,7 +657,6 @@ const riskLabels: Record<string, string> = {
 export default function AdminPage() {
   const { isAdmin } = useAuth();
   const [tab, setTab] = useState<"users" | "companies" | "schools" | "jobs" | "rules" | "market" | "gate" | "ai">("users");
-  const [navCollapsed, setNavCollapsed] = useState(false);
 
   if (!isAdmin) {
     return (
@@ -670,25 +669,19 @@ export default function AdminPage() {
   }
 
   const navItems = [
-    { key: "users" as const, icon: "", label: "用户管理" },
-    { key: "companies" as const, icon: "▣", label: "公司管理" },
-    { key: "schools" as const, icon: "▤", label: "学校管理" },
-    { key: "jobs" as const, icon: "◎", label: "职位管理" },
-    { key: "market" as const, icon: "◫", label: "数据采集" },
-    { key: "gate" as const, icon: "◇", label: "数据准入" },
-    { key: "rules" as const, icon: "", label: "审查规则" },
-    { key: "ai" as const, icon: "", label: "服务配置" },
+    { key: "users" as const, label: "用户管理" },
+    { key: "companies" as const, label: "公司管理" },
+    { key: "schools" as const, label: "学校管理" },
+    { key: "jobs" as const, label: "职位管理" },
+    { key: "market" as const, label: "数据采集" },
+    { key: "gate" as const, label: "数据准入" },
+    { key: "rules" as const, label: "审查规则" },
+    { key: "ai" as const, label: "服务配置" },
   ];
 
-  return <div className="mx-auto flex max-w-[1600px] flex-col gap-5 lg:flex-row lg:items-start">
-    <div aria-hidden className={`hidden shrink-0 lg:block ${navCollapsed ? "lg:w-20" : "lg:w-60"}`} />
-    <aside className={`sticky top-5 z-10 shrink-0 rounded-[10px] border border-[var(--color-border-light)] bg-white p-3 transition-[width] lg:fixed lg:bottom-5 lg:top-24 lg:z-20 lg:min-h-0 lg:overflow-y-auto lg:[left:max(1.25rem,calc((100vw-1600px)/2))] ${navCollapsed ? "lg:w-20" : "lg:w-60"}`}>
-      <div className="flex items-center justify-between gap-2 px-2 py-3">
-        {!navCollapsed && <div><h1 className="text-2xl mt-1 font-bold leading-[34px]">管理后台</h1></div>}
-        <button type="button" onClick={() => setNavCollapsed(!navCollapsed)} aria-label={navCollapsed ? "展开管理导航" : "收起管理导航"} title={navCollapsed ? "展开导航" : "收起导航"} className="ml-auto grid h-9 w-9 place-items-center rounded-[10px] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)]">{navCollapsed ? "→" : "←"}</button>
-      </div>
-      <nav className="flex gap-2 overflow-x-auto lg:flex-col" aria-label="管理后台导航">{navItems.map((item) => <button key={item.key} type="button" onClick={() => setTab(item.key)} title={navCollapsed ? item.label : undefined} className={`flex shrink-0 items-center gap-3 rounded-[10px] px-3 py-3 text-left text-sm font-medium transition-colors ${tab === item.key ? "bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)]"} ${navCollapsed ? "lg:justify-center" : ""}`}>{navCollapsed && <span aria-hidden>{item.label.slice(0, 1)}</span>}{!navCollapsed && <span>{item.label}</span>}</button>)}</nav>
-    </aside>
+  return <div className="space-y-6">
+    <header className="flex items-end justify-between gap-4"><h1 className="text-2xl font-bold leading-[34px]">管理后台</h1></header>
+    <nav className="sticky top-12 z-20 -mx-4 flex gap-1 overflow-x-auto border-b border-[var(--color-border)] bg-white px-4 md:top-14" aria-label="管理后台导航">{navItems.map((item) => <button key={item.key} type="button" onClick={() => setTab(item.key)} aria-current={tab === item.key ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2.5 text-sm transition-colors ${tab === item.key ? "border-[var(--color-primary)] font-medium text-[var(--color-primary)]" : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>{item.label}</button>)}</nav>
     <main className="min-w-0 flex-1">{tab === "users" ? <UsersTab /> : tab === "companies" ? <CompanyManagementTab /> : tab === "schools" ? <SchoolManagementTab onOpenCollection={() => setTab("market")} /> : tab === "jobs" ? <JobManagementTab /> : tab === "rules" ? <RulesTab /> : tab === "market" ? <MarketDataTab /> : tab === "gate" ? <QualityGateTab /> : <AIConfigurationTab />}</main>
   </div>;
 }
@@ -1856,6 +1849,8 @@ function MarketDataTab({ initialSourceMode = "company", schoolOnly = false, onOp
   const [sourceMode, setSourceMode] = useState<"company" | "school">(initialSourceMode);
   const [tasks, setTasks] = useState<MarketCrawlTask[]>([]);
   const [taskTotal, setTaskTotal] = useState(0);
+  const [marketView, setMarketView] = useState<"channels" | "tasks">("channels");
+  const [taskPage, setTaskPage] = useState(1);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [schoolPage, setSchoolPage] = useState(1);
@@ -2228,7 +2223,8 @@ function MarketDataTab({ initialSourceMode = "company", schoolOnly = false, onOp
 
     {error && <div className="rounded-[10px] border border-[var(--color-danger)]/30 bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]" role="alert">{error}</div>}
 
-    {sourceMode === "company" ? <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6">
+    <nav className="flex gap-1 border-b border-[var(--color-border)]" aria-label="采集视图">{([["channels", "采集渠道"], ["tasks", `采集记录（${taskTotal}）`]] as const).map(([key, label]) => <button key={key} type="button" onClick={() => setMarketView(key)} className={`border-b-2 px-3 py-2 text-sm ${marketView === key ? "border-[var(--color-primary)] font-medium text-[var(--color-primary)]" : "border-transparent text-[var(--color-text-secondary)]"}`}>{label}</button>)}</nav>
+    {marketView === "channels" && (sourceMode === "company" ? <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><h3 className="text-[15px] mt-1 font-semibold">公司与招聘渠道</h3><p className="mt-1 text-sm text-[var(--color-text-muted)]">按公司统一审核和发起采集，需要时再展开查看各渠道状态。</p></div><div className="flex w-full flex-col gap-2 sm:flex-row md:w-auto md:items-end"><label className="text-xs font-medium text-[var(--color-text-muted)]"><span className="mb-1 block">来源状态</span><select aria-label="公司来源状态" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as SourceStatusFilter); setPage(1); }} className="h-10 rounded-[10px] border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-text-secondary)] outline-none">{statusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label><form onSubmit={searchCompanies} className="flex gap-2"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索公司" className="min-w-0 flex-1 rounded-[10px] border border-[var(--color-border)] px-3 py-2 text-sm outline-none md:w-64" /><button type="submit" className="btn-secondary text-sm">搜索</button></form></div></div>
       <div className="mt-5 space-y-3">
         {visibleCompanies.map((company) => {
@@ -2338,15 +2334,15 @@ function MarketDataTab({ initialSourceMode = "company", schoolOnly = false, onOp
         {filteredSchoolSources.length === 0 && <div className="rounded-[10px] border border-dashed border-[var(--color-border)] py-12 text-center text-sm text-[var(--color-text-muted)]">没有找到匹配的学校公告来源。</div>}
       </div>
       {filteredSchoolSources.length > schoolPageSize && <div className="mt-5 flex items-center justify-end gap-3 text-sm"><span className="mr-auto text-[var(--color-text-muted)]">共 {filteredSchoolSources.length} 个来源</span><button type="button" onClick={() => setSchoolPage((value) => Math.max(1, value - 1))} disabled={currentSchoolPage === 1} className="btn-secondary disabled:opacity-40">上一页</button><span className="text-[var(--color-text-muted)]">{currentSchoolPage} / {schoolPageCount}</span><button type="button" onClick={() => setSchoolPage((value) => Math.min(schoolPageCount, value + 1))} disabled={currentSchoolPage === schoolPageCount} className="btn-secondary disabled:opacity-40">下一页</button></div>}
-    </section>}
+    </section>)}
 
-    <section>
+    {marketView === "tasks" && <section>
       <div className="mb-3 flex items-end justify-between"><div><h3 className="text-[15px] mt-1 font-semibold">最近采集与清洗过程</h3></div><div className="flex items-center gap-3"><button type="button" onClick={() => void refresh()} className="text-sm text-[var(--color-primary-dark)] hover:underline">刷新</button><span className="text-sm text-[var(--color-text-muted)]">共 {taskTotal} 个</span></div></div>
       <div className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
         <table className="w-full table-fixed text-sm">
           <colgroup><col className="w-[24%]" /><col className="w-[22%]" /><col className="w-[15%]" /><col className="w-[20%]" /><col className="w-[10%]" /><col className="w-[9%]" /></colgroup>
           <thead><tr className="border-b border-[var(--color-border-light)] bg-[var(--color-bg-warm)]"><th className="px-3 py-3 text-left font-medium">公司 / 渠道</th><th className="px-3 py-3 text-left font-medium">状态</th><th className="px-3 py-3 text-left font-medium">执行方式</th><th className="px-3 py-3 text-left font-medium">处理结果</th><th className="px-3 py-3 text-left font-medium">时间</th><th className="px-2 py-3 text-right font-medium">详情</th></tr></thead>
-          <tbody>{tasks.map((task) => { const status = taskStatusMeta(task.status); return <tr key={task.id} onClick={() => void openTaskDetail(task)} onKeyDown={(event) => { if (event.key === "Enter" || event.key ===" ") { event.preventDefault(); void openTaskDetail(task); } }} tabIndex={0} className="cursor-pointer border-b border-[var(--color-border-light)] outline-none transition-colors last:border-0 hover:bg-[var(--color-bg-warm)] focus-visible:bg-[var(--color-bg-warm)]">
+          <tbody>{tasks.slice((taskPage - 1) * 10, taskPage * 10).map((task) => { const status = taskStatusMeta(task.status); return <tr key={task.id} onClick={() => void openTaskDetail(task)} onKeyDown={(event) => { if (event.key === "Enter" || event.key ===" ") { event.preventDefault(); void openTaskDetail(task); } }} tabIndex={0} className="cursor-pointer border-b border-[var(--color-border-light)] outline-none transition-colors last:border-0 hover:bg-[var(--color-bg-warm)] focus-visible:bg-[var(--color-bg-warm)]">
             <td className="px-3 py-3 align-top"><p className="font-medium">{task.source_name}</p><p className="mt-1 break-all text-xs leading-4 text-[var(--color-text-muted)]">{task.source_code} · {task.collection_mode === "incremental" ? "增量" : "全量"} · 边界 v{task.checkpoint_version ?? "未建立"}</p></td>
             <td className="px-3 py-3 align-top"><span className={`rounded-[6px] px-2.5 py-1 text-xs ${status.className}`}>{status.label}</span><TaskProgressBar task={task} />{task.error_message && <p className="mt-2 line-clamp-3 break-words text-xs leading-5 text-[var(--color-danger)]">{taskErrorSummary(task)}</p>}</td>
             <td className="px-3 py-3 align-top text-xs text-[var(--color-text-secondary)]"><p>任务要求：{task.browser_mode === "visible" ? "可见" : "无头"}</p><p className="mt-1 text-xs leading-4 text-[var(--color-text-muted)]">{task.browser_mode_source === "run_override" ? "本次覆盖" : "渠道默认"}<br />{strategyLabel(task)}</p></td>
@@ -2357,7 +2353,8 @@ function MarketDataTab({ initialSourceMode = "company", schoolOnly = false, onOp
         </table>
         {tasks.length === 0 && <div className="py-10 text-center text-sm text-[var(--color-text-muted)]">还没有采集任务。审核并启用一家公司后即可按公司启动。</div>}
       </div>
-    </section>
+      {tasks.length > 10 && <div className="mt-3 flex items-center justify-end gap-2 text-sm"><span className="mr-auto text-[var(--color-text-muted)]">第 {taskPage} / {Math.ceil(tasks.length / 10)} 页 · 显示最近 {tasks.length} 条</span><button type="button" className="btn-secondary h-8 py-0" disabled={taskPage === 1} onClick={() => setTaskPage((v) => v - 1)}>上一页</button><button type="button" className="btn-secondary h-8 py-0" disabled={taskPage * 10 >= tasks.length} onClick={() => setTaskPage((v) => v + 1)}>下一页</button></div>}
+    </section>}
   </div>;
 }
 
