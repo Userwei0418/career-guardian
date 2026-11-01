@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Protocol
 
 import httpx
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import and_, case, func, inspect, literal_column, not_, or_, select
 from sqlalchemy.orm import Session
 
 from market_data.contracts import (
@@ -90,6 +90,10 @@ class MarketProvider(Protocol):
         match_skills: list[str] | None = None,
         match_experience_months: int | None = None,
         match_education_level: int | None = None,
+        freshness: str = "2y",
+        has_salary: bool = False,
+        include_announcements: bool = False,
+        dedupe: bool = True,
     ) -> JobSearchResponse: ...
 
     def get_job(self, job_id: str) -> JobDetailResponse | None: ...
@@ -99,6 +103,12 @@ class MarketProvider(Protocol):
     def skill_insight(self, job_family: str, limit: int) -> SkillInsightResponse: ...
 
     def overview(self, job_family: str | None = None) -> MarketOverviewResponse: ...
+
+
+ANNOUNCEMENT_TITLE_WORDS = (
+    "公告", "简章", "启动", "开启", "宣讲", "招聘会", "双选会", "招募令", "正式开放", "火热进行", "重磅",
+    "企业招聘|", "届校园招聘", "届秋季校园", "届春季校园", "招聘计划", "人才招聘", "批次招聘",
+)
 
 
 class FixtureMarketProvider:
@@ -124,6 +134,10 @@ class FixtureMarketProvider:
         match_skills: list[str] | None = None,
         match_experience_months: int | None = None,
         match_education_level: int | None = None,
+        freshness: str = "2y",
+        has_salary: bool = False,
+        include_announcements: bool = False,
+        dedupe: bool = True,
     ) -> JobSearchResponse:
         jobs = [JobFact.model_validate(item) for item in self.payload["jobs"]]
         if keyword:
@@ -323,6 +337,45 @@ class CoreMarketProvider:
     def __init__(self, database_url: str):
         self.engine = make_engine(database_url)
 
+    _job_columns_cache: set[str] | None = None
+
+    def _job_columns(self) -> set[str]:
+        if self._job_columns_cache is None:
+            try:
+                self._job_columns_cache = {column["name"] for column in inspect(self.engine).get_columns(Job.__tablename__)}
+            except Exception:  # pragma: no cover - 反射失败时退回查询期规则
+                self._job_columns_cache = set()
+        return self._job_columns_cache
+
+    def _listing_conditions(self, freshness: str, has_salary: bool, include_announcements: bool, dedupe: bool) -> list:
+        """列表展示过滤：使用清洗层标记（clean-v1，见 DATA_CLEANING.md）；标记列缺失时退回查询期规则。"""
+        cleaned = "is_canonical" in self._job_columns()
+        conditions = []
+        fresh_at = Job.freshness_at if cleaned else func.coalesce(Job.published_at, Job.first_seen_at)
+        if not include_announcements:
+            if cleaned:
+                conditions.append(Job.is_announcement.is_(False))
+            else:
+                conditions.append(not_(or_(*[Job.title.like(f"%{word}%") for word in ANNOUNCEMENT_TITLE_WORDS])))
+        if freshness == "2y":
+            conditions.append(Job.is_stale.is_(False) if cleaned else fresh_at >= datetime.now() - timedelta(days=730))
+        elif freshness == "90d":
+            conditions.append(fresh_at >= datetime.now() - timedelta(days=90))
+            if cleaned:
+                conditions.append(Job.is_stale.is_(False))
+        if has_salary:
+            conditions.append(
+                or_(Job.norm_salary_min.is_not(None), Job.norm_salary_max.is_not(None)) if cleaned
+                else or_(Job.salary_min.is_not(None), Job.salary_max.is_not(None))
+            )
+        if dedupe:
+            if cleaned:
+                conditions.append(Job.is_canonical.is_(True))
+            else:
+                canonical = select(func.max(Job.id)).group_by(Job.title, Job.company_id, Job.city_id).scalar_subquery()
+                conditions.append(Job.id.in_(canonical))
+        return conditions
+
     @property
     def policy_version(self) -> str:
         with Session(self.engine) as session:
@@ -377,7 +430,7 @@ class CoreMarketProvider:
                 )
             )
         if city:
-            conditions.append(City.name == city.strip())
+            conditions.append(or_(City.name == city.strip(), Job.norm_city == city.strip().removesuffix("市")))
         if company:
             pattern = f"%{company.strip()}%"
             conditions.append(
@@ -426,11 +479,15 @@ class CoreMarketProvider:
         match_skills: list[str] | None = None,
         match_experience_months: int | None = None,
         match_education_level: int | None = None,
+        freshness: str = "2y",
+        has_salary: bool = False,
+        include_announcements: bool = False,
+        dedupe: bool = True,
     ) -> JobSearchResponse:
         with Session(self.engine) as session:
             conditions = self._job_conditions(
                 keyword, city, company, job_title, major, recruitment_type
-            )
+            ) + self._listing_conditions(freshness, has_salary, include_announcements, dedupe)
             normalized_skills = [skill.strip().lower() for skill in (match_skills or []) if skill.strip()][:20]
             relevance_score = None
             ranking_score = None
@@ -488,7 +545,7 @@ class CoreMarketProvider:
                     else_=0,
                 ) if match_education_level is not None else 0
                 hard_gate_failed = or_(experience_failed, education_failed)
-                capped_base_score = case((base_score > 70, 70), else_=base_score)
+                capped_base_score = case((base_score > 40, 40), else_=base_score)
                 relevance_score = case(
                     (hard_gate_failed, capped_base_score),
                     else_=base_score,
@@ -522,7 +579,7 @@ class CoreMarketProvider:
             elif sort_by == "observed_asc":
                 ordering = (Job.last_seen_at.asc(), Job.id.asc())
             elif sort_by == "published_desc":
-                ordering = (
+                ordering = (Job.freshness_at.desc(), Job.id.desc()) if "freshness_at" in self._job_columns() else (
                     case((Job.published_at.is_(None), 1), else_=0).asc(),
                     Job.published_at.desc(),
                     Job.last_seen_at.desc(),
@@ -604,8 +661,10 @@ class CoreMarketProvider:
                         job_id=f"core:{job.id}",
                         title=job.title,
                         normalized_title=job.normalized_title,
+                        job_family=job.norm_category or (job_family.name if job_family else None),
+                        job_direction=job.norm_direction,
                         company_name=job_company.name,
-                        city=job_city.name if job_city else None,
+                        city=job_city.name if job_city else job.norm_city,
                         recruitment_type=recruitment_code,
                         salary_min=job.salary_min,
                         salary_max=job.salary_max,
@@ -668,15 +727,16 @@ class CoreMarketProvider:
 
         with Session(self.engine) as session:
             row = session.execute(
-                select(Job, Company, City, RecruitmentType)
+                select(Job, Company, City, RecruitmentType, JobFamily)
                 .join(Company, Company.id == Job.company_id)
                 .outerjoin(City, City.id == Job.city_id)
                 .outerjoin(RecruitmentType, RecruitmentType.id == Job.recruitment_type_id)
+                .outerjoin(JobFamily, JobFamily.id == Job.job_family_id)
                 .where(Job.id == numeric_id, Job.gate_policy_version != "uncertified")
             ).one_or_none()
             if row is None:
                 return None
-            job, company, job_city, recruitment = row
+            job, company, job_city, recruitment, detail_family = row
             sources = list(
                 session.scalars(
                     select(JobSource)
@@ -701,8 +761,10 @@ class CoreMarketProvider:
                 job_id=f"core:{job.id}",
                 title=job.title,
                 normalized_title=job.normalized_title,
+                job_family=job.norm_category or (detail_family.name if detail_family else None),
+                job_direction=job.norm_direction,
                 company_name=company.name,
-                city=job_city.name if job_city else None,
+                city=job_city.name if job_city else job.norm_city,
                 recruitment_type=recruitment_code,
                 salary_min=job.salary_min,
                 salary_max=job.salary_max,
@@ -1286,6 +1348,10 @@ class PinMarketProvider:
         match_skills: list[str] | None = None,
         match_experience_months: int | None = None,
         match_education_level: int | None = None,
+        freshness: str = "2y",
+        has_salary: bool = False,
+        include_announcements: bool = False,
+        dedupe: bool = True,
     ) -> JobSearchResponse:
         page = offset // limit + 1
         legacy_keyword = job_title or company or keyword

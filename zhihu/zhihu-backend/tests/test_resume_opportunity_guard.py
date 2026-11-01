@@ -649,7 +649,8 @@ class ResumeDocumentExtractionTest(unittest.TestCase):
             },
             {"target_roles": ["Java 后端开发"]},
         )
-        self.assertEqual(70, score)
+        self.assertEqual(40, score)
+        self.assertTrue(breakdown["hard_gate_failed"])
         self.assertEqual(35, breakdown["direction"])
         self.assertEqual(35, breakdown["skills"])
         self.assertIn("经验年限", breakdown["unmet_gates"])
@@ -670,7 +671,9 @@ class ResumeDocumentExtractionTest(unittest.TestCase):
                 ]
             },
         )
-        self.assertEqual(15, score)
+        # 方向未能识别（不计分母），背景 15/30、技能 0/35 → 15/65 ≈ 23，且触发硬门槛标记。
+        self.assertEqual(23, score)
+        self.assertEqual("gate", breakdown["band"])
         self.assertEqual(15, breakdown["background"])
         self.assertIn("专业", breakdown["unmet_gates"])
 
@@ -692,7 +695,7 @@ class ResumeDocumentExtractionTest(unittest.TestCase):
         )
         self.assertEqual(["Dubbo"], result.missing_skills)
         self.assertNotEqual(60, result.match_score)
-        self.assertEqual("resume-job-fit-v3", result.scoring_version)
+        self.assertEqual("resume-job-fit-v4", result.scoring_version)
         self.assertIn("你具备", result.strengths[0])
         self.assertNotIn("候选人", result.summary)
 

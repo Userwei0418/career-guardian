@@ -45,6 +45,8 @@ class JobFact(BaseModel):
     job_id: str
     title: str
     normalized_title: str | None = None
+    job_family: str | None = None
+    job_direction: str | None = None
     company_name: str
     city: str | None = None
     recruitment_type: Literal["campus", "internship", "social", "unknown"] = "unknown"

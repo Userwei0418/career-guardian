@@ -182,6 +182,10 @@ def create_app(
         page: int = Query(1, ge=1),
         page_size: int = Query(20, ge=1, le=50),
         limit: int | None = Query(None, ge=1, le=50),
+        freshness: Literal["2y", "90d", "all"] = "2y",
+        has_salary: bool = False,
+        include_announcements: bool = False,
+        dedupe: bool = True,
     ):
         selected_page_size = limit or page_size
         offset = (page - 1) * selected_page_size
@@ -200,6 +204,10 @@ def create_app(
                 match_skills=[item.strip() for item in match_skills.split(",") if item.strip()][:20] if match_skills else [],
                 match_experience_months=match_experience_months,
                 match_education_level=match_education_level,
+                freshness=freshness,
+                has_salary=has_salary,
+                include_announcements=include_announcements,
+                dedupe=dedupe,
             )
         except (httpx.HTTPError, ValueError, KeyError) as exc:
             return JobSearchResponse(

@@ -4,7 +4,7 @@ from datetime import datetime
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy.sql import func
+from sqlalchemy.sql import false, func, true
 
 from market_data.db import CoreBase
 
@@ -49,6 +49,7 @@ class RecruitmentType(CoreBase):
 
 class Company(CoreBase):
     __tablename__ = "market_companies"
+    __table_args__ = (Index("ix_market_companies_canonical", "canonical_company_id"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
@@ -66,6 +67,7 @@ class Company(CoreBase):
     logo_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     tags: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    canonical_company_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now(), onupdate=func.now(), nullable=False
@@ -76,6 +78,12 @@ class Job(CoreBase):
     __tablename__ = "market_jobs"
     __table_args__ = (
         Index("ix_market_jobs_order", "quality_score", "last_seen_at", "id"),
+        Index("ix_market_jobs_clean_list", "is_canonical", "is_announcement", "is_stale", "freshness_at", "id"),
+        Index("ix_market_jobs_norm_city_fresh", "norm_city", "freshness_at"),
+        Index("ix_market_jobs_norm_category_fresh", "norm_category", "norm_direction", "freshness_at"),
+        Index("ix_market_jobs_last_seen", "last_seen_at", "id"),
+        Index("ix_market_jobs_dup_group", "dup_group_id"),
+        Index("ix_market_jobs_canonical_company", "canonical_company_id"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -136,6 +144,30 @@ class Job(CoreBase):
     quality_reasons: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     gate_policy_version: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
     gate_evaluated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    # --- cleaning layer (migration 20261101_0019, filled by scripts/clean_market_jobs.py) ---
+    clean_title: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    norm_city: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    norm_province: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    norm_salary_min: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    norm_salary_max: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    norm_salary_months: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    norm_education: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    norm_experience_min_years: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    norm_category: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    norm_direction: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    norm_category_path: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    norm_recruit_type: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    is_announcement: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
+    is_stale: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
+    effective_status: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    freshness_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    stale_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    dup_group_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    dup_group_size: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    is_canonical: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
+    canonical_company_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    clean_version: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    cleaned_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now(), onupdate=func.now(), nullable=False

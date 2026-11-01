@@ -83,6 +83,10 @@ const cashflowExportSources = [
 export default function ProfilePage() {
   const { username, logout } = useAuth();
   const [section, setSection] = useState<Section>("profile");
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("section");
+    if (requested) void Promise.resolve().then(() => setSection(requested as Section));
+  }, []);
   const [stage, setStage] = useState("");
   const [city, setCity] = useState("");
   const [targetRole, setTargetRole] = useState("");

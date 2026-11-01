@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import KnowledgePreview from "@/components/knowledge/KnowledgePreview";
 import MarketOverviewCharts from "@/components/opportunity/MarketOverviewCharts";
+import OpportunityPrep from "@/components/opportunity/OpportunityPrep";
 import { api } from "@/lib/api";
 import { DirectionResolveResponse, JobFact, JobSearchResponse, MarketDataMode, MarketOverviewResponse, SalaryInsightResponse, SkillInsightResponse } from "@/types/market";
 
@@ -14,6 +15,15 @@ const PAGE_SIZE_OPTIONS = [8, 12, 20];
 type RecruitmentFilter = "" | "campus" | "internship" | "social";
 type JobListMode = "recommended" | "all";
 type JobSort = "default" | "observed_desc" | "observed_asc" | "published_desc" | "published_asc";
+type Freshness = "2y" | "90d" | "all";
+
+interface ListOptions {
+  freshness: Freshness;
+  hasSalary: boolean;
+  includeAnnouncements: boolean;
+}
+
+const DEFAULT_LIST_OPTIONS: ListOptions = { freshness: "2y", hasSalary: false, includeAnnouncements: false };
 
 interface JobFilters {
   jobTitle: string;
@@ -100,6 +110,10 @@ function matchJobSkills(job: JobFact, confirmedSkills: string[]): JobSkillMatch 
   };
 }
 
+function chipClass(active: boolean) {
+  return `rounded-[8px] border px-3 py-1.5 text-sm transition-colors disabled:opacity-50 ${active ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)] font-medium text-[var(--color-primary)]" : "border-[var(--color-border)] bg-white text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)]"}`;
+}
+
 function recruitmentLabel(value: JobFact["recruitment_type"]) {
   if (value === "campus") return "校招";
   if (value === "internship") return "实习";
@@ -176,7 +190,10 @@ function SkillSignalChart({ insight }: { insight: SkillInsightResponse }) {
 }
 
 export default function OpportunityWorkspace() {
-  const [view, setView] = useState<"jobs" | "market">("jobs");
+  const [view, setView] = useState<"jobs" | "market" | "prep">("jobs");
+  const [listOptions, setListOptions] = useState<ListOptions>(DEFAULT_LIST_OPTIONS);
+  const listOptionsRef = useRef<ListOptions>(DEFAULT_LIST_OPTIONS);
+  const [resumeSkills, setResumeSkills] = useState<string[] | null>(null);
   const [filters, setFilters] = useState<JobFilters>(EMPTY_FILTERS);
   const [jobs, setJobs] = useState<JobSearchResponse | null>(null);
   const [salary, setSalary] = useState<SalaryInsightResponse | null>(null);
@@ -189,7 +206,7 @@ export default function OpportunityWorkspace() {
   const [directionResolveError, setDirectionResolveError] = useState("");
   const [profile, setProfile] = useState<ProfileContext | null>(null);
   const [listMode, setListMode] = useState<JobListMode>("all");
-  const [jobSort, setJobSort] = useState<JobSort>("observed_desc");
+  const [jobSort, setJobSort] = useState<JobSort>("published_desc");
   const [selectedMajorContext, setSelectedMajorContext] = useState("");
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [loading, setLoading] = useState(true);
@@ -203,7 +220,7 @@ export default function OpportunityWorkspace() {
     nextPageSize = DEFAULT_PAGE_SIZE,
     sortMode: JobListMode = "all",
     matchMajor = "",
-    sortOrder: JobSort = "observed_desc",
+    sortOrder: JobSort = "published_desc",
   ) => {
     const requestId = ++marketRequestId.current;
     const normalizedFilters = {
@@ -225,6 +242,10 @@ export default function OpportunityWorkspace() {
       if (sortMode === "recommended") query.set("sort_by", "relevance");
       else query.set("sort_by", sortOrder);
       if (sortMode === "recommended" && matchMajor) query.set("match_major", matchMajor);
+      const options = listOptionsRef.current;
+      query.set("freshness", options.freshness);
+      if (options.hasSalary) query.set("has_salary", "true");
+      if (options.includeAnnouncements) query.set("include_announcements", "true");
       const jobResult = await api.get<JobSearchResponse>(`/market/jobs?${query}`);
       if (requestId !== marketRequestId.current) return;
       if (jobResult.availability === "unavailable") {
@@ -273,6 +294,11 @@ export default function OpportunityWorkspace() {
     api.get<ProfileContext | null>("/profiles/")
       .then((profileResult) => { if (active) setProfile(profileResult); })
       .catch(() => { if (active) setProfile(null); });
+    api.get<{ is_active: boolean; extracted_skills: string[] }[]>("/resumes/")
+      .then((resumes) => { if (active) setResumeSkills(resumes.find((item) => item.is_active)?.extracted_skills ?? []); })
+      .catch(() => { if (active) setResumeSkills([]); });
+    const initialView = new URLSearchParams(window.location.search).get("view");
+    if (initialView === "prep" || initialView === "market") void Promise.resolve().then(() => setView(initialView));
     void Promise.resolve().then(() => Promise.all([loadMarket(EMPTY_FILTERS), loadOverview()]));
     return () => {
       active = false;
@@ -280,7 +306,13 @@ export default function OpportunityWorkspace() {
   }, [loadMarket, loadOverview]);
 
   const marketMode = jobs?.data_mode ?? salary?.data_mode ?? skills?.data_mode ?? "unknown";
-  const confirmedSkills = useMemo(() => profile?.skills?.map((skill) => skill.trim()).filter(Boolean) ?? [], [profile]);
+  // 技能覆盖优先使用当前已解析简历的技能；没有简历时才退回个人档案里手填的技能。
+  const confirmedSkills = useMemo(() => {
+    const fromResume = (resumeSkills ?? []).map((skill) => skill.replace(/^了解/, "").trim()).filter(Boolean);
+    if (fromResume.length > 0) return fromResume;
+    return profile?.skills?.map((skill) => skill.trim()).filter(Boolean) ?? [];
+  }, [profile, resumeSkills]);
+  const coverageSource = (resumeSkills ?? []).length > 0 ? "简历技能覆盖" : "档案技能覆盖";
   const knowledgeSignals = useMemo(() => [
     "岗位",
     "求职",
@@ -402,6 +434,13 @@ export default function OpportunityWorkspace() {
     void loadMarket(jobs ? responseFilters(jobs) : filters, 1, false, pageSize, "all", selectedMajorContext, nextSort);
   }
 
+  function updateListOptions(patch: Partial<ListOptions>) {
+    const next = { ...listOptionsRef.current, ...patch };
+    listOptionsRef.current = next;
+    setListOptions(next);
+    void loadMarket(jobs ? responseFilters(jobs) : filters, 1, false, pageSize, listMode, selectedMajorContext, jobSort);
+  }
+
   const hasActiveFilters = Boolean(
     jobs && (jobs.keyword || jobs.job_title || jobs.company || jobs.city || jobs.major || jobs.recruitment_type)
   );
@@ -435,7 +474,9 @@ export default function OpportunityWorkspace() {
 
       </section>
 
-      <Segmented label="机会视图" options={[{ key: "jobs", label: "岗位" }, { key: "market", label: "市场概览" }]} value={view} onChange={setView} />
+      <Segmented label="机会视图" options={[{ key: "jobs", label: "岗位" }, { key: "prep", label: "我的准备" }, { key: "market", label: "市场概览" }]} value={view} onChange={setView} />
+
+      {view === "prep" && <OpportunityPrep onResumesChanged={(resumes) => setResumeSkills(resumes.find((item) => item.is_active)?.extracted_skills ?? [])} />}
 
       {view === "market" && marketOverview && marketOverview.availability !== "unavailable" && (
         <section className="space-y-5" aria-labelledby="market-overview-title">
@@ -556,8 +597,14 @@ export default function OpportunityWorkspace() {
               <p className="mt-2 text-sm text-[var(--color-text-muted)]">{listMode === "recommended" && jobs.candidate_total != null ? `从 ${jobs.candidate_total.toLocaleString("zh-CN")} 个相关岗位中优先展示 ${jobs.total.toLocaleString("zh-CN")} 个` : `共 ${jobs.total.toLocaleString("zh-CN")} 条`} · 第 {jobs.page.toLocaleString("zh-CN")} / {(jobs.total_pages || 1).toLocaleString("zh-CN")} 页</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <div role="group" aria-label="岗位快速筛选" className="flex flex-wrap items-center gap-1.5">
+                <button type="button" aria-pressed={listOptions.freshness === "90d"} onClick={() => updateListOptions({ freshness: listOptions.freshness === "90d" ? "2y" : "90d" })} disabled={loading} className={chipClass(listOptions.freshness === "90d")}>近90天</button>
+                <button type="button" aria-pressed={listOptions.hasSalary} onClick={() => updateListOptions({ hasSalary: !listOptions.hasSalary })} disabled={loading} className={chipClass(listOptions.hasSalary)}>有薪资</button>
+                <button type="button" aria-pressed={listMode === "recommended"} onClick={() => switchListMode(listMode === "recommended" ? "all" : "recommended")} disabled={loading} className={chipClass(listMode === "recommended")}>按匹配度</button>
+                <button type="button" aria-pressed={listOptions.freshness === "all"} title="默认隐藏 2 年前发布的岗位和招聘公告类条目" onClick={() => updateListOptions(listOptions.freshness === "all" ? { freshness: "2y", includeAnnouncements: false } : { freshness: "all", includeAnnouncements: true })} disabled={loading} className={chipClass(listOptions.freshness === "all")}>含较早岗位与公告</button>
+              </div>
               {hasActiveFilters && <button type="button" onClick={browseAll} className="rounded-[8px] border border-[var(--color-border)] px-3 py-2 text-sm">清除条件</button>}
-              {listMode === "all" && <label className="flex items-center gap-2 rounded-[8px] border border-[var(--color-border)] bg-white px-3 py-2 text-sm text-[var(--color-text-secondary)]">排序<select aria-label="岗位排序规则" value={jobSort} onChange={(event) => changeJobSort(event.target.value as JobSort)} disabled={loading} className="bg-transparent font-medium text-[var(--color-text)] outline-none"><option value="observed_desc">最近抓取</option><option value="observed_asc">最早抓取</option><option value="published_desc">最新发布</option><option value="published_asc">最早发布</option><option value="default">综合排序</option></select></label>}
+              {listMode === "all" && <label className="flex items-center gap-2 rounded-[8px] border border-[var(--color-border)] bg-white px-3 py-2 text-sm text-[var(--color-text-secondary)]">排序<select aria-label="岗位排序规则" value={jobSort} onChange={(event) => changeJobSort(event.target.value as JobSort)} disabled={loading} className="bg-transparent font-medium text-[var(--color-text)] outline-none"><option value="published_desc">最新发布</option><option value="published_asc">最早发布</option><option value="observed_desc">最近抓取</option><option value="observed_asc">最早抓取</option><option value="default">综合排序</option></select></label>}
               <label className="flex items-center gap-2 rounded-[8px] border border-[var(--color-border)] bg-white px-3 py-2 text-sm text-[var(--color-text-secondary)]">每页<select value={pageSize} onChange={(event) => changePageSize(Number(event.target.value))} disabled={loading} className="bg-transparent font-medium text-[var(--color-text)] outline-none">{PAGE_SIZE_OPTIONS.map((size) => <option key={size} value={size}>{size} 条</option>)}</select></label>
               <button type="button" onClick={() => void goToPage(jobs.page - 1)} disabled={!jobs.has_previous || loading} className="rounded-[8px] border border-[var(--color-border)] px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40">上一页</button>
               <span className="min-w-24 text-center text-sm text-[var(--color-text-secondary)]">{jobs.page.toLocaleString("zh-CN")} / {Math.max(jobs.total_pages, 1).toLocaleString("zh-CN")}</span>
@@ -579,7 +626,7 @@ export default function OpportunityWorkspace() {
                       {listMode === "recommended" && job.match_reasons.length > 0 && <p className="mt-1 line-clamp-1 text-xs text-[var(--color-primary-dark)]">{job.match_reasons.join(" · ")}</p>}
                     </div>
                     <span className="text-sm text-[var(--color-text-secondary)]">{job.city || "城市待确认"}</span>
-                    <div><p className="text-sm font-medium">{salaryText(job)}</p>{jobSkillMatch.coverage != null && <p className="mt-1 text-xs text-[var(--color-text-muted)]">档案技能覆盖 {jobSkillMatch.coverage}%</p>}</div>
+                    <div><p className="text-sm font-medium">{salaryText(job)}</p>{jobSkillMatch.coverage != null && <p className="mt-1 text-xs text-[var(--color-text-muted)]">{coverageSource} {jobSkillMatch.coverage}%</p>}</div>
                     <span className="text-sm font-medium text-[var(--color-primary-dark)]">查看详情 →</span>
                   </Link>
                 );

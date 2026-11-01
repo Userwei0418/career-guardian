@@ -45,6 +45,7 @@ def _job_payload(detail: JobDetailResponse) -> dict:
             "education_level": detail.education_level,
             "experience_requirement": detail.experience_requirement,
             "major_requirement": detail.major_requirement,
+            "job_category": detail.job_category,
         }
     )
     return payload
@@ -120,6 +121,10 @@ def search_jobs(
         "published_asc",
     ] = "default",
     match_major: Optional[str] = None,
+    freshness: Literal["2y", "90d", "all"] = "2y",
+    has_salary: bool = False,
+    include_announcements: bool = False,
+    dedupe: bool = True,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     market_client: MarketInsightClient = Depends(get_market_client),
@@ -165,6 +170,10 @@ def search_jobs(
         match_skills=match_skills,
         match_experience_months=match_experience_months,
         match_education_level=match_education_level,
+        freshness=freshness,
+        has_salary=has_salary,
+        include_announcements=include_announcements,
+        dedupe=dedupe,
     )
     if sort_by == "relevance":
         _apply_consistent_match_scores(result, resume=resume, market_client=market_client)

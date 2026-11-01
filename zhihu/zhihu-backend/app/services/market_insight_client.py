@@ -60,6 +60,10 @@ class MarketInsightClient:
         match_skills: list[str] | None = None,
         match_experience_months: int | None = None,
         match_education_level: int | None = None,
+        freshness: str = "2y",
+        has_salary: bool = False,
+        include_announcements: bool = False,
+        dedupe: bool = True,
     ) -> JobSearchResponse:
         try:
             return self._get(
@@ -78,6 +82,10 @@ class MarketInsightClient:
                         "match_skills": ",".join(match_skills or []),
                         "match_experience_months": match_experience_months,
                         "match_education_level": match_education_level,
+                        "freshness": freshness,
+                        "has_salary": "true" if has_salary else None,
+                        "include_announcements": "true" if include_announcements else None,
+                        "dedupe": None if dedupe else "false",
                         "page": page,
                         "page_size": page_size,
                     }.items()

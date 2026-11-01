@@ -283,7 +283,9 @@ export default function TodayPage() {
               {marketOverview && marketOverview.availability !== "unavailable"
                 ? marketOverview.availability === "insufficient_sample"
                   ? marketOverview.note ?? "当前样本不足，暂不生成趋势结论。"
-                  : `${marketOverview.scope === "job_family" ? marketOverview.scope_label : marketTopDirection?.name ?? "岗位"}${marketOverview.scope === "job_family" ? "" : "是样本中岗位最多的方向"}：${marketOverview.job_count.toLocaleString("zh-CN")} 条历史岗位，覆盖 ${marketOverview.company_count.toLocaleString("zh-CN")} 家企业、${marketOverview.city_count.toLocaleString("zh-CN")} 个城市。${marketWindowLabel(marketOverview.window_end)}（${marketModeLabel(marketOverview.data_mode)}）。`
+                  : marketOverview.scope === "job_family"
+                    ? `${marketOverview.scope_label}：${marketOverview.job_count.toLocaleString("zh-CN")} 条历史岗位，覆盖 ${marketOverview.company_count.toLocaleString("zh-CN")} 家企业、${marketOverview.city_count.toLocaleString("zh-CN")} 个城市。${marketWindowLabel(marketOverview.window_end)}（${marketModeLabel(marketOverview.data_mode)}）。`
+                    : `样本共 ${marketOverview.job_count.toLocaleString("zh-CN")} 条历史岗位${marketTopDirection ? `，其中${marketTopDirection.name}最多（${marketTopDirection.count.toLocaleString("zh-CN")} 条）` : ""}，覆盖 ${marketOverview.company_count.toLocaleString("zh-CN")} 家企业、${marketOverview.city_count.toLocaleString("zh-CN")} 个城市。${marketWindowLabel(marketOverview.window_end)}（${marketModeLabel(marketOverview.data_mode)}）。`
                 : marketError || marketOverview?.availability === "unavailable" ? "市场数据暂时不可用。" : "正在读取岗位市场数据。"}
             </span>
             <TextLink href="/opportunity" className="shrink-0">看看机会</TextLink>

@@ -51,6 +51,7 @@ def _job_payload(detail) -> dict:
             "education_level": detail.education_level,
             "experience_requirement": detail.experience_requirement,
             "major_requirement": detail.major_requirement,
+            "job_category": detail.job_category,
         }
     )
     return payload

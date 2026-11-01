@@ -23,7 +23,7 @@ from app.schemas.opportunity_target import (
 from app.schemas.resume import ResumeVersionResponse
 from app.services.market_insight_client import MarketInsightClient
 from app.services.opportunity_analysis_service import SCORING_VERSION
-from app.services.opportunity_target_service import build_learning_plan, build_tailoring_draft, build_target_advice
+from app.services.opportunity_target_service import META_TALK, build_learning_plan, build_tailoring_draft, build_target_advice, change_evidence_issue
 from app.services.ai_configuration_service import effective_ai_configuration
 from app.services.speech_service import plan_audio_cache_hash, synthesize_plan_summary
 
@@ -165,6 +165,10 @@ def _snapshot(detail) -> dict:
         "education_requirement": detail.education_requirement,
         "experience_requirement": detail.experience_requirement,
         "major_requirement": detail.major_requirement,
+        "job_family": detail.job.job_family,
+        "job_direction": detail.job.job_direction,
+        "job_category": detail.job_category,
+        "published_at": detail.job.published_at.isoformat() if detail.job.published_at else None,
         "last_seen_at": detail.last_seen_at.isoformat(),
     }
 
@@ -481,6 +485,17 @@ def confirm_resume_draft(draft_id: int, user: User = Depends(get_current_user), 
     ]
     if not meaningful_changes or draft.tailored_text.strip() == source.content_text.strip():
         raise HTTPException(status_code=409, detail="草稿没有可确认的有效修改，不创建重复简历版本")
+    unmapped = [
+        issue for item in meaningful_changes
+        if str(item.get("type") or "rewrite") == "rewrite"
+        and (issue := change_evidence_issue(str(item.get("before") or ""), str(item.get("after") or ""), source.content_text))
+    ]
+    meta_talk = any(META_TALK.search(str(item.get("after") or "")) for item in meaningful_changes)
+    if unmapped or meta_talk:
+        raise HTTPException(
+            status_code=422,
+            detail=f"草稿中有改写找不到原简历依据或含岗位元话术，已阻止保存：{(unmapped or ['含“JD/岗位要求”类表述'])[0]}。请重新生成微调。",
+        )
     title = str((target.job_snapshot or {}).get("title") or "目标岗位")
     confirmed = _store_resume(
         db,
