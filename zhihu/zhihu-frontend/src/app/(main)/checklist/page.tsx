@@ -51,7 +51,7 @@ export default function ChecklistPage() {
   const allMustDone = items.filter(i => i.priority === "must").every(i => i.completed);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-[960px] space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold leading-[34px]">签约前确认清单</h1>
         <span className="tag tag-primary">{doneCount}/{items.length} 已完成</span>

@@ -333,7 +333,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       <div>
         
         <h1 className="text-2xl mt-1 font-bold leading-[34px]">个人中心</h1>

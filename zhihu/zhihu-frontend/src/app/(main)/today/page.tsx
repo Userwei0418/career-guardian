@@ -229,7 +229,7 @@ export default function TodayPage() {
   const monthLabel = `${now.getMonth() + 1}月`;
 
   return (
-    <div className="space-y-9">
+    <div className="min-w-0 space-y-9">
       <PageHeader
         meta={dateMeta}
         title={`${greeting}${username ? `，${username}` : ""}`}
@@ -265,7 +265,8 @@ export default function TodayPage() {
         {demoMessage && <p className="mt-2 text-xs text-[var(--color-text-muted)]" aria-live="polite">{demoMessage}</p>}
       </section>
 
-      <div className="grid gap-9 lg:grid-cols-[608fr_440fr] lg:gap-8">
+      <div className="grid grid-cols-1 gap-9 lg:grid-cols-[minmax(0,608fr)_minmax(0,440fr)] lg:gap-8">
+        <div className="min-w-0 space-y-9">
         <section aria-labelledby="month-title">
           <SectionHeader title={<span id="month-title">本月收支</span>} extra={monthLabel} action={<TextLink href="/income">去收支</TextLink>} />
           <StatGrid cols={3}>
@@ -275,6 +276,21 @@ export default function TodayPage() {
           </StatGrid>
           {cashflow && cashflow.pending_count > 0 && <p className="mt-2 text-xs text-[var(--color-text-muted)]">还有 {cashflow.pending_count} 笔流水待你确认，确认后结余会更准。</p>}
         </section>
+      <section aria-labelledby="signal-title">
+          <SectionHeader title={<span id="signal-title">近期信号</span>} />
+          <div className="flex flex-col gap-2 rounded-[8px] bg-[var(--color-bg-warm)] px-4 py-3.5 text-[13px] text-[var(--color-text-secondary)] sm:flex-row sm:items-center sm:justify-between">
+            <span>
+              {marketOverview && marketOverview.availability !== "unavailable"
+                ? marketOverview.availability === "insufficient_sample"
+                  ? marketOverview.note ?? "当前样本不足，暂不生成趋势结论。"
+                  : `${marketOverview.scope === "job_family" ? marketOverview.scope_label : marketTopDirection?.name ?? "岗位"}${marketOverview.scope === "job_family" ? "" : "是样本中岗位最多的方向"}：${marketOverview.job_count.toLocaleString("zh-CN")} 条历史岗位，覆盖 ${marketOverview.company_count.toLocaleString("zh-CN")} 家企业、${marketOverview.city_count.toLocaleString("zh-CN")} 个城市。${marketWindowLabel(marketOverview.window_end)}（${marketModeLabel(marketOverview.data_mode)}）。`
+                : marketError || marketOverview?.availability === "unavailable" ? "市场数据暂时不可用。" : "正在读取岗位市场数据。"}
+            </span>
+            <TextLink href="/opportunity" className="shrink-0">看看机会</TextLink>
+          </div>
+          {growthState && <p className="mt-3 text-xs text-[var(--color-text-muted)]">成长记录：{growthState.title}（{formatRecordTime(growthState.updated_at)}）{choiceState ? ` · ${choiceState.label.replace("守护", "")}：${choiceState.title}` : ""}</p>}
+        </section>
+        </div>
 
         <section aria-labelledby="domains-title">
           <SectionHeader title={<span id="domains-title">五个方面</span>} />
@@ -291,20 +307,6 @@ export default function TodayPage() {
         </section>
       </div>
 
-      <section aria-labelledby="signal-title">
-        <SectionHeader title={<span id="signal-title">近期信号</span>} />
-        <div className="flex flex-col gap-2 rounded-[8px] bg-[var(--color-bg-warm)] px-4 py-3.5 text-[13px] text-[var(--color-text-secondary)] sm:flex-row sm:items-center sm:justify-between">
-          <span>
-            {marketOverview && marketOverview.availability !== "unavailable"
-              ? marketOverview.availability === "insufficient_sample"
-                ? marketOverview.note ?? "当前样本不足，暂不生成趋势结论。"
-                : `${marketOverview.scope === "job_family" ? marketOverview.scope_label : marketTopDirection?.name ?? "岗位"}${marketOverview.scope === "job_family" ? "" : "是样本中岗位最多的方向"}：${marketOverview.job_count.toLocaleString("zh-CN")} 条历史岗位，覆盖 ${marketOverview.company_count.toLocaleString("zh-CN")} 家企业、${marketOverview.city_count.toLocaleString("zh-CN")} 个城市。${marketWindowLabel(marketOverview.window_end)}（${marketModeLabel(marketOverview.data_mode)}）。`
-              : marketError || marketOverview?.availability === "unavailable" ? "市场数据暂时不可用。" : "正在读取岗位市场数据。"}
-          </span>
-          <TextLink href="/opportunity" className="shrink-0">看看机会</TextLink>
-        </div>
-        {growthState && <p className="mt-3 text-xs text-[var(--color-text-muted)]">成长记录：{growthState.title}（{formatRecordTime(growthState.updated_at)}）{choiceState ? ` · ${choiceState.label.replace("守护", "")}：${choiceState.title}` : ""}</p>}
-      </section>
 
       <details className="group border-t border-[var(--color-border)] pt-6">
         <summary className="flex cursor-pointer list-none items-baseline justify-between text-base font-semibold text-[var(--color-text)]">

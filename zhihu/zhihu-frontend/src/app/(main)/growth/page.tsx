@@ -1,13 +1,7 @@
-import Link from "next/link";
 import KnowledgePreview from "@/components/knowledge/KnowledgePreview";
 import GrowthInquiryPanel from "@/components/growth/GrowthInquiryPanel";
 
 export default function GrowthPage() {
-  const paths = [
-    { href:"/growth/work", index: "01", eyebrow: "工作现场", title: "当下的事", description: "快速整理工作，标出建议优先事项；完成后形成待确认事件。", action: "进入当下的事" },
-    { href:"/growth/assets", index: "02", eyebrow: "职业资产", title: "过去的果", description: "把已确认经历沉淀为作品、证据、反思与能力事实，保留来源和版本。", action: "查看过去的果" },
-    { href:"/growth/direction", index: "03", eyebrow: "职业仪表盘", title: "未来的路", description: "从市场信号与本人目标形成方向假设，人确认后再转为行动。", action: "看清未来的路" },
-  ];
   return <div className="space-y-8 pb-12">
     <section className="overflow-hidden">
       <p className="text-sm font-semibold text-[var(--color-primary-dark)]">成长</p>
@@ -16,13 +10,7 @@ export default function GrowthPage() {
         <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-5 text-sm leading-6 text-[var(--color-text-secondary)]"><p className="font-semibold text-[var(--color-text-primary)]">可信边界</p><p className="mt-2">工作原文默认不保存；能力只来自本人确认或证据确认；私人反思不进入导出；任何外部行动都不会自动发生。</p></div>
       </div>
     </section>
-    <section aria-label="成长三个工作区" className="grid gap-5 lg:grid-cols-3">
-      {paths.map((item) => <Link key={item.href} href={item.href} className="group flex flex-col rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 transition  hover:border-[var(--color-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-primary)]">
-        <div className="flex items-center justify-between"><span className="text-xs font-semibold text-[var(--color-primary-dark)]">{item.index} · {item.eyebrow}</span><span aria-hidden="true" className="text-2xl text-[var(--color-text-muted)] transition group-hover:translate-x-1 group-hover:text-[var(--color-primary)]">→</span></div>
-        <h2 className="text-base mt-8 font-semibold">{item.title}</h2><p className="mt-4 flex-1 leading-7 text-[var(--color-text-secondary)]">{item.description}</p><span className="mt-8 text-sm font-semibold text-[var(--color-primary-dark)]">{item.action}</span>
-      </Link>)}
-    </section>
     <GrowthInquiryPanel />
-    <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8"><KnowledgePreview categories={["入职阶段", "跳槽成长", "求职阶段"]} keywords={["工作", "成长", "STAR", "能力", "目标"]} fallbackToCategory limit={3} showAllLink title="与职场成长相关的知识" /></section>
+    <section><KnowledgePreview categories={["入职阶段", "跳槽成长", "求职阶段"]} keywords={["工作", "成长", "STAR", "能力", "目标"]} fallbackToCategory limit={3} showAllLink title="与职场成长相关的知识" /></section>
   </div>;
 }

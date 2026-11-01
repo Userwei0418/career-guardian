@@ -367,7 +367,7 @@ export default function SalaryPage() {
   const cityNames = cities.length > 0 ? cities.map(c => c.name) : ["北京", "上海", "广州", "深圳", "杭州", "成都", "武汉", "南京", "西安", "长沙"];
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       <div>
         
         <h1 className="text-2xl mt-2 font-bold leading-[34px]">{sourceOffer ? "这份 Offer 的到手收入" : "到手收入计算"}</h1>

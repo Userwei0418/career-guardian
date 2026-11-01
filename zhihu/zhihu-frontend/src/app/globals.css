@@ -197,4 +197,4 @@ body {
 .paged-table thead th { position: sticky; top: 0; z-index: 1; background: var(--color-bg-subtle); box-shadow: inset 0 -1px 0 var(--color-border); }
 
 /* 宽容器下保持长段落可读 */
-main section > p, main header p, main details > p { max-width: 72ch; }
+main section > p, main header p, main details > p, main article p, main li > p, main .card p { max-width: 72ch; }

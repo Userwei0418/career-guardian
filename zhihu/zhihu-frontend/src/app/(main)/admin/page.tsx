@@ -690,7 +690,7 @@ export default function AdminPage() {
 }
 
 function AIConfigurationTab() {
-  const [aiView, setAiView] = useState<"model" | "image" | "logs">("model");
+  const [aiView, setAiView] = useState<"model" | "ocr" | "image" | "logs">("model");
   const [settings, setSettings] = useState<AISettings | null>(null);
   const [providerName, setProviderName] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
@@ -954,9 +954,9 @@ function AIConfigurationTab() {
 
       {error && <div className="rounded-[10px] border border-[var(--color-danger)]/30 bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]" role="alert">{error}</div>}
       {message && <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] px-4 py-3 text-sm text-[var(--color-primary)]">{message}</div>}
-      <Segmented label="服务配置视图" options={[{ key: "model", label: "模型与 OCR" }, { key: "image", label: "职业形象" }, { key: "logs", label: "调用与审计" }]} value={aiView} onChange={setAiView} />
+      <Segmented label="服务配置视图" options={[{ key: "model", label: "AI 模型" }, { key: "ocr", label: "文字识别 OCR" }, { key: "image", label: "职业形象" }, { key: "logs", label: "调用与审计" }]} value={aiView} onChange={setAiView} />
 
-      {aiView === "model" && <>
+      {aiView === "ocr" && <>
       <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6" aria-labelledby="tencent-ocr-service-title">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div>
@@ -974,6 +974,8 @@ function AIConfigurationTab() {
         </dl>
         <div className="mt-4 px-4 py-3"><div className="flex flex-wrap items-center justify-between gap-2 text-xs"><span className="font-medium text-[var(--color-text-secondary)]">应用保护阈值 {tencentOcr.monthly_soft_limit.toLocaleString("zh-CN")} 次</span><span className="text-[var(--color-text-secondary)]">预留 {tencentOcr.safety_reserve_calls.toLocaleString("zh-CN")} 次 · 距软停止还剩 {tencentOcr.remaining_before_soft_limit.toLocaleString("zh-CN")} 次</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-white" aria-label={`本月已使用 ${tencentOcr.monthly_calls} 次，免费资源额度 ${tencentOcr.monthly_included_quota} 次，应用软停止阈值 ${tencentOcr.monthly_soft_limit} 次`}><div className="h-full rounded-full bg-[var(--color-text-muted)]" style={{ width: `${tencentOcr.monthly_included_quota > 0 ? Math.min(100, tencentOcr.monthly_calls / tencentOcr.monthly_included_quota * 100) : 0}%` }} /></div></div>
       </section>
+      </>}
+      {aiView === "model" && <>
 
       <section className="grid gap-6 lg:grid-cols-[1.4fr_0.6fr]">
         <div className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6">

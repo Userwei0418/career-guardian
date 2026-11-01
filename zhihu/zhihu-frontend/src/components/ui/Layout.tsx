@@ -36,13 +36,13 @@ export function Panel({ children, className = "" }: { children: ReactNode; class
 
 export function ListItem({ title, description, leading, trailing, className = "" }: { title: ReactNode; description?: ReactNode; leading?: ReactNode; trailing?: ReactNode; className?: string }) {
   return (
-    <div className={`flex items-center gap-3 border-b border-[var(--color-border-light)] px-4 py-3.5 last:border-b-0 ${className}`}>
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap border-b border-[var(--color-border-light)] px-4 py-3.5 last:border-b-0 ${className}`}>
       {leading}
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-[var(--color-text)]">{title}</p>
         {description && <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">{description}</p>}
       </div>
-      {trailing && <div className="shrink-0">{trailing}</div>}
+      {trailing && <div className="w-full sm:w-auto sm:shrink-0">{trailing}</div>}
     </div>
   );
 }
