@@ -139,7 +139,7 @@ export default function CareerStageCompanion({ articles, currentStage, loadFaile
     >
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div className="max-w-3xl">
-          <p className="text-[0.68rem] font-semibold text-[var(--color-primary-dark)]">CAREER COMPANION</p>
+          
           <h2 id="career-stage-title" className="mt-1 text-2xl font-semibold tracking-tight md:text-[28px]">六个阶段，慢慢走也没关系</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">
             从在校、求职到入职后的生活与成长，每一段都把真实文章和可用工具接在一起。这里不是进度排名，也没有必须完成的期限。

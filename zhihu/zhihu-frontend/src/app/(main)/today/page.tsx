@@ -305,7 +305,7 @@ export default function TodayPage() {
       <section id="career-track" className="rounded-[10px] border border-[var(--color-border-light)] bg-white px-5 py-6 md:px-7" aria-labelledby="guardian-track-title">
         <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[0.68rem] font-semibold text-[var(--color-primary-dark)]">MY CAREER TRACK</p>
+            
             <h2 id="guardian-track-title" className="mt-1 text-xl font-semibold">五个方面，一起照顾职业选择与生活</h2>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--color-text-muted)]">

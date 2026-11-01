@@ -86,7 +86,7 @@ export default function GuardianDomainPage({ domain }: { domain: GuardianDomain 
             <p className="mt-5 max-w-2xl leading-7 text-[var(--color-text-secondary)]">职护不只给一个结论，而是把事实、依据、差距和下一步行动连起来。</p>
           </div>
           <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-6">
-            <p className="text-xs font-semibold text-[var(--color-text-muted)]">YOU WILL GET</p>
+            
             <p className="mt-3 text-lg font-medium leading-8 text-[var(--color-text)]">{meta.result}</p>
             <div className="mt-6 border-t border-[var(--color-border)] pt-5 text-sm leading-6 text-[var(--color-text-secondary)]">{config.boundary}</div>
           </div>
@@ -95,7 +95,7 @@ export default function GuardianDomainPage({ domain }: { domain: GuardianDomain 
 
       <section aria-live="polite">
         <div className="mb-4">
-          <p className="text-xs font-semibold text-[var(--color-primary-dark)]">CURRENT STATE</p>
+          
           <h2 className="mt-1 text-xl font-semibold">你的当前状态</h2>
         </div>
         {loading && <div className="h-48 animate-pulse rounded-[10px] bg-white" aria-label="正在读取守护状态" />}

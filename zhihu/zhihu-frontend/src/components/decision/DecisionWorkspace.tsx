@@ -430,7 +430,7 @@ function DecisionToolkitWheel({ options }: { options: DecisionToolkitOption[] })
 
     <article id="decision-toolkit-panel" role="tabpanel" aria-labelledby={`toolkit-tab-${activeOption.id}`} className="relative flex min-h-[30rem] flex-col bg-[var(--color-bg-subtle)] p-6 text-[var(--color-primary-dark)] sm:p-8 lg:h-full lg:min-h-0 lg:p-10">
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-3">
-        <p className="text-xs font-semibold text-[var(--color-primary-dark)]">DECISION TOOLKIT</p>
+        
         <span className={`rounded-full px-3 py-1 text-xs font-medium ${activeTone.badge}`}>{activeOption.status}</span>
       </div>
       <div className="mt-6 flex h-6 items-center gap-3"><span className={`h-2.5 w-2.5 rounded-full ${activeTone.dot}`} /><span className="text-sm font-medium text-[var(--color-text-muted)]">第 {activeOption.number} 项</span></div>
@@ -842,7 +842,7 @@ export default function DecisionWorkspace() {
       <section aria-labelledby="decision-capabilities-title">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">DECISION TOOLKIT</p>
+            
             <h2 id="decision-capabilities-title" className="mt-1 text-2xl font-semibold">这次选择，可以从这五件事入手</h2>
             <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">功能不会因为资料不全而消失；暂时不能计算时，也会告诉你还差什么。</p>
           </div>
@@ -868,7 +868,7 @@ export default function DecisionWorkspace() {
       </section>}
 
       <section>
-        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">MY OFFERS</p><h2 className="mt-1 text-2xl font-semibold">正在考虑的 Offer</h2></div><span className="text-sm text-[var(--color-text-muted)]">按最近待处理时间排序</span></div>
+        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="mt-1 text-2xl font-semibold">正在考虑的 Offer</h2></div><span className="text-sm text-[var(--color-text-muted)]">按最近待处理时间排序</span></div>
         {offers.length === 0 && <div className="rounded-[10px] border border-dashed border-[var(--color-border)] bg-white p-8 md:p-10"><div className="mx-auto max-w-2xl text-center"><h3 className="text-xl font-semibold">先放进一份你从外部收到的 Offer</h3><p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">信息不全没关系。你不需要一次弄懂所有条件，先确认会改变选择的几件事。</p><Link href="/offer/new" className="btn-primary mt-6 inline-flex">开始录入</Link></div></div>}
         {activeOffers.length > 0 && <div className="space-y-4">{activeOffers.map(offerCard)}</div>}
         {closedOffers.length > 0 && <details className="group mt-6 rounded-[10px] border border-[var(--color-border-light)] bg-[var(--color-bg-warm)]"><summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4"><span className="font-semibold">已经作出决定（{closedOffers.length}）</span><span className="text-sm text-[var(--color-primary-dark)]"><span className="group-open:hidden">展开</span><span className="hidden group-open:inline">收起</span></span></summary><div className="space-y-4 border-t border-white p-4">{closedOffers.map(offerCard)}</div></details>}
@@ -879,7 +879,7 @@ export default function DecisionWorkspace() {
 
     {decisionOffer && <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--color-primary)] sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDecision(); }}>
       <section ref={dialogPanelRef} role="dialog" aria-modal="true" aria-labelledby="offer-decision-title" className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-t-[10px] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-[10px] md:p-8">
-        <div className="sticky top-0 z-10 -mx-6 -mt-6 flex items-start justify-between gap-5 border-b border-transparent bg-white px-6 pb-4 pt-6 md:-mx-8 md:-mt-8 md:px-8 md:pt-8"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">DECISION CHECK</p><h2 ref={dialogTitleRef} tabIndex={-1} id="offer-decision-title" className="mt-2 text-2xl font-semibold outline-none">记录决定前，先看当下依据</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">{decisionOffer.company_name || "公司待确认"} · {decisionOffer.job_title || "岗位待确认"}</p></div><button type="button" onClick={closeDecision} disabled={decisionSaving} aria-label="关闭决定记录" className="rounded-full px-3 py-1 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]">关闭</button></div>
+        <div className="sticky top-0 z-10 -mx-6 -mt-6 flex items-start justify-between gap-5 border-b border-transparent bg-white px-6 pb-4 pt-6 md:-mx-8 md:-mt-8 md:px-8 md:pt-8"><div><h2 ref={dialogTitleRef} tabIndex={-1} id="offer-decision-title" className="mt-2 text-2xl font-semibold outline-none">记录决定前，先看当下依据</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">{decisionOffer.company_name || "公司待确认"} · {decisionOffer.job_title || "岗位待确认"}</p></div><button type="button" onClick={closeDecision} disabled={decisionSaving} aria-label="关闭决定记录" className="rounded-full px-3 py-1 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]">关闭</button></div>
 
         {!decisionResult && <>
           {preflightLoading && <div className="mt-7 h-40 animate-pulse rounded-[10px] bg-[var(--color-bg-warm)]" aria-label="正在检查决定依据" />}

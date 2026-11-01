@@ -335,7 +335,7 @@ export default function ProfilePage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <p className="text-xs font-semibold text-[var(--color-primary-dark)]">PERSONAL CENTER</p>
+        
         <h1 className="mt-1 text-2xl font-semibold">个人中心</h1>
         <p className="mt-2 text-sm text-[var(--color-text-secondary)]">统一管理你的职场档案、简历版本和求职材料。</p>
       </div>
@@ -400,7 +400,7 @@ export default function ProfilePage() {
       {section === "resumes" && <div className="card">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">RESUME VERSIONS</p>
+            
             <h2 className="mt-1 text-lg font-semibold">用于机会守护的简历</h2>
             <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">每次上传都保留独立版本、原文和原始文件；解析后的学历、经历、项目和技能会用于 JD 匹配，标签只作快速索引。</p>
           </div>
@@ -527,7 +527,7 @@ export default function ProfilePage() {
       {resumeToDelete && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !resumeDeleteBusy) setResumeToDelete(null); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="resume-delete-title" className="w-full max-w-lg rounded-t-[10px] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-[10px]">
-            <p className="text-xs font-semibold text-[var(--color-danger)]">DELETE RESUME VERSION</p>
+            
             <h3 id="resume-delete-title" className="mt-2 text-xl font-semibold">删除 v{resumeToDelete.version_number} · {resumeToDelete.display_name}？</h3>
             <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">只删除这一个简历版本及它的原件。其他简历版本、Offer、目标岗位和模拟面试记录都会保留。</p>
             <div className="mt-5 rounded-[10px] bg-[var(--color-bg-warm)] p-4 text-sm leading-6 text-[var(--color-text-secondary)]">

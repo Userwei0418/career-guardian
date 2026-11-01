@@ -76,7 +76,7 @@ export function CareerImageAdminPanel() {
     <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6" aria-labelledby="career-image-task-title">
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
-          <p className="text-xs font-semibold text-[var(--color-primary-dark)]">CAREER IMAGE TASKS</p>
+          
           <h3 id="career-image-task-title" className="mt-2 text-lg font-semibold">职业形象生成任务</h3>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-[var(--color-text-muted)]">查看每位用户的双尺寸异步任务、版本、失败原因和完成时间。这里不展示脱敏摘要原文或生成提示词。</p>
         </div>

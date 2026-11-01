@@ -369,7 +369,7 @@ export default function SalaryPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
-        <p className="text-xs font-semibold text-[var(--color-primary-dark)]">INCOME CHECK</p>
+        
         <h1 className="mt-2 text-2xl font-semibold">{sourceOffer ? "核算这份 Offer 的真实到手" : "算算真实到手"}</h1>
         <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">调整参数后结果会实时更新；只有点击保存，输入与结果才会进入你的职场材料。</p>
       </div>

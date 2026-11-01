@@ -158,7 +158,7 @@ export default function RightsWorkspace() {
         <section aria-labelledby="contracts-title">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold text-[var(--color-primary-dark)]">MY CONTRACTS</p>
+              
               <h2 id="contracts-title" className="mt-1 text-2xl font-semibold">我的合同审查</h2>
             </div>
             <p className="text-sm text-[var(--color-text-muted)]">{contracts.length} 份文件 · {totalFindings} 项当前核对内容</p>

@@ -204,7 +204,7 @@ export default function PersonalRecords() {
       <circle cx="150" cy="155" r="44" fill="#B4572F"/><text x="150" y="171" text-anchor="middle" font-size="42" font-family="sans-serif" font-weight="700" fill="#fff">护</text>
       <text x="220" y="168" font-size="38" font-family="sans-serif" font-weight="700" fill="#1C1A17">职护</text>
       <text x="930" y="165" text-anchor="end" font-size="26" font-family="sans-serif" fill="#8F877C">${date}</text>
-      <text x="120" y="300" font-size="28" font-family="sans-serif" letter-spacing="5" fill="#B4572F">SALARY SNAPSHOT</text>
+      <text x="120" y="300" font-size="28" font-family="sans-serif" fill="#B4572F">薪资快照</text>
       <text x="120" y="380" font-size="58" font-family="sans-serif" font-weight="700" fill="#1C1A17">${city} · 薪资结果</text>
       <text x="120" y="470" font-size="28" font-family="sans-serif" fill="#8F877C">预计每月实际到手</text>
       <text x="120" y="575" font-size="86" font-family="sans-serif" font-weight="800" fill="#B4572F">${escapeSvg(money(salaryDetail.result_take_home))}</text>
@@ -315,7 +315,7 @@ export default function PersonalRecords() {
 
       {offerToDelete && <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--color-primary)] sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !offerDeleteBusy) setOfferToDelete(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="material-offer-delete-title" className="w-full max-w-lg rounded-t-[10px] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-[10px] md:p-8">
-          <p className="text-xs font-semibold text-[var(--color-danger)]">MATERIAL MANAGEMENT</p>
+          
           <h3 id="material-offer-delete-title" className="mt-2 text-2xl font-semibold">删除“{offerToDelete.name || offerToDelete.company_name || "这份 Offer"}”？</h3>
           <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">这会删除 Offer 档案、条件记录、事实版本和未形成正式决定的分析。删除成功后，它也会从决策守护中消失。</p>
           <div className="mt-5 rounded-[10px] bg-[var(--color-bg-warm)] p-4 text-sm leading-6 text-[var(--color-text-secondary)]">
@@ -366,7 +366,7 @@ export default function PersonalRecords() {
               <div className="mx-auto max-w-md rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-bg-warm)] p-5">
                 <div className="rounded-[10px] bg-white p-6 md:p-7">
                   <div className="flex items-center justify-between"><div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-primary)] font-semibold text-white">护</span><span className="font-semibold">职护</span></div><span className="text-xs text-[var(--color-text-muted)]">{formatDate(salaryDetail.created_at)}</span></div>
-                  <p className="mt-8 text-xs font-semibold text-[var(--color-primary-dark)]">SALARY SNAPSHOT</p>
+                  
                   <h4 className="mt-2 text-2xl font-semibold">{salaryDetail.city || "当前城市"} · 薪资结果</h4>
                   <p className="mt-8 text-sm text-[var(--color-text-muted)]">预计每月实际到手</p><p className="mt-1 text-[28px] font-bold text-[var(--color-primary-dark)]">{money(salaryDetail.result_take_home)}</p>
                   <div className="mt-7 grid grid-cols-2 gap-3 border-t border-[var(--color-border-light)] pt-6"><SalaryMetric label="预计年到手" value={money(salaryDetail.result_annual_take_home)} /><SalaryMetric label="预计月结余" value={money(getMonthlySavings(salaryDetail))} /><SalaryMetric label="储蓄率" value={percent(salaryDetail.result_savings_rate)} strong /></div>

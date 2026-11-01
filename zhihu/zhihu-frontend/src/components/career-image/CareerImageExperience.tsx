@@ -189,7 +189,7 @@ export function CareerImageHero({
           <div className="absolute inset-0" />
           <div className="absolute inset-y-0 left-0 w-1/4" />
           <div className="absolute right-5 top-5 z-10 rounded-[10px] border border-white/80 bg-white px-4 py-3 sm:right-7 sm:top-7">
-            <p className="text-[0.65rem] font-semibold text-[var(--color-primary-dark)]">TODAY</p>
+            
             <p className="mt-1 text-sm font-semibold text-[var(--color-text)]">{activeCount} 项正在推进</p>
           </div>
           {attentionCount > 0 ? (
@@ -216,7 +216,7 @@ export function CareerImageHero({
             <div className="absolute bottom-12 right-0 max-h-[13rem] w-[min(18rem,calc(100vw-2.5rem))] overflow-y-auto rounded-[10px] border border-white/85 bg-white p-4 text-left sm:bottom-[3.3rem] sm:max-h-none sm:w-[21rem] sm:overflow-visible sm:p-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[0.64rem] font-semibold text-[var(--color-primary-dark)]">MY CAREER PORTRAIT</p>
+                  
                   <h2 className="mt-1 text-lg font-semibold text-[var(--color-text)]">我的职业形象</h2>
                 </div>
                 {pending ? (
@@ -279,7 +279,7 @@ export function CareerImageProfile() {
         <div className="grid md:grid-cols-[minmax(17rem,0.8fr)_minmax(0,1.2fr)]">
           <Artwork generation={current} variant="square" className="aspect-square min-h-72" />
           <div className="flex flex-col justify-center p-6 md:p-8">
-            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">CAREER JOURNEY EDITORIAL</p>
+            
             <h2 className="mt-2 text-2xl font-semibold">我的职业形象</h2>
             <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">每次都基于你已确认的职业事实生成，不发送姓名、联系方式、原始简历或面试逐字稿。首页与个人中心使用同一职业旅程构图，避免在不同卡片里出现比例和主体偏移。</p>
             <div className="mt-5 flex flex-wrap items-center gap-3">

@@ -80,7 +80,7 @@ function FullInterviewGrowth({ items }: { items: MockInterviewSession[] }) {
     <div className="border-b border-[var(--color-border-light)] px-6 py-6 md:px-8">
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
         <div>
-          <p className="text-xs font-semibold text-[var(--color-primary-dark)]">INTERVIEW GROWTH</p>
+          
           <h2 className="mt-2 text-2xl font-semibold">完整模拟表现趋势</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--color-text-secondary)]">自由选择参考范围，观察整体变化；跨岗位和跨难度只表示训练状态，同岗位同难度的变化才适合直接比较。</p>
         </div>
@@ -143,7 +143,7 @@ function SelfIntroductionTrend({ items }: { items: MockInterviewSession[] }) {
   const previous = comparable.length > 1 ? scores[scores.length - 2] : null;
   const delta = previous == null ? null : scores[scores.length - 1] - previous;
   return <section className="card overflow-hidden">
-    <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">SPECIAL PRACTICE</p><h2 className="mt-1 text-xl font-semibold">自我介绍专项趋势</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">{latest.job_snapshot.title || "目标岗位"} · {latest.target_duration_seconds || 60} 秒 · 同岗位同时长同口径</p></div><div className="space-y-3"><TrendRangeControl value={range} onChange={setRange} total={allComparable.length}/><div className="text-right"><span className="text-xs text-[var(--color-text-muted)]">最新 </span><span className="text-lg font-semibold text-[var(--color-primary-dark)]">{scores[scores.length - 1]} / 100</span>{delta !== null && <span className={`ml-2 text-xs ${delta >= 0 ? "text-[var(--color-primary)]" : "text-[var(--color-primary-dark)]"}`}>较上次 {delta >= 0 ? "+" : ""}{delta}</span>}</div></div></div>
+    <div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="mt-1 text-xl font-semibold">自我介绍专项趋势</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">{latest.job_snapshot.title || "目标岗位"} · {latest.target_duration_seconds || 60} 秒 · 同岗位同时长同口径</p></div><div className="space-y-3"><TrendRangeControl value={range} onChange={setRange} total={allComparable.length}/><div className="text-right"><span className="text-xs text-[var(--color-text-muted)]">最新 </span><span className="text-lg font-semibold text-[var(--color-primary-dark)]">{scores[scores.length - 1]} / 100</span>{delta !== null && <span className={`ml-2 text-xs ${delta >= 0 ? "text-[var(--color-primary)]" : "text-[var(--color-primary-dark)]"}`}>较上次 {delta >= 0 ? "+" : ""}{delta}</span>}</div></div></div>
     <div className="mt-5"><ScoreTrendChart sessions={comparable} label="自我介绍最近同口径练习综合得分趋势"/></div>
   </section>;
 }
@@ -165,7 +165,7 @@ export default function MockInterviewHistory() {
   if (loading) return <div className="card text-sm text-[var(--color-text-muted)]">正在读取模拟面试记录…</div>;
   return <div className="space-y-5">
     <div>
-      <p className="text-xs font-semibold text-[var(--color-primary-dark)]">INTERVIEW REVIEW</p>
+      
       <h2 className="mt-1 text-xl font-semibold">面试成长与练习记录</h2>
       <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">这里保存完整模拟和专项练习的逐字稿、固定维度评分与文字复盘，不保存语音。语音模拟面试暂停开放，已有记录仍可查看。</p>
     </div>

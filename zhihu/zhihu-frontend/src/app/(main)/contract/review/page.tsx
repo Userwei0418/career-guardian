@@ -298,7 +298,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
     <div ref={containerRef} className="relative grid gap-5 lg:grid-cols-[minmax(0,0.88fr)_76px_minmax(0,1.12fr)] lg:gap-0">
       <section className="space-y-3 lg:col-start-1" aria-labelledby="clauses-title">
         <div className="mb-5">
-          <p className="text-xs font-semibold text-[var(--color-primary-dark)]">CONTRACT CLAUSES</p>
+          
           <h2 id="clauses-title" className="mt-1 text-2xl font-semibold">合同里是怎么写的</h2>
           <p className="mt-2 text-sm text-[var(--color-text-muted)]">本地从原文拆出的真实条款，未做改写。</p>
         </div>
@@ -329,7 +329,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
 
       <section className="space-y-3 lg:col-start-3" aria-labelledby="findings-title">
         <div className="mb-5">
-          <p className="text-xs font-semibold text-[var(--color-primary-dark)]">REVIEW NOTES</p>
+          
           <h2 id="findings-title" className="mt-1 text-2xl font-semibold">这段条款意味着什么</h2>
           <p className="mt-2 text-sm text-[var(--color-text-muted)]">先解释影响，再告诉你还需要核对什么，不替你作法律结论。</p>
         </div>
@@ -390,7 +390,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-[var(--color-primary-dark)]">PRIVACY-PROTECTED CLAUSE</p>
+                
                 <h3 className="mt-2 text-xl font-semibold">{sourceSegment.title}</h3>
               </div>
               <span className="rounded-full bg-[var(--color-bg-warm)] px-3 py-1 text-xs text-[var(--color-text-secondary)]">
@@ -416,7 +416,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
             </div>
 
             <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-6">
-              <p className="text-xs font-semibold text-[var(--color-primary-dark)]">REVIEW DETAIL</p>
+              
               <h3 className="mt-2 text-xl font-semibold leading-8">{detailContext.finding.title}</h3>
               <p className="mt-4 whitespace-pre-wrap text-sm leading-8 text-[var(--color-text-secondary)]">{detailContext.finding.explanation}</p>
             </section>
@@ -716,14 +716,14 @@ export default function ContractReviewPage() {
       {["extracting", "processing"].includes(contract.parse_status) && !review ? (
         <section className="grid gap-5 lg:grid-cols-[minmax(0,0.88fr)_76px_minmax(0,1.12fr)]">
           <div className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
-            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">LOCAL PARSING</p>
+            
             <h2 className="mt-2 text-2xl font-semibold">正在从原件读取合同文字</h2>
             <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">这一步只在本地处理你的原件。读出来后，左侧会按原文顺序出现条款片段。</p>
             <div className="mt-6 space-y-3">{[0, 1, 2, 3].map((item) => <div key={item} className="h-20 animate-pulse rounded-[10px] bg-[var(--color-bg-warm)]" />)}</div>
           </div>
           <div className="hidden lg:block" />
           <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-6 md:p-8">
-            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">AI REVIEW</p>
+            
             <h2 className="mt-2 text-2xl font-semibold">等待本地分段完成</h2>
             <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">只有必要的条款会在本地脱敏后发给模型，不会发送 PDF 原件。</p>
           </div>

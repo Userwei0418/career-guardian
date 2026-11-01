@@ -118,7 +118,7 @@ export default function KnowledgePreview({ categories, title = "和当前问题�
     <section aria-labelledby="domain-knowledge-title">
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-[var(--color-primary-dark)]">KNOWLEDGE</p>
+          
           <h2 id="domain-knowledge-title" className="mt-1 text-xl font-semibold">{title}</h2>
           {contextLabel && <p className="mt-2 line-clamp-2 max-w-3xl text-xs leading-5 text-[var(--color-text-muted)]">当前问询：{contextLabel}</p>}
         </div>

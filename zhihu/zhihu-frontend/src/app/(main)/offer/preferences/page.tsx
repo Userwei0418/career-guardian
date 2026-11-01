@@ -225,7 +225,7 @@ export default function OfferPreferencesPage() {
 
           <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold text-[var(--color-primary-dark)]">REAL ALTERNATIVE</p>
+              
               <h2 className="mt-2 text-xl font-semibold">如果不接受这份 Offer，你最现实的选择是什么？</h2>
               <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">只有一份 Offer，也不等于只能接受。这里不是让你证明“还有退路”，而是避免把“不接受”错误地当成什么都没有。</p>
             </div>

@@ -114,7 +114,7 @@ export default function OfferConfirmPage() {
   }
 
   if (editingOfferId && recordReadFailed) {
-    return <div className="mx-auto max-w-2xl"><section className="rounded-[10px] border border-[var(--color-danger)]/30 bg-white p-8 text-center"><p className="text-xs font-semibold text-[var(--color-danger)]">READ SAFETY</p><h1 className="mt-3 text-2xl font-semibold">这份 Offer 没有完整读出</h1><p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-[var(--color-text-secondary)]">{error || "读取失败"}。页面不会显示或保存浏览器里可能属于另一份 Offer 的暂存内容。</p><div className="mt-6 flex flex-wrap justify-center gap-3"><button type="button" onClick={() => window.location.reload()} className="btn-primary">重新读取</button><button type="button" onClick={() => router.push(`/offer/report?offerId=${editingOfferId}`)} className="btn-secondary">返回决策工作区</button></div></section></div>;
+    return <div className="mx-auto max-w-2xl"><section className="rounded-[10px] border border-[var(--color-danger)]/30 bg-white p-8 text-center"><h1 className="mt-3 text-2xl font-semibold">这份 Offer 没有完整读出</h1><p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-[var(--color-text-secondary)]">{error || "读取失败"}。页面不会显示或保存浏览器里可能属于另一份 Offer 的暂存内容。</p><div className="mt-6 flex flex-wrap justify-center gap-3"><button type="button" onClick={() => window.location.reload()} className="btn-primary">重新读取</button><button type="button" onClick={() => router.push(`/offer/report?offerId=${editingOfferId}`)} className="btn-secondary">返回决策工作区</button></div></section></div>;
   }
 
   const fields = fieldGroups.flatMap((group) => group.fields);
@@ -147,7 +147,7 @@ export default function OfferConfirmPage() {
 
       <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
         <div className="mb-5">
-          <p className="text-xs font-semibold text-[var(--color-text-muted)]">OFFER CONTEXT</p>
+          
           <h2 className="mt-1 text-lg font-semibold">这份 Offer</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
@@ -181,7 +181,7 @@ export default function OfferConfirmPage() {
       <div className="space-y-4">
         {fieldGroups.map((group) => (
           <section key={group.title} className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
-            <div className="mb-5"><p className="text-xs font-semibold text-[var(--color-text-muted)]">{group.eyebrow}</p><h2 className="mt-1 text-lg font-semibold">{group.title}</h2></div>
+            <div className="mb-5"><h2 className="mt-1 text-lg font-semibold">{group.title}</h2></div>
             <div className="grid gap-4 md:grid-cols-2">
               {group.fields.map(({ key, label, type }) => {
                 const field = offerData[key as keyof typeof offerData];

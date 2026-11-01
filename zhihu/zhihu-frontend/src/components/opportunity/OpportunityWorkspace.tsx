@@ -598,7 +598,7 @@ export default function OpportunityWorkspace() {
       {salary && skills && (
         <section className="grid gap-4 lg:grid-cols-2" aria-label="市场洞察">
           <article className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6">
-            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">SALARY POSITION</p>
+            
             <h2 className="mt-1 text-xl font-semibold">{salary.city} 薪资位置</h2>
             {salary.availability === "available" ? (
               <SalaryDistribution insight={salary} />
@@ -606,7 +606,7 @@ export default function OpportunityWorkspace() {
             <p className="mt-5 text-xs text-[var(--color-text-muted)]">参考岗位 {salary.sample_size} 个</p>
           </article>
           <article className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6">
-            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">SKILL SIGNALS</p>
+            
             <h2 className="mt-1 text-xl font-semibold">常见能力要求</h2>
             {skills.skills.length > 0 ? <SkillSignalChart insight={skills} /> : <p className="mt-5 text-sm text-[var(--color-text-secondary)]">暂时看不到稳定的能力要求。</p>}
             <p className="mt-5 text-xs text-[var(--color-text-muted)]">参考岗位 {skills.sample_size} 个</p>

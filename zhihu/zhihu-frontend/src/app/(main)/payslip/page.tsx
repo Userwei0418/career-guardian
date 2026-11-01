@@ -1148,7 +1148,7 @@ export default function PayslipPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <section className="rounded-[10px] bg-[var(--color-text)] p-7 text-white md:p-9">
-        <p className="text-xs font-semibold text-white/55">FIRST PAYCHECK CHECK</p>
+        
         <h1 className="mt-3 text-[28px] font-semibold">第一份工资条，不应该靠猜。</h1>
         <p className="mt-4 max-w-2xl leading-7 text-white/70">按工资条原样填写。空白就是尚未记录，不会自动带入演示金额；先核对“应发－扣除＝实发”，再看它和 Offer 承诺是否一致。</p>
       </section>
@@ -1159,7 +1159,7 @@ export default function PayslipPage() {
         <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-7" aria-labelledby="payslip-history-title">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold text-[var(--color-primary-dark)]">PAYSLIP HISTORY</p>
+              
               <h2 id="payslip-history-title" className="mt-1 text-xl font-semibold">已录入工资条与修订历史</h2>
               <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">修改不覆盖旧证据；每个版本的材料差异可重新查看，删除后也可恢复。
               </p>
@@ -1202,7 +1202,7 @@ export default function PayslipPage() {
       )}
 
       <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-7" aria-labelledby="payslip-intake-title">
-        <div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">PAYSLIP INTAKE</p><h2 id="payslip-intake-title" className="mt-1 text-xl font-semibold">导入工资条，先生成可编辑候选</h2><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">支持 CSV、TSV、XLSX、PDF 和工资条图片。文件只用于本次识别，不保存原件；识别结果不会自动入账。</p></div>
+        <div><h2 id="payslip-intake-title" className="mt-1 text-xl font-semibold">导入工资条，先生成可编辑候选</h2><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">支持 CSV、TSV、XLSX、PDF 和工资条图片。文件只用于本次识别，不保存原件；识别结果不会自动入账。</p></div>
         {recognitionBatchMessage && <p className="mt-4 rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] px-4 py-3 text-sm leading-6 text-[var(--color-primary-dark)]">{recognitionBatchMessage}</p>}
         {openRecognitionBatches.length > 0 && <div className="mt-5 rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg-warm)] p-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium text-[var(--color-primary-dark)]">还有 {openRecognitionBatches.length} 个工资条批次待处理</p><p className="mt-1 text-xs leading-5 text-[var(--color-primary-dark)]">候选和 OCR 原文已保存，整张原文件没有保留。</p></div><span className="text-xs text-[var(--color-primary-dark)]">退出后可继续</span></div><div className="mt-3 space-y-2">{openRecognitionBatches.map((batch) => <button key={batch.batch_id} type="button" onClick={() => void resumeRecognitionBatch(batch.batch_id)} disabled={recognitionDraftBusy} className="flex w-full flex-col justify-between gap-2 rounded-[10px] border border-[var(--color-border-strong)] bg-white px-4 py-3 text-left transition hover:border-[var(--color-primary)] disabled:opacity-50 sm:flex-row sm:items-center"><span><span className="block font-medium text-[var(--color-text-primary)]">{batch.original_filename}</span><span className="mt-1 block text-xs text-[var(--color-text-muted)]">{batch.pending_count} 待核对 · {batch.confirmed_count} 已确认 · {batch.excluded_count} 已排除</span></span><span className="text-sm font-medium text-[var(--color-primary-dark)]">继续处理</span></button>)}</div></div>}
         <label className="mt-5 block cursor-pointer rounded-[10px] border border-dashed border-[var(--color-border)] bg-[var(--color-bg-warm)]/35 p-5 text-center"><input type="file" accept=".csv,.tsv,.xlsx,.pdf,application/pdf,image/png,image/jpeg,image/webp" className="sr-only" onChange={(event) => { const file = event.target.files?.[0] || null; setRecognitionFile(file); setRecognitionResult(null); setActiveRecognitionCandidateId(null); setActiveRecognitionCandidateVersion(null); setSelectedRecognitionCandidateIds([]); setRecognitionError(""); setRecognitionBatchMessage(""); setOcrConsent(false); }} /><span className="font-medium">{recognitionFile ? recognitionFile.name : "选择工资条表格、PDF 或图片"}</span><span className="mt-1 block text-xs text-[var(--color-text-muted)]">表格最多 10MB，PDF / 图片最多 30MB</span></label>
@@ -1213,7 +1213,7 @@ export default function PayslipPage() {
 
       {recognitionResult && <section className="space-y-3" aria-labelledby="payslip-candidates-title">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">REVIEW CANDIDATES</p><h2 id="payslip-candidates-title" className="mt-1 text-xl font-semibold">识别到 {recognitionResult.candidates.length} 份工资条</h2><p className="mt-1 text-xs text-[var(--color-text-muted)]">批次 #{recognitionResult.batch_id} · {recognitionResult.candidates.filter((item) => item.review_status === "pending").length} 份待核对</p></div>
+          <div><h2 id="payslip-candidates-title" className="mt-1 text-xl font-semibold">识别到 {recognitionResult.candidates.length} 份工资条</h2><p className="mt-1 text-xs text-[var(--color-text-muted)]">批次 #{recognitionResult.batch_id} · {recognitionResult.candidates.filter((item) => item.review_status === "pending").length} 份待核对</p></div>
           <div className="flex flex-col items-end gap-2"><span className="text-xs text-[var(--color-text-muted)]">原文件未保存 · 用户确认后才形成工资记录</span>{selectedRecognitionCandidateIds.length > 0 && <button type="button" onClick={() => void confirmSelectedRecognitionCandidates()} disabled={recognitionBulkConfirming} className="btn-primary justify-center px-4 py-2 text-sm disabled:cursor-wait disabled:opacity-50">{recognitionBulkConfirming ? "正在原子保存…" : `确认所选 ${selectedRecognitionCandidateIds.length} 份绿色候选`}</button>}</div>
         </div>
         {recognitionResult.candidates.some((item) => item.review_status === "pending" && item.confidence_tier === "high" && item.pay_month && item.gross_salary != null && item.net_salary != null) && <p className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] px-4 py-3 text-xs leading-5 text-[var(--color-primary-dark)]">月份、应发和实发完整的绿色候选可勾选后一次确认；将统一使用下方当前 Offer / 合同关联设置。黄色和红色候选必须载入表单逐份核对。</p>}
@@ -1222,7 +1222,7 @@ export default function PayslipPage() {
 
       <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-7" aria-labelledby="material-link-title">
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
-          <div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">MATERIAL LINK</p><h2 id="material-link-title" className="mt-1 text-xl font-semibold">这份工资条是否关联 Offer 或合同？</h2><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">可同时选多份材料。系统会逐份展示差异，不会自行决定哪份材料正确。</p></div>
+          <div><h2 id="material-link-title" className="mt-1 text-xl font-semibold">这份工资条是否关联 Offer 或合同？</h2><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">可同时选多份材料。系统会逐份展示差异，不会自行决定哪份材料正确。</p></div>
           <span className="text-xs text-[var(--color-text-muted)]">不关联时只分析工资条</span>
         </div>
         {(associationMode !== "none") && <p className="mt-4 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 py-3 text-xs leading-5 text-[var(--color-text-secondary)]">每类材料最多由你指定一份“当前优先参照”；其他材料可保留为普通对照或适用性待确认。补充协议不会自动覆盖劳动合同，所有冲突字段仍分别展示。</p>}
@@ -1289,7 +1289,7 @@ export default function PayslipPage() {
         <section id="payslip-guardian-review" className="scroll-mt-6 rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-7">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold text-[var(--color-primary-dark)]">INCOME GUARDIAN</p>
+              
               <h2 className="mt-1 text-2xl font-semibold">这份工资的守护结果</h2>
               <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">程序负责算账，只对已确认证据下结论；证据不足的项目明确保留为“尚未核清”。
               </p>
@@ -1331,7 +1331,7 @@ export default function PayslipPage() {
       {savedComparisons.length > 0 && (
         <section id="payslip-material-review" className="scroll-mt-6 space-y-3">
           <div>
-            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">MATERIAL CHECK</p>
+            
             <h2 className="mt-1 text-xl font-semibold">Offer—合同—工资条逐项核对</h2>
             <p className="mt-2 text-sm text-[var(--color-text-secondary)]">不再只比一个月薪总数；固定工资、绩效、奖金、补贴、试用期和发薪日分开展示。
             </p>
@@ -1374,10 +1374,10 @@ export default function PayslipPage() {
         </section>
       )}
 
-      {monthComparison?.previous_payslip_id && <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-7"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">MONTHLY CHANGE</p><h2 className="mt-1 text-xl font-semibold">和 {monthComparison.previous_pay_month} 工资条相比</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">只对比两份工资条都明确存在的项目；缺失项仍是未知，不当作 0。</p></div>{monthComparison.changes.length === 0 ? <p className="mt-5 rounded-[10px] bg-[var(--color-primary-soft)] p-4 text-sm text-[var(--color-primary-dark)]">可比项目没有发现金额变化。</p> : <div className="mt-5 grid gap-3 sm:grid-cols-2">{monthComparison.changes.map((change) => <div key={change.field} className={`rounded-[10px] border p-4 ${change.difference < 0 ? "border-[var(--color-border-strong)] bg-[var(--color-bg-warm)]" : "border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)]"}`}><div className="flex items-center justify-between gap-3"><p className="font-medium">{change.label}</p><span className={`text-sm font-semibold ${change.difference < 0 ? "text-[var(--color-primary-dark)]" : "text-[var(--color-primary-dark)]"}`}>{change.difference > 0 ? "+" : ""}¥{change.difference.toLocaleString("zh-CN")}</span></div><p className="mt-2 text-xs text-[var(--color-text-muted)]">上期 ¥{change.previous_amount.toLocaleString("zh-CN")} → 本期 ¥{change.current_amount.toLocaleString("zh-CN")}</p></div>)}</div>}</section>}
+      {monthComparison?.previous_payslip_id && <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-7"><div><h2 className="mt-1 text-xl font-semibold">和 {monthComparison.previous_pay_month} 工资条相比</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">只对比两份工资条都明确存在的项目；缺失项仍是未知，不当作 0。</p></div>{monthComparison.changes.length === 0 ? <p className="mt-5 rounded-[10px] bg-[var(--color-primary-soft)] p-4 text-sm text-[var(--color-primary-dark)]">可比项目没有发现金额变化。</p> : <div className="mt-5 grid gap-3 sm:grid-cols-2">{monthComparison.changes.map((change) => <div key={change.field} className={`rounded-[10px] border p-4 ${change.difference < 0 ? "border-[var(--color-border-strong)] bg-[var(--color-bg-warm)]" : "border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)]"}`}><div className="flex items-center justify-between gap-3"><p className="font-medium">{change.label}</p><span className={`text-sm font-semibold ${change.difference < 0 ? "text-[var(--color-primary-dark)]" : "text-[var(--color-primary-dark)]"}`}>{change.difference > 0 ? "+" : ""}¥{change.difference.toLocaleString("zh-CN")}</span></div><p className="mt-2 text-xs text-[var(--color-text-muted)]">上期 ¥{change.previous_amount.toLocaleString("zh-CN")} → 本期 ¥{change.current_amount.toLocaleString("zh-CN")}</p></div>)}</div>}</section>}
 
       {savedPayslipId && <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-7" aria-labelledby="arrival-match-title">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">ACTUAL ARRIVAL</p><h2 id="arrival-match-title" className="mt-1 text-xl font-semibold">确认这份工资实际到账了吗？</h2><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">工资条是应发、扣款和实发的权益证据；只有你确认的银行或钱包收入流水才是真实到账。</p></div>{arrivalSummary && <span className={`rounded-full px-3 py-1 text-xs font-medium ${arrivalSummary.match_status === "matched" ? "bg-[var(--color-primary-selected)] text-[var(--color-primary-dark)]" : "bg-[var(--color-primary-selected)] text-[var(--color-primary-dark)]"}`}>{arrivalSummary.match_status === "matched" ? "已对上实发" : `仍差 ¥${arrivalSummary.remaining_amount.toLocaleString("zh-CN")}`}</span>}</div>
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h2 id="arrival-match-title" className="mt-1 text-xl font-semibold">确认这份工资实际到账了吗？</h2><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">工资条是应发、扣款和实发的权益证据；只有你确认的银行或钱包收入流水才是真实到账。</p></div>{arrivalSummary && <span className={`rounded-full px-3 py-1 text-xs font-medium ${arrivalSummary.match_status === "matched" ? "bg-[var(--color-primary-selected)] text-[var(--color-primary-dark)]" : "bg-[var(--color-primary-selected)] text-[var(--color-primary-dark)]"}`}>{arrivalSummary.match_status === "matched" ? "已对上实发" : `仍差 ¥${arrivalSummary.remaining_amount.toLocaleString("zh-CN")}`}</span>}</div>
 
         {arrivalSummary && arrivalSummary.links.length > 0 && <div className="mt-5 space-y-2"><p className="text-sm font-semibold">已确认的到账证据</p>{arrivalSummary.links.map((link) => <div key={link.id} className="flex flex-col justify-between gap-3 rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-4 sm:flex-row sm:items-center"><div><div className="flex flex-wrap items-center gap-2"><p className="font-medium">{link.fact_title || link.merchant || link.description || `收入事实 #${link.economic_fact_id}`}</p>{link.is_split_component && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-[var(--color-primary-dark)]">混合收入中的工资部分</span>}</div><p className="mt-1 text-xs text-[var(--color-primary-dark)]">{link.transaction_date} · 事实金额 ¥{link.fact_amount.toLocaleString("zh-CN")} · 本次关联 ¥{link.allocated_amount.toLocaleString("zh-CN")} · 事实 #{link.economic_fact_id}{link.ledger_revision == null ? "" :` · 账本 r${link.ledger_revision}`}</p></div><button type="button" onClick={() => void reverseArrival(link.id)} disabled={arrivalLoading} className="text-sm font-medium text-[var(--color-danger)] disabled:opacity-50">撤销关联</button></div>)}</div>}
 

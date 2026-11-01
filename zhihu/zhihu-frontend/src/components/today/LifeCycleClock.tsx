@@ -77,7 +77,7 @@ export default function LifeCycleClock({ className = "" }: LifeCycleClockProps) 
 
       <div className="p-5 sm:p-7">
         <div className="w-fit rounded-[10px] border border-white/35 bg-[var(--color-text)] px-4 py-3">
-          <p className="text-[0.68rem] font-semibold text-white/75">LIFE CYCLE CLOCK</p>
+          
           <p className="mt-1 text-lg font-semibold">此刻，也在生长</p>
         </div>
       </div>
