@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
+import { withBasePath } from "@/lib/basePath";
 
 type LifeCycleClockProps = {
   className?: string;
@@ -61,7 +62,7 @@ export default function LifeCycleClock({ className = "" }: LifeCycleClockProps) 
       aria-label={`生命阶段时钟。${clockLabel}`}
     >
       <Image
-        src="/images/today-life-cycle-clock.png"
+        src={withBasePath("/images/today-life-cycle-clock.png")}
         alt=""
         fill
         priority

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { difficultyLabels, interviewTypeLabels, MockInterviewSession, practiceTypeLabels } from "./mock-interview-types";
+import { withBasePath } from "@/lib/basePath";
 
 interface TargetForInterview {
   id: number;
@@ -22,7 +23,7 @@ function realtimeUrl(path: string, ticket: string) {
   const explicit = process.env.NEXT_PUBLIC_GUARDIAN_WS_URL?.replace(/\/$/, "");
   const local = ["localhost", "127.0.0.1"].includes(window.location.hostname);
   const base = explicit || (local ? "ws://127.0.0.1:8000" : `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}`);
-  return `${base}${path}?ticket=${encodeURIComponent(ticket)}`;
+  return `${base}${explicit || local ? path : withBasePath(path)}?ticket=${encodeURIComponent(ticket)}`;
 }
 
 function pcm16(buffer: ArrayBuffer) {

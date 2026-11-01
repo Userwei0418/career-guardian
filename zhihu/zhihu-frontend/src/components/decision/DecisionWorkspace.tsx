@@ -5,6 +5,7 @@ import { type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPoi
 
 import KnowledgePreview from "@/components/knowledge/KnowledgePreview";
 import { api } from "@/lib/api";
+import { withBasePath } from "@/lib/basePath";
 
 interface OfferArchive {
   id: number;
@@ -809,7 +810,7 @@ export default function DecisionWorkspace() {
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--color-text-muted)]">
           <Link href={`/offer/hr-questions?offerId=${offer.id}`} className="text-[var(--color-primary-dark)] hover:underline">整理 HR 问题</Link>
           <Link href={`/salary?offerId=${offer.id}`} className="text-[var(--color-primary-dark)] hover:underline">{salaryCalculation ? "查看精细到手核算" : "精细核算到手"}</Link>
-          {offer.source_attachment_id && <a href={`/api/attachments/${offer.source_attachment_id}/file`} target="_blank" rel="noreferrer" className="text-[var(--color-primary-dark)] hover:underline">查看 Offer 原件</a>}
+          {offer.source_attachment_id && <a href={withBasePath(`/api/attachments/${offer.source_attachment_id}/file`)} target="_blank" rel="noreferrer" className="text-[var(--color-primary-dark)] hover:underline">查看 Offer 原件</a>}
           {offer.career_event_id && <Link href={`/events/${offer.career_event_id}`} className="text-[var(--color-primary-dark)] hover:underline">查看完整守护事件</Link>}
           <span>{facts?.revision_no ? `事实版本 V${facts.revision_no}` : "既有记录待重新核对"}</span>
         </div>

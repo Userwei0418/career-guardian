@@ -111,6 +111,11 @@ async function proxyRequest(request: NextRequest, context: RouteContext): Promis
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
+  // App bearer token travels in X-App-Authorization so it never collides with the
+  // edge's HTTP Basic auth (which owns the browser's Authorization header).
+  const appAuthorization = request.headers.get("x-app-authorization");
+  if (appAuthorization) headers.set("authorization", appAuthorization);
+  else if (!/^bearer\s/i.test(headers.get("authorization") || "")) headers.delete("authorization");
 
   let cashflowBodyTooLarge = false;
   const requestBody = request.method === "GET" || request.method === "HEAD"

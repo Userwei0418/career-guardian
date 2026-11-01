@@ -167,12 +167,12 @@ export default function MockInterviewHistory() {
     <div>
       <p className="text-xs font-semibold tracking-[0.16em] text-[var(--color-primary-dark)]">INTERVIEW REVIEW</p>
       <h2 className="mt-1 text-xl font-semibold">面试成长与练习记录</h2>
-      <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">这里保存完整模拟和专项练习的逐字稿、固定维度评分与文字复盘，不保存语音。新的练习请从目标岗位发起。</p>
+      <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">这里保存完整模拟和专项练习的逐字稿、固定维度评分与文字复盘，不保存语音。语音模拟面试暂停开放，已有记录仍可查看。</p>
     </div>
     {error && <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
     <FullInterviewGrowth items={items} />
     <SelfIntroductionTrend items={items} />
-    {items.length === 0 ? <div className="card text-sm leading-6 text-[var(--color-text-secondary)]">还没有模拟面试记录。先选择一个目标岗位，绑定简历后开始练习。</div> : items.map((item) => <article key={item.id} className="card">
+    {items.length === 0 ? <div className="card text-sm leading-6 text-[var(--color-text-secondary)]">还没有模拟面试记录。语音模拟面试暂停开放。</div> : items.map((item) => <article key={item.id} className="card">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800">{practiceTypeLabels[item.practice_type || "full_interview"]}</span>{item.practice_type !== "self_introduction" ? <><span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{interviewTypeLabels[item.interview_type] || item.interview_type}</span><span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{difficultyLabels[item.difficulty] || item.difficulty}</span></> : <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{item.target_duration_seconds || 60} 秒</span>}</div>

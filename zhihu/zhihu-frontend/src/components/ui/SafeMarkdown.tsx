@@ -1,8 +1,9 @@
 import { memo, type ReactNode } from "react";
+import { withBasePath } from "@/lib/basePath";
 
 function safeLinkTarget(value: string): { href: string; external: boolean } | null {
   const href = value.trim();
-  if (/^\/(?!\/)/.test(href)) return { href, external: false };
+  if (/^\/(?!\/)/.test(href)) return { href: withBasePath(href), external: false };
   try {
     const url = new URL(href);
     if (url.protocol === "http:" || url.protocol === "https:") return { href: url.toString(), external: true };

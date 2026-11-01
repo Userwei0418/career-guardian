@@ -1,3 +1,4 @@
+import { withBasePath } from "@/lib/basePath";
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api";
 
 function responseErrorMessage(payload: unknown, fallback: string) {
@@ -16,7 +17,7 @@ async function fetchAPI<T>(path: string, options?: RequestInit): Promise<T> {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(token ? { "X-App-Authorization": `Bearer ${token}` } : {}),
       ...options?.headers,
     },
   });
@@ -24,7 +25,7 @@ async function fetchAPI<T>(path: string, options?: RequestInit): Promise<T> {
     if (typeof window !== "undefined") {
       localStorage.removeItem("zhihu_token");
       localStorage.removeItem("zhihu-auth");
-      window.location.assign(new URL("/welcome", window.location.origin));
+      window.location.assign(new URL(withBasePath("/welcome"), window.location.origin));
     }
     throw new Error("未登录");
   }
@@ -39,10 +40,10 @@ async function fetchBlob(path: string, options?: RequestInit): Promise<Blob> {
   const token = typeof window !== "undefined" ? localStorage.getItem("zhihu_token") : null;
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
-    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options?.headers },
+    headers: { ...(token ? { "X-App-Authorization": `Bearer ${token}` } : {}), ...options?.headers },
   });
   if (res.status === 401) {
-    if (typeof window !== "undefined") window.location.assign(new URL("/welcome", window.location.origin));
+    if (typeof window !== "undefined") window.location.assign(new URL(withBasePath("/welcome"), window.location.origin));
     throw new Error("未登录");
   }
   if (!res.ok) {
@@ -64,7 +65,7 @@ async function postStream<T>(
     headers: {
       "Content-Type": "application/json",
       Accept: "application/x-ndjson",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(token ? { "X-App-Authorization": `Bearer ${token}` } : {}),
     },
     body: JSON.stringify(data),
     signal: options?.signal,
@@ -73,7 +74,7 @@ async function postStream<T>(
     if (typeof window !== "undefined") {
       localStorage.removeItem("zhihu_token");
       localStorage.removeItem("zhihu-auth");
-      window.location.assign(new URL("/welcome", window.location.origin));
+      window.location.assign(new URL(withBasePath("/welcome"), window.location.origin));
     }
     throw new Error("未登录");
   }
@@ -127,14 +128,14 @@ export const api = {
     const token = typeof window !== "undefined" ? localStorage.getItem("zhihu_token") : null;
     const res = await fetch(`${API_BASE}${path}`, {
       method: "POST",
-      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: { ...(token ? { "X-App-Authorization": `Bearer ${token}` } : {}) },
       body: formData,
     });
     if (res.status === 401) {
       if (typeof window !== "undefined") {
         localStorage.removeItem("zhihu_token");
         localStorage.removeItem("zhihu-auth");
-        window.location.assign(new URL("/welcome", window.location.origin));
+        window.location.assign(new URL(withBasePath("/welcome"), window.location.origin));
       }
       throw new Error("未登录");
     }

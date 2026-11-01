@@ -7,6 +7,7 @@ import PersonalRecords from "@/components/profile/PersonalRecords";
 import JobTargets from "@/components/profile/JobTargets";
 import MockInterviewHistory from "@/components/profile/MockInterviewHistory";
 import { CareerImageProfile } from "@/components/career-image/CareerImageExperience";
+import { withBasePath } from "@/lib/basePath";
 
 type Section = "profile" | "image" | "targets" | "interviews" | "resumes" | "records" | "privacy";
 
@@ -324,7 +325,7 @@ export default function ProfilePage() {
     try {
       await api.delete("/auth/account");
       logout();
-      window.location.replace("/welcome");
+      window.location.replace(withBasePath("/welcome"));
     } catch {
       alert("删除失败，请重试");
     }
