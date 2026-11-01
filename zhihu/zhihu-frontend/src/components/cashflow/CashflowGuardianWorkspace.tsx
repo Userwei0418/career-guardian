@@ -2056,7 +2056,7 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
   }
 
   return (
-    <div className="space-y-9 pb-12">
+    <div className="space-y-6 pb-6">
       <header>
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-8">
           <div>

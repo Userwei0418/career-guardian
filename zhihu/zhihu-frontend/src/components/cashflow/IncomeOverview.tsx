@@ -110,8 +110,8 @@ const checkStatus = {
   unverified: { label: "待核对", cls: "text-[var(--color-text-muted)]" },
 };
 
-const th = "px-4 py-2.5 text-xs font-normal text-[var(--color-text-muted)]";
-const tdNum = "w-[120px] px-4 py-2.5 text-right font-num tabular-nums sm:w-[140px]";
+const th = "px-4 py-2 text-xs font-normal text-[var(--color-text-muted)]";
+const tdNum = "w-[120px] px-4 py-2 text-right font-num tabular-nums sm:w-[140px]";
 
 export function PayslipCheckSection({ payslip, checks, attentionCount, unverifiedCount, loading, error }: { payslip: PayslipLike | null; checks: PayslipCheckLike[]; attentionCount: number; unverifiedCount: number; loading: boolean; error: string }) {
   if (!payslip) {
@@ -133,9 +133,9 @@ export function PayslipCheckSection({ payslip, checks, attentionCount, unverifie
   return (
     <section aria-labelledby="payslip-check-title">
       <SectionHead id="payslip-check-title" title={`${monthLabel}工资条核对`} extra={payslip.employer_name || statusText} action={<TextLink href={`/payslip?payslip=${payslip.id}`}>重新核对</TextLink>} />
-      {error && <p className="mb-3 rounded-[8px] border-l-[3px] border-[var(--color-danger)] bg-[var(--color-danger-light)] px-3.5 py-2.5 text-sm text-[var(--color-danger)]">工资条核对结果读取失败：{error}</p>}
+      {error && <p className="mb-3 rounded-[8px] border-l-[3px] border-[var(--color-danger)] bg-[var(--color-danger-light)] px-3.5 py-2 text-sm text-[var(--color-danger)]">工资条核对结果读取失败：{error}</p>}
       {!error && firstIssue && (
-        <p className="mb-3 rounded-[8px] border-l-[3px] border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3.5 py-2.5 text-sm text-[var(--color-text)]">
+        <p className="mb-3 rounded-[8px] border-l-[3px] border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3.5 py-2 text-sm text-[var(--color-text)]">
           {attentionCount > 0 ? `发现 ${attentionCount} 处差异：` : `${unverifiedCount} 项还不能下结论：`}{firstIssue.title}。{firstIssue.explanation}
         </p>
       )}
@@ -149,18 +149,18 @@ export function PayslipCheckSection({ payslip, checks, attentionCount, unverifie
               const st = c ? checkStatus[c.status] : null;
               return (
                 <tr key={r.key} className={`border-b border-[var(--color-border-light)] ${c?.status === "attention" ? "bg-[var(--color-primary-soft)]" : ""}`}>
-                  <td className="px-4 py-2.5 text-[var(--color-text)]">{r.label}</td>
+                  <td className="px-4 py-2 text-[var(--color-text)]">{r.label}</td>
                   <td className={tdNum}>{r.deduct ? "−" : ""}{cny(payslip[r.key] as number)}</td>
-                  <td className={`w-[96px] px-4 py-2.5 text-right text-[13px] ${st?.cls || "text-[var(--color-text-muted)]"}`}>{st?.label || "—"}</td>
-                  <td className="hidden max-w-[360px] truncate px-4 py-2.5 text-xs text-[var(--color-text-muted)] md:table-cell" title={c?.evidence.join("；")}>{c?.evidence[0] || ""}</td>
+                  <td className={`w-[96px] px-4 py-2 text-right text-[13px] ${st?.cls || "text-[var(--color-text-muted)]"}`}>{st?.label || "—"}</td>
+                  <td className="hidden max-w-[360px] truncate px-4 py-2 text-xs text-[var(--color-text-muted)] md:table-cell" title={c?.evidence.join("；")}>{c?.evidence[0] || ""}</td>
                 </tr>
               );
             })}
             <tr className="bg-[var(--color-bg-subtle)]">
-              <td className="px-4 py-2.5 font-medium">实发</td>
+              <td className="px-4 py-2 font-medium">实发</td>
               <td className={`${tdNum} font-medium`}>{cny(payslip.net_salary)}</td>
-              <td className={`w-[96px] px-4 py-2.5 text-right text-[13px] ${byKey.get("arrival_amount") ? checkStatus[byKey.get("arrival_amount")!.status].cls : "text-[var(--color-text-muted)]"}`}>{byKey.get("arrival_amount") ? checkStatus[byKey.get("arrival_amount")!.status].label : "—"}</td>
-              <td className="hidden px-4 py-2.5 text-xs text-[var(--color-text-muted)] md:table-cell">{byKey.get("arrival_amount")?.title || ""}</td>
+              <td className={`w-[96px] px-4 py-2 text-right text-[13px] ${byKey.get("arrival_amount") ? checkStatus[byKey.get("arrival_amount")!.status].cls : "text-[var(--color-text-muted)]"}`}>{byKey.get("arrival_amount") ? checkStatus[byKey.get("arrival_amount")!.status].label : "—"}</td>
+              <td className="hidden px-4 py-2 text-xs text-[var(--color-text-muted)] md:table-cell">{byKey.get("arrival_amount")?.title || ""}</td>
             </tr>
           </tbody>
         </table>
@@ -188,17 +188,17 @@ export function RecentLedgerTable({ transactions, total, loading, month, onOpen 
         <div className="rounded-[10px] border border-dashed border-[var(--color-border-strong)] px-4 py-4 text-sm text-[var(--color-text-secondary)]">本月还没有已确认流水。导入账单或手工记录后会出现在这里。</div>
       ) : (
         <div className="overflow-x-auto rounded-[10px] border border-[var(--color-border)] bg-white">
-          <table className="w-full min-w-[520px] text-sm">
-            <thead><tr className="border-b border-[var(--color-border-light)] bg-[var(--color-bg-subtle)]"><th className={`${th} text-left`}>说明</th><th className={`${th} text-right`}>日期</th><th className={`${th} text-right`}>分类</th><th className={`${th} text-right`}>金额</th></tr></thead>
+          <table className="w-full table-fixed text-sm">
+            <thead><tr className="border-b border-[var(--color-border-light)] bg-[var(--color-bg-subtle)]"><th className={`${th} text-left`}>说明</th><th className={`${th} w-[64px] !px-2 text-right`}>日期</th><th className={`${th} w-[72px] !px-2 text-right`}>分类</th><th className={`${th} w-[120px] text-right`}>金额</th></tr></thead>
             <tbody>
               {rows.map((t) => {
                 const sign = t.direction === "income" ? 1 : t.direction === "expense" ? -1 : 0;
                 const label = [t.merchant, t.description].filter(Boolean).join(" · ") || t.category_name || "未命名流水";
                 return (
                   <tr key={t.id} onClick={() => onOpen(t)} className="cursor-pointer border-b border-[var(--color-border-light)] last:border-b-0 hover:bg-[var(--color-bg-subtle)]">
-                    <td className="max-w-[420px] truncate px-4 py-2.5 text-[var(--color-text)]">{label}</td>
-                    <td className="w-[100px] px-4 py-2.5 text-right font-num text-[var(--color-text-muted)]">{t.transaction_date.slice(5)}</td>
-                    <td className="w-[100px] px-4 py-2.5 text-right text-[var(--color-text-secondary)]">{t.direction === "transfer" ? "转账" : t.category_name || "未分类"}</td>
+                    <td className="truncate px-4 py-2" title={label}>{label}</td>
+                    <td className="w-[64px] px-2 py-2 text-right font-num text-[var(--color-text-muted)]">{t.transaction_date.slice(5)}</td>
+                    <td className="w-[72px] px-2 py-2 text-right text-[var(--color-text-secondary)]">{t.direction === "transfer" ? "转账" : t.category_name || "未分类"}</td>
                     <td className={`${tdNum} ${sign > 0 ? "text-[var(--color-positive)]" : "text-[var(--color-text)]"}`}>{sign === 0 ? "" : sign > 0 ? "+" : "−"}{cny(t.amount)}</td>
                   </tr>
                 );

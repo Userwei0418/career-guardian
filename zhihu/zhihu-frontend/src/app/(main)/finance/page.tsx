@@ -177,12 +177,12 @@ function PensionTab() {
       </div>
 
       {/* 结果 */}
-      <div className="lg:col-span-3 space-y-4">
+      <div className="lg:col-span-3 space-y-3">
         {r ? (
           <>
             {/* 大数字 */}
-            <div className="card text-center py-8">
-              <p className="text-sm text-[var(--color-text-muted)] mb-1">退休后每月预估养老金</p>
+            <div className="card text-center py-4">
+              <p className="text-sm text-[var(--color-text-muted)] mb-1">退休后每月预估养老金（退休当年名义金额，未折算为今天购买力）</p>
               <p className="text-[28px] font-extrabold text-[var(--color-primary)] tracking-tight">
                 ¥{r.monthly_pension.toLocaleString()}
               </p>
@@ -217,8 +217,8 @@ function PensionTab() {
             </div>
 
             {/* 说明 */}
-            <div className="card bg-[var(--color-bg-warm)]">
-              <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
+            <div className="px-1">
+              <p className="text-xs text-[var(--color-text-muted)] leading-5">
                 以上估算基于：社平工资年增长 3%、你的工资年增长 5%、个人账户记账利率 3%。
                 实际养老金受政策调整、缴费基数变化等因素影响，仅供参考。
                 国际劳工组织建议替代率 55% 以上才能维持退休前生活水平。
@@ -307,7 +307,7 @@ function MedicalTab() {
         </div>
       </div>
 
-      <div className="lg:col-span-3 space-y-4">
+      <div className="lg:col-span-3 space-y-3">
         {r ? (
           <>
             {/* 缴费年限 */}
@@ -491,7 +491,8 @@ export default function FinancePage() {
   const [tab, setTab] = useState<Tab>("pension");
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 className="text-2xl font-bold leading-[34px]">财务规划</h1>
         <p className="text-sm text-[var(--color-text-secondary)] mt-1">
@@ -512,6 +513,7 @@ export default function FinancePage() {
             {t.label}
           </button>
         ))}
+      </div>
       </div>
 
       {tab === "pension" && <PensionTab />}
