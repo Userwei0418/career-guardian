@@ -821,6 +821,7 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
   const [ledgerExportError, setLedgerExportError] = useState("");
   const [knowledgeQuestionContext, setKnowledgeQuestionContext] = useState<CashflowKnowledgeContext | null>(null);
   const [toolView, setToolView] = useState<CashflowToolView>("patterns");
+  const [overviewView, setOverviewView] = useState<"summary" | "analysis">("summary");
   const [analysisTarget, setAnalysisTarget] = useState<AnalysisDrilldownTarget | null>(null);
   const [analysisTransactions, setAnalysisTransactions] = useState<FinancialTransaction[]>([]);
   const [analysisTotal, setAnalysisTotal] = useState(0);
@@ -2075,10 +2076,11 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
       {!loading && !error && summary && (
         <>
           {mode === "overview" && <IncomeStats data={{ income: summary.income, expense: summary.expense, net: summary.net, confirmedCount: summary.confirmed_count, incomeCount: incomeEntryCount, expenseCount: expenseEntryCount, pendingCount: summary.pending_count, previousNet: previousSummary?.net ?? null }} />}
-          {mode === "overview" && <PayslipCheckSection payslip={selectedMonthPayslip || activePayslips[0] || null} checks={payslipGuardian?.checks || []} attentionCount={payslipGuardian?.attention_count || 0} unverifiedCount={payslipGuardian?.unverified_count || 0} loading={payslipGuardianLoading} error={payslipGuardianError} />}
-          {mode === "overview" && <RecentLedgerTable transactions={filteredTransactions} total={ledgerTotal} loading={ledgerLoading} month={month} onOpen={(item) => drillIntoLedger({ label: `最近明细 · ${item.merchant || item.category_name || directionMeta[item.direction].label}`, transactionId: item.id, tab: item.direction, date: item.transaction_date })} />}
+          {mode === "overview" && <div role="tablist" className="flex gap-6 border-b border-[var(--color-border)]"><button type="button" role="tab" aria-selected={overviewView === "summary"} onClick={() => setOverviewView("summary")} className={`-mb-px border-b-2 pb-2.5 text-sm ${overviewView === "summary" ? "border-[var(--color-primary)] font-medium text-[var(--color-text)]" : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>工资条与最近流水</button><button type="button" role="tab" aria-selected={overviewView === "analysis"} onClick={() => setOverviewView("analysis")} className={`-mb-px border-b-2 pb-2.5 text-sm ${overviewView === "analysis" ? "border-[var(--color-primary)] font-medium text-[var(--color-text)]" : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>收支分析</button></div>}
+          {mode === "overview" && overviewView === "summary" && <PayslipCheckSection payslip={selectedMonthPayslip || activePayslips[0] || null} checks={payslipGuardian?.checks || []} attentionCount={payslipGuardian?.attention_count || 0} unverifiedCount={payslipGuardian?.unverified_count || 0} loading={payslipGuardianLoading} error={payslipGuardianError} />}
+          {mode === "overview" && overviewView === "summary" && <RecentLedgerTable transactions={filteredTransactions} total={ledgerTotal} loading={ledgerLoading} month={month} onOpen={(item) => drillIntoLedger({ label: `最近明细 · ${item.merchant || item.category_name || directionMeta[item.direction].label}`, transactionId: item.id, tab: item.direction, date: item.transaction_date })} />}
 
-          {mode === "overview" && <CashflowAnalysis
+          {mode === "overview" && overviewView === "analysis" && <CashflowAnalysis
             summary={summary}
             previousSummary={previousSummary}
             hasIncome={hasIncome}

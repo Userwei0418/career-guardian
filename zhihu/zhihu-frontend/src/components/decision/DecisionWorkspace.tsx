@@ -447,6 +447,7 @@ function DecisionToolkitWheel({ options }: { options: DecisionToolkitOption[] })
 }
 
 export default function DecisionWorkspace() {
+  const [decisionTab, setDecisionTab] = useState<"offers" | "tools">("offers");
   const [offers, setOffers] = useState<OfferArchive[]>([]);
   const [salaryCalculations, setSalaryCalculations] = useState<LinkedSalaryCalculation[]>([]);
   const [factsByOffer, setFactsByOffer] = useState<Record<number, OfferFacts | null>>({});
@@ -839,7 +840,8 @@ export default function DecisionWorkspace() {
     {!loading && error && <section className="rounded-[10px] border border-[var(--color-danger)]/30 bg-[var(--color-danger-light)] p-6"><p className="font-medium text-[var(--color-danger)]">决策档案暂时没有读出来</p><p className="mt-2 text-sm text-[var(--color-danger)]">{error}</p><button type="button" onClick={() => { setLoading(true); void load().then(() => setError("")).catch((reason) => setError(reason instanceof Error ? reason.message : "读取失败")).finally(() => setLoading(false)); }} className="mt-4 text-sm font-medium text-[var(--color-danger)] underline underline-offset-4">重新读取</button></section>}
 
     {!loading && !error && <>
-      <section aria-labelledby="decision-capabilities-title">
+      <div role="tablist" className="flex gap-6 border-b border-[var(--color-border)]"><button type="button" role="tab" aria-selected={decisionTab === "offers"} onClick={() => setDecisionTab("offers")} className={`-mb-px border-b-2 pb-2.5 text-sm ${decisionTab === "offers" ? "border-[var(--color-primary)] font-medium text-[var(--color-text)]" : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>正在考虑的 Offer</button><button type="button" role="tab" aria-selected={decisionTab === "tools"} onClick={() => setDecisionTab("tools")} className={`-mb-px border-b-2 pb-2.5 text-sm ${decisionTab === "tools" ? "border-[var(--color-primary)] font-medium text-[var(--color-text)]" : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>决策工具</button></div>
+      {decisionTab === "tools" && <section aria-labelledby="decision-capabilities-title">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             
@@ -850,9 +852,9 @@ export default function DecisionWorkspace() {
         </div>
 
         <DecisionToolkitWheel options={toolkitOptions} />
-      </section>
+      </section>}
 
-      {focusOffer && <section className="grid overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white lg:grid-cols-[0.82fr_1.18fr]">
+      {decisionTab === "offers" && focusOffer && <section className="grid overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white lg:grid-cols-[0.82fr_1.18fr]">
         <div className={`p-6 md:p-8 ${focusTimeCritical && focusAttention?.is_overdue ? "bg-[var(--color-danger-light)]" : focusTimeCritical || focusIssue ? "bg-[var(--color-bg-warm)]" : "bg-[var(--color-primary-soft)]"}`}>
           <p className={`text-xs font-semibold  ${focusTimeCritical && focusAttention?.is_overdue ? "text-[var(--color-danger)]" : focusTimeCritical || focusIssue ? "text-[var(--color-primary-dark)]" : "text-[var(--color-primary-dark)]"}`}>第一步 · 约 3 分钟</p>
           <h2 className="text-base mt-3 font-semibold">{focusTimeCritical ? "先守住时间，再慢慢判断" : focusIssue ? `先把 ${offerLabel(focusOffer)} 看清楚` : "事实已经齐了，开始对照你的底线"}</h2>
@@ -867,15 +869,15 @@ export default function DecisionWorkspace() {
         </div>
       </section>}
 
-      <section>
+      {decisionTab === "offers" && <section>
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="text-base mt-1 font-semibold">正在考虑的 Offer</h2></div><span className="text-sm text-[var(--color-text-muted)]">按最近待处理时间排序</span></div>
         {offers.length === 0 && <div className="rounded-[10px] border border-dashed border-[var(--color-border)] bg-white p-8 md:p-10"><div className="mx-auto max-w-2xl text-center"><h3 className="text-[15px] font-semibold">先放进一份你从外部收到的 Offer</h3><p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">信息不全没关系。你不需要一次弄懂所有条件，先确认会改变选择的几件事。</p><Link href="/offer/new" className="btn-primary mt-6 inline-flex">开始录入</Link></div></div>}
         {activeOffers.length > 0 && <div className="space-y-4">{activeOffers.map(offerCard)}</div>}
         {closedOffers.length > 0 && <details className="group mt-6 rounded-[10px] border border-[var(--color-border-light)] bg-[var(--color-bg-warm)]"><summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4"><span className="font-semibold">已经作出决定（{closedOffers.length}）</span><span className="text-sm text-[var(--color-primary-dark)]"><span className="group-open:hidden">展开</span><span className="hidden group-open:inline">收起</span></span></summary><div className="space-y-4 border-t border-white p-4">{closedOffers.map(offerCard)}</div></details>}
-      </section>
+      </section>}
     </>}
 
-    {!loading && !error && <KnowledgePreview categories={decisionKnowledgeCategories} keywords={decisionKnowledgeKeywords} fallbackToCategory showAllLink />}
+    {!loading && !error && decisionTab === "tools" && <KnowledgePreview categories={decisionKnowledgeCategories} keywords={decisionKnowledgeKeywords} fallbackToCategory showAllLink />}
 
     {decisionOffer && <div className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(28,26,23,0.4)] sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDecision(); }}>
       <section ref={dialogPanelRef} role="dialog" aria-modal="true" aria-labelledby="offer-decision-title" className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-t-[10px] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-[10px] md:p-8">

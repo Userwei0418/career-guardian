@@ -362,6 +362,7 @@ export default function PayslipPage() {
   const [recognitionError, setRecognitionError] = useState("");
   const [ocrConsent, setOcrConsent] = useState(false);
   const [existingPayslips, setExistingPayslips] = useState<ExistingPayslip[]>([]);
+  const [payslipTab, setPayslipTab] = useState<"form" | "import" | "history">("form");
   const [revisionSourceId, setRevisionSourceId] = useState<number | null>(null);
   const [revisionEventId, setRevisionEventId] = useState<number | null>(null);
   const [lifecycleBusyId, setLifecycleBusyId] = useState<number | null>(null);
@@ -517,6 +518,7 @@ export default function PayslipPage() {
       setSavedPayslipId(null);
       setSavedComparisons([]);
       setGuardianSummary(null);
+      setPayslipTab("form");
       window.requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (error) {
       setLifecycleError(error instanceof Error ? error.message : "工资条版本读取失败");
@@ -625,6 +627,7 @@ export default function PayslipPage() {
     setSaveError("");
     setSavedComparisons([]);
     setGuardianSummary(null);
+    setPayslipTab("form");
     window.setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   };
 
@@ -994,6 +997,7 @@ export default function PayslipPage() {
       const followUps: Promise<unknown>[] = [loadMonthComparison(item.id), loadGuardianSummary(item.id)];
       if (item.record_status === "active") followUps.push(loadArrivalSuggestions(item.id));
       await Promise.allSettled(followUps);
+      setPayslipTab("form");
       window.requestAnimationFrame(() => document.getElementById("payslip-guardian-review")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (error) {
       setLifecycleError(error instanceof Error ? error.message : "工资条核对结果读取失败");
@@ -1154,7 +1158,9 @@ export default function PayslipPage() {
       </section>
 
       {eventId && <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-4"><p className="font-medium text-[var(--color-primary-dark)]">正在继续接受 Offer 后的首薪待办</p><p className="mt-1 text-sm leading-6 text-[var(--color-primary-dark)]">这份工资条会回写到同一条收支事件；成功保存后，“核对首份工资”待办才会完成。</p></div>}
+      <div role="tablist" className="flex gap-6 border-b border-[var(--color-border)]"><button type="button" role="tab" aria-selected={payslipTab === "form"} onClick={() => setPayslipTab("form")} className={`-mb-px border-b-2 pb-2.5 text-sm ${payslipTab === "form" ? "border-[var(--color-primary)] font-medium text-[var(--color-text)]" : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>{"录入与核对"}</button><button type="button" role="tab" aria-selected={payslipTab === "import"} onClick={() => setPayslipTab("import")} className={`-mb-px border-b-2 pb-2.5 text-sm ${payslipTab === "import" ? "border-[var(--color-primary)] font-medium text-[var(--color-text)]" : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>{"导入工资条"}</button><button type="button" role="tab" aria-selected={payslipTab === "history"} onClick={() => setPayslipTab("history")} className={`-mb-px border-b-2 pb-2.5 text-sm ${payslipTab === "history" ? "border-[var(--color-primary)] font-medium text-[var(--color-text)]" : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>{`历史工资条（${existingPayslips.length}）`}</button></div>
 
+      {payslipTab === "history" && <>
       {existingPayslips.length > 0 && (
         <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-7" aria-labelledby="payslip-history-title">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -1200,7 +1206,9 @@ export default function PayslipPage() {
           {lifecycleError && <p className="mt-4 rounded-[10px] bg-[var(--color-danger-light)] p-3 text-sm text-[var(--color-danger)]" role="alert">{lifecycleError}</p>}
         </section>
       )}
+      </>}
 
+      {payslipTab === "import" && <>
       <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-7" aria-labelledby="payslip-intake-title">
         <div><h2 id="payslip-intake-title" className="text-base mt-1 font-semibold">导入工资条，先生成可编辑候选</h2><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">支持 CSV、TSV、XLSX、PDF 和工资条图片。文件只用于本次识别，不保存原件；识别结果不会自动入账。</p></div>
         {recognitionBatchMessage && <p className="mt-4 rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] px-4 py-3 text-sm leading-6 text-[var(--color-primary-dark)]">{recognitionBatchMessage}</p>}
@@ -1234,7 +1242,9 @@ export default function PayslipPage() {
 
         {(associationMode === "contract" || associationMode === "both") && <div className="mt-6"><div className="flex items-center justify-between gap-3"><h3 className="font-semibold">选择合同或补充协议（可多选）</h3><span className="text-xs text-[var(--color-text-muted)]">已选 {selectedContractIds.length} 份</span></div>{contracts.length === 0 ? <p className="mt-3 rounded-[10px] bg-[var(--color-bg-warm)] p-4 text-sm text-[var(--color-primary-dark)]">还没有可关联的合同，可先选“暂不关联”保存工资条。</p> : <div className="mt-3 grid gap-3 md:grid-cols-2">{contracts.map((contract) => { const checked = selectedContractIds.includes(contract.id); return <label key={contract.id} className={`cursor-pointer rounded-[10px] border p-4 ${checked ? "border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)]" : "border-[var(--color-border-light)]"}`}><span className="flex items-start gap-3"><input type="checkbox" checked={checked} onChange={() => toggleContract(contract)} className="mt-1 h-4 w-4 accent-[var(--color-primary)]" /><span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2"><span className="font-medium">{contract.display_name || contract.employer || `劳动合同 #${contract.id}`}</span><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-2 py-0.5 text-xs text-[var(--color-text-secondary)]">{contractKindLabels[contract.document_kind] || contract.document_kind}</span></span><span className="mt-1 line-clamp-3 block text-xs leading-5 text-[var(--color-text-muted)]">{contract.salary_terms || "薪资条款尚未识别，保存后会标记为待人工确认"}</span>{checked && <select aria-label={`${contract.display_name || contract.employer || `合同 #${contract.id}`} 的适用状态`} value={materialApplicationStatuses[materialPreferenceKey("contract", contract.id)] || "unresolved"} onClick={(event) => event.stopPropagation()} onChange={(event) => changeMaterialApplicationStatus("contract", contract.id, event.target.value as MaterialApplicationStatus)} className="mt-3 w-full rounded-[8px] border border-[var(--color-primary-selected)] bg-white px-3 py-2 text-xs text-[var(--color-primary-dark)]"><option value="unresolved">适用性待确认</option><option value="preferred">当前优先参照</option><option value="reference">普通对照材料</option></select>}</span></span></label>; })}</div>}</div>}
       </section>
+      </>}
 
+      {payslipTab === "form" && <>
       <section ref={formRef} className="card scroll-mt-24">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h2 className="text-base font-semibold">工资条原始数字</h2><p className="mt-1 text-sm text-[var(--color-text-secondary)]">应发和实发为必填；工资条没有单列的项目可以留空。</p></div><span className="text-xs text-[var(--color-text-muted)]">私人材料，仅用于你的核对</span></div>
         {revisionSourceId && <div className="mt-4 flex flex-col justify-between gap-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 text-sm text-[var(--color-text-secondary)] sm:flex-row sm:items-center"><span>正在基于工资条 #{revisionSourceId} 创建修订版。保存后旧版本进入历史，不会被覆盖。</span><button type="button" onClick={() => { setRevisionSourceId(null); setRevisionEventId(null); }} className="shrink-0 font-medium underline underline-offset-4">取消修订</button></div>}
@@ -1386,6 +1396,7 @@ export default function PayslipPage() {
         {!arrivalLoading && arrivalSuggestions.length === 0 && (!arrivalSummary || arrivalSummary.match_status !== "matched") && <div className="mt-5 rounded-[10px] border border-dashed border-[var(--color-border)] bg-[var(--color-bg-warm)]/35 p-5"><p className="font-medium">暂未找到可用的已确认收入流水</p><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">系统不会用工资条实发自动伪造一笔银行到账。可先在收支中导入或手工确认这笔收入。</p><Link href="/income" className="mt-3 inline-flex text-sm font-medium text-[var(--color-primary-dark)] underline underline-offset-4">去收支录入到账</Link></div>}
         {arrivalError && <p className="mt-4 rounded-[10px] bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]" role="alert">{arrivalError}</p>}
       </section>}
+      </>}
       {pendingPayslipDelete && <div className="fixed inset-0 z-[80] grid place-items-center bg-[rgba(28,26,23,0.4)] p-5" role="dialog" aria-modal="true" aria-labelledby="delete-payslip-title"><div className="w-full max-w-md rounded-[10px] bg-white p-6"><h2 id="delete-payslip-title" className="text-base font-semibold">删除这份工资条？</h2><p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">工资条 #{pendingPayslipDelete.id} 将不再参与收入分析和导出，相关到账关系会撤销。版本不会物理删除，可以从历史中恢复。</p><div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setPendingPayslipDelete(null)} disabled={lifecycleBusyId === pendingPayslipDelete.id} className="btn-secondary">取消</button><button type="button" onClick={() => void deleteExistingPayslip()} disabled={lifecycleBusyId === pendingPayslipDelete.id} className="rounded-[10px] bg-[var(--color-danger)] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{lifecycleBusyId === pendingPayslipDelete.id ? "删除中…" : "确认删除"}</button></div></div></div>}
     </div>
   );
