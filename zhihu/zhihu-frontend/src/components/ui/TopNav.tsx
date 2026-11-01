@@ -26,7 +26,7 @@ export default function TopNav() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-white">
-      <div className="mx-auto flex h-12 max-w-[1080px] items-center gap-8 px-4 sm:px-6 md:h-14">
+      <div className="mx-auto flex h-12 max-w-[1440px] items-center gap-8 px-4 sm:px-6 lg:px-8 md:h-14">
         <Link href="/today" className="shrink-0 font-[family-name:var(--font-serif)] text-lg font-semibold text-[var(--color-primary)]" aria-label="职护首页">职护</Link>
 
         <nav className="hidden h-full items-stretch gap-1 md:flex" aria-label="主导航">
