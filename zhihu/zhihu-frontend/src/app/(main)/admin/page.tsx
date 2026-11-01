@@ -690,6 +690,7 @@ export default function AdminPage() {
 }
 
 function AIConfigurationTab() {
+  const [aiView, setAiView] = useState<"model" | "image" | "logs">("model");
   const [settings, setSettings] = useState<AISettings | null>(null);
   const [providerName, setProviderName] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
@@ -953,7 +954,9 @@ function AIConfigurationTab() {
 
       {error && <div className="rounded-[10px] border border-[var(--color-danger)]/30 bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]" role="alert">{error}</div>}
       {message && <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] px-4 py-3 text-sm text-[var(--color-primary)]">{message}</div>}
+      <Segmented label="服务配置视图" options={[{ key: "model", label: "模型与 OCR" }, { key: "image", label: "职业形象" }, { key: "logs", label: "调用与审计" }]} value={aiView} onChange={setAiView} />
 
+      {aiView === "model" && <>
       <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6" aria-labelledby="tencent-ocr-service-title">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div>
@@ -1022,7 +1025,9 @@ function AIConfigurationTab() {
           <div className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6"><h3 className="text-[15px] font-semibold">运行状态</h3><dl className="mt-4 space-y-3 text-sm"><div><dt className="text-[var(--color-text-muted)]">最近测试</dt><dd className="mt-1 font-medium">{settings.last_test_status === "success" ? "连接成功" : settings.last_test_status === "failed" ? "连接失败" : "尚未测试"}</dd></div><div><dt className="text-[var(--color-text-muted)]">测试时间</dt><dd className="mt-1">{formatDateTime(settings.last_tested_at)}</dd></div><div><dt className="text-[var(--color-text-muted)]">最后修改</dt><dd className="mt-1">{settings.updated_by || "环境变量"} · {formatDateTime(settings.updated_at)}</dd></div></dl></div>
         </div>
       </section>
+      </>}
 
+      {aiView === "image" && <>
       <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6" aria-labelledby="career-image-config-title">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
           <div>
@@ -1048,7 +1053,9 @@ function AIConfigurationTab() {
       </section>
 
       <CareerImageAdminPanel />
+      </>}
 
+      {aiView === "logs" && <>
       <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 sm:p-6" aria-labelledby="service-invocation-log-title">
         <div>
           <div className="max-w-3xl">
@@ -1084,6 +1091,7 @@ function AIConfigurationTab() {
         <div className="mt-5 hidden overflow-x-auto md:block"><table className="w-full min-w-[820px] table-fixed border-separate border-spacing-0 text-left text-sm"><colgroup><col className="w-[22%]" /><col className="w-[18%]" /><col className="w-[22%]" /><col className="w-[26%]" /><col className="w-[12%]" /></colgroup><thead><tr className="text-xs text-[var(--color-text-muted)]"><th className="border-b border-[var(--color-border-light)] px-3 py-3 font-medium">操作时间</th><th className="border-b border-[var(--color-border-light)] px-3 py-3 font-medium">操作人</th><th className="border-b border-[var(--color-border-light)] px-3 py-3 font-medium">操作</th><th className="border-b border-[var(--color-border-light)] px-3 py-3 font-medium">服务 / 模型</th><th className="border-b border-[var(--color-border-light)] px-3 py-3 font-medium">状态</th></tr></thead><tbody>{configurationAuditsLoading ? <tr><td colSpan={5} className="px-3 py-8 text-center text-[var(--color-text-muted)]">正在读取操作记录...</td></tr> : configurationAudits && configurationAudits.items.length > 0 ? configurationAudits.items.map((audit) => <tr key={audit.id} className="align-top"><td className="border-b border-[var(--color-border-light)] px-3 py-4 whitespace-nowrap font-num tabular-nums">{formatDateTime(audit.created_at)}</td><td className="border-b border-[var(--color-border-light)] px-3 py-4"><p className="font-medium">{audit.actor_username || "系统管理员"}</p>{audit.actor_user_id != null && <p className="mt-1 text-xs text-[var(--color-text-muted)]">用户 ID {audit.actor_user_id}</p>}</td><td className="border-b border-[var(--color-border-light)] px-3 py-4"><p className="font-medium">{audit.action_label}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">{audit.key_changed ? "本次更新密钥" : "密钥未变更"}</p></td><td className="border-b border-[var(--color-border-light)] px-3 py-4"><p>{audit.service_name} · {audit.provider_name}</p><p className="mt-1 break-all text-xs text-[var(--color-text-muted)]">{audit.model}</p></td><td className="border-b border-[var(--color-border-light)] px-3 py-4"><span className={`inline-flex rounded-[6px] px-2.5 py-1 text-xs font-medium whitespace-nowrap ${audit.is_enabled ? "bg-[var(--color-primary-soft)] text-[var(--color-primary-dark)]" : "bg-[var(--color-bg-warm)] text-[var(--color-text-secondary)]"}`}>{audit.is_enabled ? "启用" : "停用"}</span></td></tr>) : <tr><td colSpan={5} className="px-3 py-8 text-center text-[var(--color-text-muted)]">暂无配置操作记录</td></tr>}</tbody></table></div>
         {configurationAudits && <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm"><p className="text-[var(--color-text-muted)]">共 {configurationAudits.total.toLocaleString("zh-CN")} 条 · 第 {configurationAudits.page} / {Math.max(configurationAudits.total_pages, 1)} 页</p><div className="flex gap-2"><button type="button" onClick={() => void loadConfigurationAudits(configurationAudits.page - 1)} disabled={configurationAuditsLoading || configurationAudits.page <= 1} className="rounded-[8px] border border-[var(--color-border)] px-3 py-2 disabled:opacity-40">上一页</button><button type="button" onClick={() => void loadConfigurationAudits(configurationAudits.page + 1)} disabled={configurationAuditsLoading || configurationAudits.page >= configurationAudits.total_pages} className="rounded-[8px] border border-[var(--color-border)] px-3 py-2 disabled:opacity-40">下一页</button></div></div>}
       </section>
+      </>}
     </div>
   );
 }
