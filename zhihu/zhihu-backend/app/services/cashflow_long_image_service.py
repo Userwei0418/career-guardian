@@ -3820,10 +3820,10 @@ def process_ocr_slice(
                     detected_type="image/png",
                     expected_data_epoch=expected_data_epoch,
                 )
-                source_locator["ocr_provider"] = "local-tesseract"
+                source_locator["ocr_provider"] = "local-rapidocr"
                 ocr_artifact_metadata = {
-                    "ocr_provider": "local-tesseract",
-                    "ocr_model": "tesseract-chi_sim+eng-psm6",
+                    "ocr_provider": "local-rapidocr",
+                    "ocr_model": "rapidocr-onnxruntime-ch",
                     "image_slice_sent_to_tencent_cloud": exc.request_sent,
                     "cloud_fallback_reason": exc.code,
                 }
@@ -3843,10 +3843,10 @@ def process_ocr_slice(
                 detected_type="image/png",
                 expected_data_epoch=expected_data_epoch,
             )
-            source_locator["ocr_provider"] = "local-tesseract"
+            source_locator["ocr_provider"] = "local-rapidocr"
             ocr_artifact_metadata = {
-                "ocr_provider": "local-tesseract",
-                "ocr_model": "tesseract-chi_sim+eng-psm6",
+                "ocr_provider": "local-rapidocr",
+                "ocr_model": "rapidocr-onnxruntime-ch",
                 "image_slice_sent_to_tencent_cloud": False,
                 "cloud_fallback_reason": (
                     "TencentOCRBatchCallLimitReached"

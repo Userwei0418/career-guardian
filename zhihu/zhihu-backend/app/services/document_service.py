@@ -162,14 +162,23 @@ def _repeated_edge_keys(pages: list[list[dict[str, Any]]]) -> set[str]:
 
 
 def _ocr_page_text(page: fitz.Page) -> str:
-    """仅在本地 OCR；未安装 Tesseract 时由调用方降级。"""
-    text_page = page.get_textpage_ocr(
-        language="chi_sim+eng",
-        dpi=200,
-        full=True,
-        tessdata=_TESSDATA_PATH,
-    )
-    return _normalize_ocr_text(page.get_text("text", textpage=text_page, sort=True))
+    """Local RapidOCR (open-source ONNX, Chinese+English) on a rendered page image."""
+    from app.services.cashflow_ai_intake_service import _rapidocr_engine
+
+    engine = _rapidocr_engine()
+    if engine is None:
+        raise RuntimeError("LocalOCRUnavailable")
+    pixmap = page.get_pixmap(dpi=200)
+    result, _elapsed = engine(pixmap.tobytes("png"))
+    rows: list[list] = []
+    for box, line_text, _score in sorted(result or [], key=lambda r: (sum(p[1] for p in r[0]) / 4, r[0][0][0])):
+        y = sum(p[1] for p in box) / 4
+        h = max(p[1] for p in box) - min(p[1] for p in box)
+        if rows and abs(y - rows[-1][0]) < max(8.0, h * 0.5):
+            rows[-1][1].append((box[0][0], line_text))
+        else:
+            rows.append([y, [(box[0][0], line_text)]])
+    return _normalize_ocr_text("\n".join(" ".join(t for _, t in sorted(r[1])) for r in rows))
 
 
 def _normalize_ocr_text(text: str) -> str:

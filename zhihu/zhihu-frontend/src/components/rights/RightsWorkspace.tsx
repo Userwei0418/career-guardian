@@ -95,7 +95,7 @@ export default function RightsWorkspace() {
         <div className="grid gap-7 px-6 py-8 md:px-10 md:py-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
           <div>
             <p className="text-sm font-medium text-[var(--color-primary-dark)]">权益守护 · 劳动合同</p>
-            <h1 className="text-2xl sm:text-[28px] mt-4 max-w-3xl font-semibold">
+            <h1 className="text-2xl mt-4 max-w-3xl font-semibold">
               劳动合同审查
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-[var(--color-text-secondary)]">

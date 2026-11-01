@@ -240,7 +240,7 @@ def persist_ocr_text_artifact(
         content_type="text/plain; charset=utf-8",
         byte_size=len(encoded),
         source_locator={
-            "ocr_provider": "local-tesseract",
+            "ocr_provider": "local-rapidocr",
             **(source_locator or {}),
         },
         artifact_metadata={

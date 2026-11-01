@@ -229,7 +229,7 @@ export default function TodayPage() {
   const monthLabel = `${now.getMonth() + 1}月`;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-9">
       <PageHeader
         meta={dateMeta}
         title={`${greeting}${username ? `，${username}` : ""}`}
@@ -265,7 +265,7 @@ export default function TodayPage() {
         {demoMessage && <p className="mt-2 text-xs text-[var(--color-text-muted)]" aria-live="polite">{demoMessage}</p>}
       </section>
 
-      <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-9 lg:grid-cols-[608fr_440fr] lg:gap-8">
         <section aria-labelledby="month-title">
           <SectionHeader title={<span id="month-title">本月收支</span>} extra={monthLabel} action={<TextLink href="/income">去收支</TextLink>} />
           <StatGrid cols={3}>

@@ -6,10 +6,10 @@ export function Container({ children, className = "" }: { children: ReactNode; c
 
 export function PageHeader({ meta, title, description, actions }: { meta?: ReactNode; title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {meta && <p className="mb-2 text-xs text-[var(--color-text-muted)]">{meta}</p>}
-        <h1 className="text-2xl font-semibold leading-tight text-[var(--color-text)] sm:text-[28px]">{title}</h1>
+        <h1 className="text-2xl font-bold leading-[34px] text-[var(--color-text)]">{title}</h1>
         {description && <p className="mt-2 text-sm text-[var(--color-text-secondary)]">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
@@ -19,11 +19,11 @@ export function PageHeader({ meta, title, description, actions }: { meta?: React
 
 export function SectionHeader({ title, count, extra, action }: { title: ReactNode; count?: ReactNode; extra?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-3 flex items-baseline justify-between gap-3">
-      <h2 className="text-base font-semibold text-[var(--color-text)]">
+    <div className="flex items-center justify-between gap-3 pb-2.5">
+      <h2 className="text-base font-medium text-[var(--color-text)]">
         {title}
-        {count !== undefined && <span className="ml-2 text-[13px] font-normal text-[var(--color-text-muted)]">{count}</span>}
-        {extra && <span className="ml-2 text-[13px] font-normal text-[var(--color-text-muted)]">{extra}</span>}
+        {count !== undefined && <span className="ml-2 text-sm font-normal text-[var(--color-text-muted)]">{count}</span>}
+        {extra && <span className="ml-2 text-sm font-normal text-[var(--color-text-muted)]">{extra}</span>}
       </h2>
       {action}
     </div>

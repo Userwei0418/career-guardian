@@ -603,7 +603,7 @@ export default function ContractReviewPage() {
   if (!contractId || (error && !contract) || !contract) {
     return (
       <div className="mx-auto max-w-2xl rounded-[10px] border border-[var(--color-border-light)] bg-white p-8 text-center">
-        <h1 className="text-2xl sm:text-[28px] font-semibold">这份合同暂时没有打开</h1>
+        <h1 className="text-2xl font-semibold">这份合同暂时没有打开</h1>
         <p className="mt-3 text-sm text-[var(--color-text-secondary)]">{!contractId ? "没有找到要审查的合同" : error || "合同记录不存在"}</p>
         <Link href="/rights" className="btn-primary mt-6">返回权益守护</Link>
       </div>
@@ -614,7 +614,7 @@ export default function ContractReviewPage() {
     return (
       <section className="mx-auto max-w-3xl rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg-warm)] p-7 md:p-9">
         <p className="text-sm font-medium text-[var(--color-primary-dark)]">原件已保留，但文字没有可靠识别</p>
-        <h1 className="text-2xl sm:text-[28px] mt-2 font-semibold">换成粘贴文字，审查会更准确。</h1>
+        <h1 className="text-2xl mt-2 font-semibold">换成粘贴文字，审查会更准确。</h1>
         <p className="mt-3 text-sm leading-7 text-[var(--color-primary-dark)]">{contract.parse_notice || "当前无法从文件中提取足够的合同文字，因此没有生成审查结论。"}</p>
         <div className="mt-6 flex flex-wrap gap-3"><Link href="/contract/new?mode=paste" className="btn-primary">粘贴合同文字</Link><Link href="/rights" className="btn-secondary">返回合同列表</Link></div>
       </section>
@@ -644,7 +644,7 @@ export default function ContractReviewPage() {
               <span>劳动合同审查 · 第 {review?.review_number ?? 1} 版</span>
               <span className="rounded-[6px] bg-[var(--color-primary-soft)] px-3 py-1 tracking-normal text-[var(--color-primary-dark)]">{reviewMethodLabel(review?.review_mode)}</span>
             </div>
-            <h1 className="text-2xl sm:text-[28px] mt-3 truncate font-semibold">{contract.display_name || contract.employer || "劳动合同"}</h1>
+            <h1 className="text-2xl mt-3 truncate font-semibold">{contract.display_name || contract.employer || "劳动合同"}</h1>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--color-text-secondary)]">{reviewPending ? stageLabel : review?.summary || contract.parse_notice || "合同原文已保存，当前没有生成审查快照。"}</p>
             {contract.linked_offer && (
               <p className="mt-2 text-xs font-medium text-[var(--color-primary-dark)]">

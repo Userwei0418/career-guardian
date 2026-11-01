@@ -114,7 +114,7 @@ export default function OfferConfirmPage() {
   }
 
   if (editingOfferId && recordReadFailed) {
-    return <div className="mx-auto max-w-2xl"><section className="rounded-[10px] border border-[var(--color-danger)]/30 bg-white p-8 text-center"><h1 className="text-2xl sm:text-[28px] mt-3 font-semibold">这份 Offer 没有完整读出</h1><p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-[var(--color-text-secondary)]">{error || "读取失败"}。页面不会显示或保存浏览器里可能属于另一份 Offer 的暂存内容。</p><div className="mt-6 flex flex-wrap justify-center gap-3"><button type="button" onClick={() => window.location.reload()} className="btn-primary">重新读取</button><button type="button" onClick={() => router.push(`/offer/report?offerId=${editingOfferId}`)} className="btn-secondary">返回决策工作区</button></div></section></div>;
+    return <div className="mx-auto max-w-2xl"><section className="rounded-[10px] border border-[var(--color-danger)]/30 bg-white p-8 text-center"><h1 className="text-2xl mt-3 font-semibold">这份 Offer 没有完整读出</h1><p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-[var(--color-text-secondary)]">{error || "读取失败"}。页面不会显示或保存浏览器里可能属于另一份 Offer 的暂存内容。</p><div className="mt-6 flex flex-wrap justify-center gap-3"><button type="button" onClick={() => window.location.reload()} className="btn-primary">重新读取</button><button type="button" onClick={() => router.push(`/offer/report?offerId=${editingOfferId}`)} className="btn-secondary">返回决策工作区</button></div></section></div>;
   }
 
   const fields = fieldGroups.flatMap((group) => group.fields);
@@ -134,7 +134,7 @@ export default function OfferConfirmPage() {
       <header className="grid gap-5 rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:grid-cols-[1fr_auto] md:items-end md:p-8">
         <div>
           <p className="text-xs font-semibold text-[var(--color-primary-dark)]">{editingOfferId ? "事实版本" : "STEP 2 · 核对事实"}</p>
-          <h1 className="text-2xl sm:text-[28px] mt-2 font-semibold">{editingOfferId ? "修正这份 Offer 的事实" : "把会影响决定的条件先核对清楚。"}</h1>
+          <h1 className="text-2xl mt-2 font-semibold">{editingOfferId ? "修正这份 Offer 的事实" : "把会影响决定的条件先核对清楚。"}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--color-text-secondary)]">
             {editingOfferId ? "修改后会生成新的事实版本，旧版本仍保留。空着代表待确认，不会自动补成 12 薪、0 个月或 80%。" : "重点检查有颜色提示的字段；暂时不知道就留空。系统不会用默认值填满一份看起来完整、实际未经确认的 Offer。"}
           </p>

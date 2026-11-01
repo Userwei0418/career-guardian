@@ -1149,7 +1149,7 @@ export default function PayslipPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <section className="border border-[var(--color-border)] rounded-[10px] bg-[var(--color-bg-warm)] p-7 text-[var(--color-text)] md:p-9">
         
-        <h1 className="text-2xl sm:text-[28px] mt-3 font-semibold">第一份工资条，不应该靠猜。</h1>
+        <h1 className="text-2xl mt-3 font-semibold">第一份工资条，不应该靠猜。</h1>
         <p className="mt-4 max-w-2xl leading-7 text-[var(--color-text-secondary)]">按工资条原样填写。空白就是尚未记录，不会自动带入演示金额；先核对“应发－扣除＝实发”，再看它和 Offer 承诺是否一致。</p>
       </section>
 

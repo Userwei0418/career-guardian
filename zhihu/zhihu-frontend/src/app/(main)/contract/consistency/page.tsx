@@ -85,7 +85,7 @@ export default function ConsistencyPage() {
         <p className="text-xs font-semibold text-[var(--color-primary-dark)]">OFFER × CONTRACT</p>
         <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="text-2xl sm:text-[28px] font-semibold">把书面承诺一项项对上</h1>
+            <h1 className="text-2xl font-semibold">把书面承诺一项项对上</h1>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--color-text-secondary)]">模型只读取本地脱敏后的相关条款，并与已确认的 Offer 字段逐项比较。找不到原文证据就会标成缺失或待确认，不再用相邻长句猜值。</p>
           </div>
           <div className="flex gap-3">

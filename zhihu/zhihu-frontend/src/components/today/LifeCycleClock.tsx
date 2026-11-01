@@ -123,7 +123,7 @@ export default function LifeCycleClock({ className = "" }: LifeCycleClockProps) 
         <time
           dateTime={now?.toISOString()}
           aria-label={clockLabel}
-          className="rounded-[10px] border border-white/30 bg-[var(--color-text)] px-4 py-2.5 font-mono text-2xl font-semibold font-num tabular-nums sm:text-[28px]"
+          className="rounded-[10px] border border-white/30 bg-[var(--color-text)] px-4 py-2.5 font-mono text-2xl font-semibold font-num tabular-nums"
         >
           {timeText}
         </time>

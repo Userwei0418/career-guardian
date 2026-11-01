@@ -122,7 +122,7 @@ export default function OfferNewPage() {
           <header className="flex flex-col justify-between bg-[var(--color-primary-soft)] p-6 md:p-8 lg:p-9">
             <div>
               <p className="text-xs font-semibold text-[var(--color-primary-dark)]">STEP 1 · 记录来源</p>
-              <h1 className="text-2xl sm:text-[28px] mt-3 font-semibold">先把收到的条件放进来。</h1>
+              <h1 className="text-2xl mt-3 font-semibold">先把收到的条件放进来。</h1>
               <p className="mt-4 text-sm leading-7 text-[var(--color-text-secondary)]">文件、聊天文字或口头条件都可以。这一步只负责记录和初步识别，不会把识别结果当成你已经确认的事实。</p>
             </div>
             <div className="mt-8 rounded-[10px] bg-white p-4 text-xs leading-5 text-[var(--color-text-secondary)]">

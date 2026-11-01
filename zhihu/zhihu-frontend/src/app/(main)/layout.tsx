@@ -7,7 +7,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     <ArticleProvider>
       <div className="min-h-screen bg-[var(--color-bg)]">
         <TopNav />
-        <main className="mx-auto w-full max-w-[1080px] px-4 pb-24 pt-8 sm:px-6 md:pb-12 md:pt-10">{children}</main>
+        <main className="mx-auto w-full max-w-[1080px] px-4 pb-24 pt-6 sm:px-6 md:pb-[72px] md:pt-[44px]">{children}</main>
         <MobileTabBar />
       </div>
     </ArticleProvider>

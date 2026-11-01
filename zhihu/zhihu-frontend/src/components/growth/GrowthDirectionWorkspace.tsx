@@ -130,7 +130,7 @@ export default function GrowthDirectionWorkspace() {
       <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)] lg:items-end">
         <div>
           <p className="flex items-center gap-2 text-xs font-semibold text-[var(--color-primary-dark)]"><span className="h-px w-7 bg-[var(--color-primary)]" />职业仪表盘</p>
-          <h1 className="text-2xl sm:text-[28px] mt-3 max-w-2xl font-semibold">看清离目标还有多远</h1>
+          <h1 className="text-2xl mt-3 max-w-2xl font-semibold">看清离目标还有多远</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--color-text-secondary)] sm:text-base sm:leading-7">目标由你确认，系统只把市场信号、已有筹码与可验证差距摆在一起，不替你做职业选择。</p>
         </div>
         <div className={`rounded-[10px] border p-5  ${currentTarget ? "border-[var(--color-primary-selected)] bg-white" : "border-dashed border-[var(--color-border-strong)] bg-white"}`}>

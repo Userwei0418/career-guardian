@@ -12,7 +12,7 @@ export default function GrowthPage() {
     <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-10">
       <p className="text-sm font-semibold text-[var(--color-primary-dark)]">成长守护</p>
       <div className="mt-4 grid gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-        <div><h1 className="text-2xl sm:text-[28px] font-semibold leading-tight">让每一天的工作，留下可验证的成长轨迹</h1><p className="mt-5 max-w-3xl leading-7 text-[var(--color-text-secondary)]">不是给成长打一个总分，而是把“当下的事、过去的果、未来的路”分开管理。系统可以整理候选，事实与方向必须由你确认。</p></div>
+        <div><h1 className="text-2xl font-semibold leading-tight">让每一天的工作，留下可验证的成长轨迹</h1><p className="mt-5 max-w-3xl leading-7 text-[var(--color-text-secondary)]">不是给成长打一个总分，而是把“当下的事、过去的果、未来的路”分开管理。系统可以整理候选，事实与方向必须由你确认。</p></div>
         <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-5 text-sm leading-6 text-[var(--color-text-secondary)]"><p className="font-semibold text-[var(--color-text-primary)]">可信边界</p><p className="mt-2">工作原文默认不保存；能力只来自本人确认或证据确认；私人反思不进入导出；任何外部行动都不会自动发生。</p></div>
       </div>
     </section>

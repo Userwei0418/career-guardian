@@ -168,7 +168,7 @@ export default function ContractNewPage() {
         <div className="grid gap-7 p-6 md:p-9 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
           <div>
             <p className="text-xs font-semibold text-[var(--color-primary-dark)]">劳动合同审查</p>
-            <h1 className="text-2xl sm:text-[28px] mt-3 font-semibold leading-tight">先把合同放进来，我们从关键条款开始看。</h1>
+            <h1 className="text-2xl mt-3 font-semibold leading-tight">先把合同放进来，我们从关键条款开始看。</h1>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--color-text-secondary)]">不用提前整理，也不用先懂法律术语。能从原文里找到的内容会标出位置；没有写清楚的地方，也会直接告诉你。</p>
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--color-text-muted)]">
               <span>原件仅本人可见</span>

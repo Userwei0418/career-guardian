@@ -155,7 +155,7 @@ export default function GuardianOperationsWorkspace({ domain }: { domain: Operat
         <div className="grid gap-8 p-7 md:grid-cols-[1.15fr_0.85fr] md:p-10">
           <div>
             <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--color-primary-light)] font-semibold text-[var(--color-primary-dark)]">{meta.shortLabel}</span><p className="text-sm font-medium text-[var(--color-primary-dark)]">{meta.label}</p></div>
-            <h1 className="text-2xl sm:text-[28px] mt-7 max-w-2xl font-semibold leading-tight">{meta.problem}</h1>
+            <h1 className="text-2xl mt-7 max-w-2xl font-semibold leading-tight">{meta.problem}</h1>
             <p className="mt-5 max-w-2xl leading-7 text-[var(--color-text-secondary)]">这里汇总你的材料、已知事实、待确认事项和下一步，不必在分散工具之间重新找上下文。</p>
             <div className="mt-7 flex flex-wrap gap-3"><Link href={config.startHref} className="btn-primary">{config.startLabel}</Link>{currentEventHref && <Link href={currentEventHref} className="btn-secondary">处理当前事件</Link>}</div>
           </div>

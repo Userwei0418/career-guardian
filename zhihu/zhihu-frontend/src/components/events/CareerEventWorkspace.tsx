@@ -120,7 +120,7 @@ export default function CareerEventWorkspace({ eventId }: { eventId: number }) {
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-start">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--color-primary-light)] font-semibold text-[var(--color-primary-dark)]">{meta.shortLabel}</span><span className="text-sm font-medium text-[var(--color-primary-dark)]">{meta.label}</span><span className={`rounded-[6px] px-3 py-1 text-xs ${detail.status === "attention" ? "bg-[var(--color-bg-warm)] text-[var(--color-primary-dark)]" : detail.status === "completed" ? "bg-[var(--color-primary-soft)] text-[var(--color-primary-dark)]" : "bg-[var(--color-bg-warm)] text-[var(--color-text-secondary)]"}`}>{statusText(detail.status)}</span></div>
-            <h1 className="text-2xl sm:text-[28px] mt-6 font-semibold leading-tight">{detail.title}</h1>
+            <h1 className="text-2xl mt-6 font-semibold leading-tight">{detail.title}</h1>
             <p className="mt-3 text-sm text-[var(--color-text-muted)]">开始于 {formatTime(detail.started_at)}{detail.completed_at ?` · 完成于 ${formatTime(detail.completed_at)}` : ""}</p>
           </div>
           <button type="button" onClick={() => void toggleEventCompletion()} disabled={busyKey === "event" || detail.status !== "completed" && (openActionCount > 0 || blockingFindingCount > 0)} className="btn-secondary shrink-0 disabled:cursor-not-allowed disabled:opacity-40">

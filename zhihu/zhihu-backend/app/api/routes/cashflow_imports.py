@@ -204,7 +204,8 @@ def get_cashflow_import_capabilities(
         ai_configured = False
         ai_message = "职护当前 AI 配置暂时无法读取"
 
-    local_ocr_configured = shutil.which("tesseract") is not None
+    from app.services.cashflow_ai_intake_service import local_ocr_available
+    local_ocr_configured = local_ocr_available()
     cloud_ocr_configured = tencent_ocr_configured()
     ocr_engine_configured = cloud_ocr_configured or local_ocr_configured
     if cloud_ocr_configured and local_ocr_configured:

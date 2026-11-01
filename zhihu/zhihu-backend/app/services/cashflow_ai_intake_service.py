@@ -1487,6 +1487,32 @@ def _validate_image_dimensions(
     return dimensions
 
 
+_RAPIDOCR_ENGINE = None
+_RAPIDOCR_LOCK = __import__("threading").Lock()
+
+
+def _rapidocr_engine():
+    """Local open-source OCR (RapidOCR / PaddleOCR ONNX models, Chinese+English). No cloud calls."""
+    global _RAPIDOCR_ENGINE
+    if _RAPIDOCR_ENGINE is None:
+        with _RAPIDOCR_LOCK:
+            if _RAPIDOCR_ENGINE is None:
+                try:
+                    from rapidocr_onnxruntime import RapidOCR
+                except ImportError:
+                    return None
+                _RAPIDOCR_ENGINE = RapidOCR()
+    return _RAPIDOCR_ENGINE
+
+
+def local_ocr_available() -> bool:
+    try:
+        import importlib.util
+        return importlib.util.find_spec("rapidocr_onnxruntime") is not None
+    except Exception:
+        return False
+
+
 def _local_ocr(
     *,
     user_id: int,
@@ -1500,16 +1526,24 @@ def _local_ocr(
         with tempfile.NamedTemporaryFile(prefix="cashflow-ocr-", suffix=suffix, delete=False) as handle:
             handle.write(content)
             temporary_path = Path(handle.name)
-        result = subprocess.run(
-            ["tesseract", str(temporary_path), "stdout", "-l", "chi_sim+eng", "--psm", "6"],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=25,
-        )
-        if result.returncode != 0:
-            raise RuntimeError("LocalOCRFailed")
-        text = (result.stdout or "").replace("\x00", "").strip()
+        engine = _rapidocr_engine()
+        if engine is None:
+            raise RuntimeError("LocalOCRUnavailable")
+        ocr_result, _elapsed = engine(str(temporary_path))
+        lines = []
+        for item in ocr_result or []:
+            box, line_text = item[0], item[1]
+            ys = [point[1] for point in box]; xs = [point[0] for point in box]
+            lines.append((sum(ys) / len(ys), min(xs), max(ys) - min(ys), line_text))
+        lines.sort(key=lambda entry: (entry[0], entry[1]))
+        merged: list[list] = []
+        for y, x, h, line_text in lines:
+            if merged and abs(y - merged[-1][0]) < max(8.0, h * 0.5):
+                merged[-1][1].append((x, line_text))
+            else:
+                merged.append([y, [(x, line_text)]])
+        ocr_stdout = "\n".join(" ".join(t for _, t in sorted(row[1])) for row in merged)
+        text = (ocr_stdout or "").replace("\x00", "").strip()
         compact = re.sub(r"\s+", "", text)
         if len(compact) < 6 or not re.search(r"\d", compact):
             raise ValueError("LocalOCRNoText")
@@ -1589,10 +1623,10 @@ def _recognize_image_text(
     )
     return (
         text,
-        {"ocr_provider": "local-tesseract"},
+        {"ocr_provider": "local-rapidocr"},
         {
-            "ocr_provider": "local-tesseract",
-            "ocr_model": "tesseract-chi_sim+eng-psm6",
+            "ocr_provider": "local-rapidocr",
+            "ocr_model": "rapidocr-onnxruntime-ch",
             "image_slice_sent_to_tencent_cloud": (
                 cloud_error.request_sent if cloud_error is not None else False
             ),

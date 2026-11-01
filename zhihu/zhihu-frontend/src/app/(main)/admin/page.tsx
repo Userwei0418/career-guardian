@@ -684,7 +684,7 @@ export default function AdminPage() {
     <div aria-hidden className={`hidden shrink-0 lg:block ${navCollapsed ? "lg:w-20" : "lg:w-60"}`} />
     <aside className={`sticky top-5 z-10 shrink-0 rounded-[10px] border border-[var(--color-border-light)] bg-white p-3 transition-[width] lg:fixed lg:bottom-5 lg:top-24 lg:z-20 lg:min-h-0 lg:overflow-y-auto lg:[left:max(1.25rem,calc((100vw-1600px)/2))] ${navCollapsed ? "lg:w-20" : "lg:w-60"}`}>
       <div className="flex items-center justify-between gap-2 px-2 py-3">
-        {!navCollapsed && <div><h1 className="text-2xl sm:text-[28px] mt-1 font-semibold">管理后台</h1></div>}
+        {!navCollapsed && <div><h1 className="text-2xl mt-1 font-semibold">管理后台</h1></div>}
         <button type="button" onClick={() => setNavCollapsed(!navCollapsed)} aria-label={navCollapsed ? "展开管理导航" : "收起管理导航"} title={navCollapsed ? "展开导航" : "收起导航"} className="ml-auto grid h-9 w-9 place-items-center rounded-[10px] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)]">{navCollapsed ? "→" : "←"}</button>
       </div>
       <nav className="flex gap-2 overflow-x-auto lg:flex-col" aria-label="管理后台导航">{navItems.map((item) => <button key={item.key} type="button" onClick={() => setTab(item.key)} title={navCollapsed ? item.label : undefined} className={`flex shrink-0 items-center gap-3 rounded-[10px] px-3 py-3 text-left text-sm font-medium transition-colors ${tab === item.key ? "bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)]"} ${navCollapsed ? "lg:justify-center" : ""}`}>{navCollapsed && <span aria-hidden>{item.label.slice(0, 1)}</span>}{!navCollapsed && <span>{item.label}</span>}</button>)}</nav>

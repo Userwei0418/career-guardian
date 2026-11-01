@@ -82,7 +82,7 @@ export default function GuardianDomainPage({ domain }: { domain: GuardianDomain 
               <span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--color-primary-light)] font-semibold text-[var(--color-primary-dark)]">{meta.shortLabel}</span>
               <p className="text-sm font-medium text-[var(--color-primary-dark)]">{meta.label}</p>
             </div>
-            <h1 className="text-2xl sm:text-[28px] mt-7 max-w-2xl font-semibold leading-tight">{meta.problem}</h1>
+            <h1 className="text-2xl mt-7 max-w-2xl font-semibold leading-tight">{meta.problem}</h1>
             <p className="mt-5 max-w-2xl leading-7 text-[var(--color-text-secondary)]">职护不只给一个结论，而是把事实、依据、差距和下一步行动连起来。</p>
           </div>
           <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-6">

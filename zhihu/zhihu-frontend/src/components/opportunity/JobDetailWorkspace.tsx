@@ -218,7 +218,7 @@ export default function JobDetailWorkspace({ jobId, listScore = null }: { jobId:
           <div className="p-6 md:p-8 lg:p-10">
             <div className="flex flex-wrap items-center gap-2"><span className={`rounded-[6px] px-3 py-1 text-xs font-medium ${modeMeta[detail.data_mode].className}`}>{modeMeta[detail.data_mode].label}</span><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1 text-xs text-[var(--color-text-secondary)]">{recruitmentLabel(job.recruitment_type)}</span><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1 text-xs text-[var(--color-text-secondary)]">投递前确认招聘状态</span></div>
             <p className="mt-6 font-medium text-[var(--color-primary-dark)]">{job.company_name}</p>
-            <h1 className="text-2xl sm:text-[28px] mt-2 max-w-4xl font-semibold leading-tight">{job.title}</h1>
+            <h1 className="text-2xl mt-2 max-w-4xl font-semibold leading-tight">{job.title}</h1>
             <p className="mt-5 text-2xl font-semibold text-[var(--color-text)]">{salaryText(job, detail.salary_months)}</p>
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
               <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-4"><p className="text-xs text-[var(--color-text-muted)]">工作城市</p><p className="mt-1 text-sm font-medium">{job.city || "待确认"}</p></div>

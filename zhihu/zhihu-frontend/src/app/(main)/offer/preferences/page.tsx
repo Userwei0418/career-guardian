@@ -188,7 +188,7 @@ export default function OfferPreferencesPage() {
     return <div className="py-20 text-center text-[var(--color-text-muted)]">正在读取你已经保存的现实偏好…</div>;
   }
   if (!offerId) {
-    return <div className="mx-auto max-w-2xl"><section className="card py-10 text-center"><h1 className="text-2xl sm:text-[28px] font-semibold">还没有可分析的 Offer</h1><p className="mt-2 text-sm text-[var(--color-text-secondary)]">先保存 Offer 事实，再补充你的现实底线。</p><Link href="/offer/new" className="btn-primary mt-5 inline-flex">录入 Offer</Link></section></div>;
+    return <div className="mx-auto max-w-2xl"><section className="card py-10 text-center"><h1 className="text-2xl font-semibold">还没有可分析的 Offer</h1><p className="mt-2 text-sm text-[var(--color-text-secondary)]">先保存 Offer 事实，再补充你的现实底线。</p><Link href="/offer/new" className="btn-primary mt-5 inline-flex">录入 Offer</Link></section></div>;
   }
 
   return (
@@ -198,7 +198,7 @@ export default function OfferPreferencesPage() {
       <header className="grid gap-5 rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:grid-cols-[1fr_18rem] md:items-center md:p-8">
         <div>
           <p className="text-xs font-semibold text-[var(--color-primary-dark)]">STEP 3 · 现实边界</p>
-          <h1 className="text-2xl sm:text-[28px] mt-2 font-semibold">最后，说清这次选择里你最想守住什么。</h1>
+          <h1 className="text-2xl mt-2 font-semibold">最后，说清这次选择里你最想守住什么。</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--color-text-secondary)]">不用一次填得很完整。只记录真正会改变选择的生活底线和取舍，其他内容可以留空，之后再回来补充。</p>
         </div>
         <aside className="rounded-[10px] bg-[var(--color-primary-soft)] p-4 text-sm leading-6 text-[var(--color-primary-dark)]"><p className="font-semibold text-[var(--color-primary-dark)]">决定始终由你做</p><p className="mt-1">这些内容只用于组织情景分析，不会生成一个替你选择的总分。</p></aside>
