@@ -45,8 +45,10 @@ from market_data.services.raw_processing import BackendSemanticNormalizer, Seman
 from market_data.services.resilience import (
     classify_failure,
     clear_source_recovery_after_repair,
+    record_collection_outcome,
     record_source_failure,
     record_source_success,
+    terminal_success_status,
 )
 from market_data.services.network_access import validate_network_policy
 from market_data.schemas import SourceDefinition
@@ -1468,7 +1470,7 @@ class MarketAdminRuntime:
             source = session.get(DataSource, task.source_id)
             if source is None:
                 raise LookupError(f"unknown data source id: {task.source_id}")
-            if task.status in {"succeeded", "failed", "cancelled"}:
+            if task.status in {"succeeded", "partial", "failed", "cancelled"}:
                 return self._task_view(task, source)
             previous_status = task.status
             task.status = "cancelled" if previous_status == "pending" else "cancelling"
@@ -1690,10 +1692,10 @@ class MarketAdminRuntime:
                         ),
                     )
             if task.status == "running":
-                task.status = "succeeded"
+                task.status = terminal_success_status(task)
                 task.completed_at = datetime.now(timezone.utc).replace(tzinfo=None)
                 ingestion.advance_checkpoint(task.id)
-                record_source_success(session, source)
+                record_collection_outcome(session, source, task)
                 ingestion.update_progress(
                     task,
                     "completed",
@@ -1819,10 +1821,10 @@ class MarketAdminRuntime:
                     session.commit()
                     raise
             if task.status == "running":
-                task.status = "succeeded"
+                task.status = terminal_success_status(task)
                 task.completed_at = datetime.now(timezone.utc).replace(tzinfo=None)
                 IngestionService(session).advance_checkpoint(task.id)
-                record_source_success(session, source)
+                record_collection_outcome(session, source, task)
                 ingestion.update_progress(
                     task,
                     "completed",

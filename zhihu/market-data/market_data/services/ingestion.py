@@ -5,7 +5,7 @@ import re
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from market_data.adapters.base import SourceAdapter
@@ -25,8 +25,10 @@ from market_data.services.registry import definition_from_model
 from market_data.services.resilience import (
     assert_source_runnable,
     classify_failure,
+    record_collection_outcome,
     record_source_failure,
     record_source_success,
+    terminal_success_status,
 )
 
 
@@ -469,6 +471,19 @@ class IngestionService:
                 duplicates=task.duplicate_records,
                 failed=task.failed_records,
             )
+            throttled = snapshot.transport_metadata.get("throttled")
+            if throttled:
+                task.progress_snapshot = {
+                    **dict(task.progress_snapshot or {}),
+                    "throttled": throttled,
+                }
+                self._log(
+                    task,
+                    "warning",
+                    "upstream_throttled",
+                    "detail failures suggest upstream throttling; collection stopped early",
+                    context=throttled,
+                )
             for index, record in enumerate(result.records, start=1):
                 adapter.raise_if_cancelled()
                 self._store_record(source, task, record)
@@ -483,9 +498,9 @@ class IngestionService:
                     failed=task.failed_records,
                 )
             if finalize_success:
-                task.status = "succeeded"
+                task.status = terminal_success_status(task)
                 task.completed_at = datetime.now(timezone.utc)
-                record_source_success(self.session, source)
+                record_collection_outcome(self.session, source, task)
                 self._log(task, "info", "task_succeeded", "live collection task completed")
                 self.advance_checkpoint(task.id)
                 self.update_progress(
@@ -683,6 +698,8 @@ class IngestionService:
             str(selector).strip()
             for selector in (metadata.get("detail_selectors") or [])
             if str(selector or "").strip()
+            # Whole-page fallbacks are never a reusable detail strategy.
+            and str(selector).strip().lower() not in {"body", "html", "main", "article", '[role="main"]'}
         ][:20]
         document = {
             "schema_version": "collection-strategy-v1",
@@ -696,6 +713,58 @@ class IngestionService:
             document["detail_selectors"] = detail_selectors
         return document
 
+    MIN_CARDS_PER_PAGE = 2
+    MIN_HISTORICAL_YIELD_RATIO = 0.5
+
+    def _strategy_rejection_reason(
+        self, source: DataSource, task: CrawlTask, metadata: dict
+    ) -> dict | None:
+        """Plausibility checks before a learned strategy may be persisted.
+
+        * paginated lists must yield >= MIN_CARDS_PER_PAGE new cards per page
+          (one card per page means a container was mistaken for a card);
+        * a full (uncapped) run must reach >= 50% of the best historical yield.
+        """
+
+        discovered = int(metadata.get("records_discovered") or 0)
+        batches = int(metadata.get("batches_loaded") or 0)
+        stop_reason = str(metadata.get("pagination_stop_reason") or "")
+        pagination_mode = str(metadata.get("pagination_mode") or "")
+        if (
+            batches > 1
+            and pagination_mode in {"next_button", "load_more"}
+            and discovered / batches < self.MIN_CARDS_PER_PAGE
+        ):
+            return {
+                "reason": "cards_per_page_below_minimum",
+                "records_discovered": discovered,
+                "batches_loaded": batches,
+                "minimum_cards_per_page": self.MIN_CARDS_PER_PAGE,
+            }
+        capped = stop_reason in {
+            "max_records_reached",
+            "incremental_boundary_reached",
+            "published_overlap_boundary_reached",
+            "reported_total_reached",
+        } or task.collection_mode == "incremental"
+        if capped:
+            return None
+        historical = self.session.scalar(
+            select(func.max(CrawlTask.records_seen)).where(
+                CrawlTask.source_id == source.id,
+                CrawlTask.id != task.id,
+                CrawlTask.status.in_(("succeeded", "partial")),
+            )
+        ) or 0
+        if historical >= 10 and discovered < historical * self.MIN_HISTORICAL_YIELD_RATIO:
+            return {
+                "reason": "yield_below_history",
+                "records_discovered": discovered,
+                "historical_best": int(historical),
+                "minimum_ratio": self.MIN_HISTORICAL_YIELD_RATIO,
+            }
+        return None
+
     def _record_strategy_success(
         self, source: DataSource, task: CrawlTask, metadata: dict
     ) -> None:
@@ -703,6 +772,28 @@ class IngestionService:
             return
         strategy_document = self._strategy_document(metadata)
         if strategy_document is None:
+            return
+        rejection = self._strategy_rejection_reason(source, task, metadata)
+        if rejection:
+            active = self.session.scalar(
+                select(CollectionStrategyVersion).where(
+                    CollectionStrategyVersion.source_id == source.id,
+                    CollectionStrategyVersion.status == "active",
+                )
+            )
+            invalidated = None
+            if active is not None and task.strategy_version == active.version:
+                # The strategy that produced this implausible yield is retired so
+                # the next run falls back to the channel's legacy/compat parser.
+                active.status = "invalidated"
+                invalidated = active.version
+            self._log(
+                task,
+                "warning",
+                "collection_strategy_rejected",
+                "learned collection strategy failed plausibility validation and was not saved",
+                context={**rejection, "invalidated_version": invalidated},
+            )
             return
         now = datetime.now(timezone.utc).replace(tzinfo=None)
         evidence = {

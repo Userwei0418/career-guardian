@@ -23,6 +23,56 @@ from market_data.schemas import CorePromotionInput
 from market_data.services.gate_policy import active_gate_policy
 
 
+def _resolve_city_row(session: Session, gate) -> City | None:
+    if not gate.city_name:
+        return None
+    city = session.scalar(select(City).where(City.name == gate.city_name))
+    if city is None:
+        city = City(
+            code=f"city-{hashlib.sha256(gate.city_name.encode()).hexdigest()[:16]}",
+            name=gate.city_name,
+            version=gate.policy_version,
+        )
+        session.add(city)
+        session.flush()
+    return city
+
+
+def _refresh_reseen_job(session: Session, job: Job, gate, payload: CorePromotionInput) -> None:
+    """Re-seen postings refresh freshness, status and (changed) content in place."""
+
+    if gate.last_seen_at and (job.last_seen_at is None or gate.last_seen_at > job.last_seen_at):
+        job.last_seen_at = gate.last_seen_at
+    job.status = gate.status
+    job.gate_policy_version = gate.policy_version
+    job.gate_evaluated_at = gate.evaluated_at
+    job.quality_score = gate.score
+    job.quality_grade = gate.grade
+    job.quality_reasons = list(gate.reason_codes)
+    job.title = gate.title
+    job.normalized_title = gate.normalized_title
+    if gate.description:
+        job.description = gate.description
+    if gate.requirements:
+        job.requirements = gate.requirements
+    if payload.responsibilities:
+        job.responsibilities = payload.responsibilities
+    if gate.location_text:
+        job.location_text = gate.location_text
+    if payload.department:
+        job.department = payload.department
+    if gate.published_at:
+        job.published_at = gate.published_at
+    city = _resolve_city_row(session, gate)
+    if city is not None:
+        job.city_id = city.id
+    if job.identity_key != gate.identity_key and session.scalar(
+        select(Job.id).where(Job.identity_key == gate.identity_key)
+    ) is None:
+        job.identity_key = gate.identity_key
+    session.flush()
+
+
 def promote_validated_job(session: Session, payload: CorePromotionInput) -> Job:
     """The only Raw-to-Core write boundary; every candidate passes the shared gate."""
 
@@ -78,7 +128,22 @@ def promote_validated_job(session: Session, payload: CorePromotionInput) -> Job:
         session.flush()
 
     existing = session.scalar(select(Job).where(Job.identity_key == gate.identity_key))
+    if existing is None:
+        # Same live posting (same detail URL) re-seen with corrected/changed
+        # fields: update that job instead of creating a parallel duplicate.
+        prior_source = session.scalar(
+            select(JobSource)
+            .where(
+                JobSource.source_url == gate.source_url,
+                JobSource.provenance_type == "live_raw",
+            )
+            .order_by(JobSource.id.desc())
+            .limit(1)
+        )
+        if prior_source is not None:
+            existing = session.get(Job, prior_source.job_id)
     if existing is not None:
+        _refresh_reseen_job(session, existing, gate, payload)
         lineage = session.scalar(
             select(JobSource).where(
                 JobSource.job_id == existing.id,
@@ -102,20 +167,10 @@ def promote_validated_job(session: Session, payload: CorePromotionInput) -> Job:
                     last_seen_at=gate.last_seen_at,
                 )
             )
-            session.commit()
+        session.commit()
         return existing
 
-    city = None
-    if gate.city_name:
-        city = session.scalar(select(City).where(City.name == gate.city_name))
-        if city is None:
-            city = City(
-                code=f"city-{hashlib.sha256(gate.city_name.encode()).hexdigest()[:16]}",
-                name=gate.city_name,
-                version=gate.policy_version,
-            )
-            session.add(city)
-            session.flush()
+    city = _resolve_city_row(session, gate)
     family = session.scalar(select(JobFamily).where(JobFamily.code == gate.family_code))
     if family is None:
         family = JobFamily(

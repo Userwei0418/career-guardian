@@ -17,7 +17,11 @@ from bs4 import BeautifulSoup
 from market_data.adapters.base import SourceAdapter
 from market_data.adapters.utils import parse_datetime
 from market_data.company_channel_catalog import COMPAT_PARSER_ROOT
-from market_data.detail_content import html_to_detail_text, split_detail_sections
+from market_data.detail_content import (
+    html_to_detail_text,
+    split_detail_sections,
+    strip_detail_boilerplate,
+)
 from market_data.errors import (
     AdapterParseError,
     AdapterTransportError,
@@ -25,8 +29,10 @@ from market_data.errors import (
     DetailNavigationError,
     ListParseError,
     SourceEntryError,
+    TaskCancellationRequested,
 )
 from market_data.fingerprints import business_payload_hash
+from market_data.quality_gate import CITY_NAMES
 from market_data.schemas import AdapterResult, RawRecordInput, SourceDefinition, SourceSnapshot
 from market_data.services.network_access import resolve_network_access
 
@@ -62,6 +68,47 @@ def validate_compat_parser_source(path: Path) -> None:
             continue
         if not modules.issubset(SAFE_COMPAT_IMPORTS):
             raise AdapterParseError(f"兼容解析器包含未允许的依赖：{path.stem}")
+
+
+MIN_CARDS_PER_PAGE = 2
+CARD_TITLE_SELECTORS = (
+    "[data-job-title]",
+    "[class*='positionName']",
+    "[class*='title-text']",
+    "[class*='job-title']",
+    "[class*='jobTitle']",
+    "[class*='position-title']",
+    "[class*='positionTitle']",
+    "[class*='job-name']",
+    "[class*='jobName']",
+    "[class*='title']",
+    "[class*='Title']",
+    "h1, h2, h3, h4",
+)
+_URL_ID_PATTERNS = (
+    re.compile(r"[?&](?:postId|jobId|positionId|position_id|job_id|jobid|pid)=([A-Za-z0-9_-]{6,})", re.I),
+    re.compile(r"/(?:position|positions|job|jobs|post|detail)/([A-Za-z0-9_-]{6,})(?:/|$|\?)", re.I),
+)
+
+
+def stable_id_from_url(url: str) -> str:
+    """Return the site's own job id embedded in a detail URL, if any."""
+
+    for pattern in _URL_ID_PATTERNS:
+        match = pattern.search(str(url or ""))
+        if match:
+            return match.group(1)[:255]
+    return ""
+
+
+def looks_like_city(text: str) -> bool:
+    value = str(text or "").strip()
+    if not value or len(value) > 16:
+        return False
+    head = re.split(r"[-－/、,，]", value)[0].strip()
+    if head.endswith("市") and 2 <= len(head) <= 6 and re.fullmatch(r"[\u4e00-\u9fa5]+", head):
+        return True
+    return head.rstrip("市") in CITY_NAMES
 
 
 def _as_selector_list(value: object) -> list[str]:
@@ -368,6 +415,21 @@ class CompanyChannelAdapter(SourceAdapter):
         except Exception:
             return ""
 
+    @staticmethod
+    def _detail_throttle_reason(
+        source: SourceDefinition, completed: int, failed: int, failure_streak: int
+    ) -> str | None:
+        """Detect upstream throttling from detail failures (streak or rate)."""
+
+        streak_limit = max(2, min(int(source.config.get("detail_failure_streak_limit", 5)), 50))
+        rate_limit = max(0.05, min(float(source.config.get("detail_failure_rate_limit", 0.4)), 1.0))
+        rate_window = max(5, min(int(source.config.get("detail_failure_rate_min_items", 10)), 200))
+        if failure_streak >= streak_limit:
+            return f"detail_failure_streak:{failure_streak}"
+        if completed >= rate_window and failed / completed > rate_limit:
+            return f"detail_failure_rate:{failed}/{completed}"
+        return None
+
     def _capture_rendered_detail(
         self,
         page,
@@ -391,7 +453,7 @@ class CompanyChannelAdapter(SourceAdapter):
             page, detail_selectors, selector_timeout
         ) if detail_selectors else (None, [])
         if matched_selector:
-            text = self._visible_locator_text(page, matched_selector)
+            text = strip_detail_boilerplate(self._visible_locator_text(page, matched_selector))
             if len(text) >= minimum_chars:
                 return {
                     "html": full_html,
@@ -407,7 +469,7 @@ class CompanyChannelAdapter(SourceAdapter):
             *self.DEFAULT_DETAIL_FALLBACK_SELECTORS,
         ]
         for selector in dict.fromkeys(fallback_selectors):
-            text = self._visible_locator_text(page, selector)
+            text = strip_detail_boilerplate(self._visible_locator_text(page, selector))
             if len(text) >= minimum_chars:
                 return {
                     "html": full_html,
@@ -424,7 +486,7 @@ class CompanyChannelAdapter(SourceAdapter):
                     locator = frame.locator(selector)
                     if not locator.count() or not locator.first.is_visible():
                         continue
-                    text = str(locator.first.inner_text() or "").strip()
+                    text = strip_detail_boilerplate(str(locator.first.inner_text() or ""))
                 except Exception:
                     continue
                 if len(text) >= minimum_chars:
@@ -437,7 +499,7 @@ class CompanyChannelAdapter(SourceAdapter):
                         "invalid_selectors": invalid_selectors,
                     }
 
-        full_text = html_to_detail_text(full_html)
+        full_text = strip_detail_boilerplate(html_to_detail_text(full_html))
         if len(full_text) >= minimum_chars:
             return {
                 "html": full_html,
@@ -725,15 +787,120 @@ class CompanyChannelAdapter(SourceAdapter):
         return [item for item in payload if isinstance(item, dict)]
 
     @staticmethod
+    def _expand_cards(nodes: list) -> list:
+        """Expand a selector that matched one list *container* into its job anchors.
+
+        A container is never a job: if one node holds several distinct job
+        links, each link becomes a card.  A lone node with one link is a real
+        single card (pages with one opening exist); per-page plausibility of
+        learned strategies is enforced when they are saved.
+        """
+
+        if len(nodes) != 1:
+            return nodes
+        anchors = []
+        seen_hrefs: set[str] = set()
+        for anchor in nodes[0].select("a[href]"):
+            href = str(anchor.get("href") or "").strip()
+            if not href or href == "#" or href.lower().startswith("javascript"):
+                continue
+            if len(anchor.get_text(" ", strip=True)) < 2 or href in seen_hrefs:
+                continue
+            seen_hrefs.add(href)
+            anchors.append(anchor)
+        # Several job links inside one node => it is a list container.
+        return anchors if len(anchors) >= MIN_CARDS_PER_PAGE else nodes
+
+    @staticmethod
+    def _card_fields(node) -> dict | None:
+        """Read title/location/department from card sub-elements, not whole-card text."""
+
+        anchor = node if getattr(node, "name", None) == "a" else node.select_one("a[href]")
+        title = ""
+        for selector in CARD_TITLE_SELECTORS:
+            title_node = node.select_one(selector)
+            if title_node is None:
+                continue
+            title = str(
+                title_node.get("data-job-title") or title_node.get("title") or ""
+            ).strip() or title_node.get_text(" ", strip=True)
+            if title:
+                break
+        if not title and anchor is not None:
+            title = str(anchor.get("title") or anchor.get("aria-label") or "").strip()
+        text = node.get_text("\n", strip=True)
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if not title or len(title) > 80 or "发布时间" in title:
+            title = next(
+                (
+                    line
+                    for line in lines
+                    if 2 <= len(line) <= 80
+                    and not re.fullmatch(r"(?:查看|详情|申请|投递|展开|推荐投递)", line)
+                    and not re.search(r"发布|更新|招聘人数|20\d{2}[-/.年]", line)
+                ),
+                "",
+            )
+        title = re.sub(r"\s+", " ", title).strip()[:240]
+        if len(title) < 2:
+            return None
+        pieces = []
+        for span in node.select("span"):
+            if span.find("span") is not None:
+                continue
+            piece = re.sub(r"\s+", " ", span.get_text(" ", strip=True))
+            if piece and piece != title and piece not in pieces:
+                pieces.append(piece)
+        location = ""
+        location_node = node.select_one(
+            "[data-location], [class*='location'], [class*='Location'], "
+            "[class*='city'], [class*='City']"
+        )
+        if location_node is not None:
+            location = str(location_node.get("data-location") or "").strip()
+            location = location or location_node.get_text(" ", strip=True)
+        if not location:
+            location = next((piece for piece in pieces if looks_like_city(piece)), "")
+        department = next(
+            (
+                piece
+                for piece in pieces
+                if piece != location
+                and not re.search(r"发布|更新|招聘人数|职位\s*ID|^\d", piece)
+                and piece not in {"实习", "全职", "兼职", "校招", "社招", "推荐投递"}
+            ),
+            "",
+        )
+        href = str(anchor.get("href") or "").strip() if anchor is not None else ""
+        job_id = str(
+            node.get("data-job-id")
+            or node.get("data-position-id")
+            or node.get("data-id")
+            or (anchor.get("data-id") if anchor is not None else "")
+            or ""
+        ).strip() or stable_id_from_url(href)
+        published_match = re.search(
+            r"(?:发布(?:于|时间)?|更新(?:于|日期)?)?[：:]?\s*"
+            r"(20\d{2}\s*[年/.-]\s*\d{1,2}\s*[月/.-]\s*\d{1,2}\s*日?)",
+            text,
+        )
+        return {
+            "announcement_name": title,
+            "link": href,
+            "job_id": job_id,
+            "hd_loc": location,
+            "hd_dept": department,
+            "publish_time": published_match.group(1) if published_match else "",
+        }
+
+    @classmethod
     def _extract_declarative_items(
-        source: SourceDefinition, html: str
+        cls, source: SourceDefinition, html: str
     ) -> tuple[list[dict], str]:
         """Execute an approved declarative strategy against repeated job cards.
 
-        Repair candidates used to be consulted only while waiting for the page;
-        the actual parser ignored ``item_selectors``.  This keeps the strategy
-        code-free while making replay and production use the same extraction
-        path.
+        A selector that matched a single list container is expanded into its
+        job anchors, so one container can never collapse into one job.
         """
 
         strategy = source.config.get("_collection_strategy")
@@ -757,80 +924,18 @@ class CompanyChannelAdapter(SourceAdapter):
                 nodes = soup.select(selector)
             except Exception as exc:
                 raise AdapterParseError(f"声明式岗位选择器无效：{selector}") from exc
+            cards = cls._expand_cards(nodes[:2_000])
             extracted: list[dict] = []
             seen: set[str] = set()
-            for node in nodes[:2_000]:
-                anchor = node if getattr(node, "name", None) == "a" else node.select_one(
-                    "a[href*='job'], a[href*='position'], a[href*='career'], a[href]"
-                )
-                title_node = node.select_one(
-                    "[data-job-title], [class*='job-title'], [class*='jobTitle'], "
-                    "[class*='position-title'], [class*='positionTitle'], "
-                    "[class*='title'], [class*='Title'], h1, h2, h3, h4"
-                )
-                title = ""
-                if title_node is not None:
-                    title = str(title_node.get("data-job-title") or "").strip()
-                    title = title or title_node.get_text(" ", strip=True)
-                if not title and anchor is not None:
-                    title = str(
-                        anchor.get("data-job-title")
-                        or anchor.get("title")
-                        or anchor.get("aria-label")
-                        or ""
-                    ).strip()
-                    title = title or anchor.get_text(" ", strip=True)
-                text = node.get_text("\n", strip=True)
-                lines = [line.strip() for line in text.splitlines() if line.strip()]
-                if not title:
-                    title = next(
-                        (
-                            line
-                            for line in lines
-                            if 2 <= len(line) <= 240
-                            and not re.fullmatch(r"(?:查看|详情|申请|投递|展开)", line)
-                        ),
-                        "",
-                    )
-                title = re.sub(r"\s+", " ", title).strip()[:240]
-                if len(title) < 2:
+            for node in cards:
+                fields = cls._card_fields(node)
+                if fields is None:
                     continue
-                href = str(anchor.get("href") or "").strip() if anchor is not None else ""
-                job_id = str(
-                    node.get("data-job-id")
-                    or node.get("data-position-id")
-                    or node.get("data-id")
-                    or node.get("id")
-                    or ""
-                ).strip()
-                identity = href or job_id or f"{title}|{text[:300]}"
+                identity = fields["link"] or fields["job_id"] or fields["announcement_name"]
                 if identity in seen:
                     continue
                 seen.add(identity)
-                location_node = node.select_one(
-                    "[data-location], [class*='location'], [class*='Location'], "
-                    "[class*='city'], [class*='City']"
-                )
-                location = ""
-                if location_node is not None:
-                    location = str(location_node.get("data-location") or "").strip()
-                    location = location or location_node.get_text(" ", strip=True)
-                published_match = re.search(
-                    r"(?:发布(?:于|时间)?|更新(?:于|日期)?)?\s*"
-                    r"(20\d{2}\s*[年/.-]\s*\d{1,2}\s*[月/.-]\s*\d{1,2}\s*日?)",
-                    text,
-                )
-                extracted.append(
-                    {
-                        "announcement_name": title,
-                        "link": href,
-                        "job_id": job_id,
-                        "hd_loc": location,
-                        "publish_time": (
-                            published_match.group(1) if published_match else ""
-                        ),
-                    }
-                )
+                extracted.append(fields)
             if len(extracted) > len(best_items):
                 best_items = extracted
                 best_selector = selector
@@ -920,6 +1025,9 @@ class CompanyChannelAdapter(SourceAdapter):
         external_id = item.get("id") or item.get("job_id") or item.get("announcement_id")
         if external_id:
             return str(external_id)[:255]
+        url_id = stable_id_from_url(str(item.get("link") or item.get("_source_url") or ""))
+        if url_id:
+            return url_id
         identity = "|".join(
             str(item.get(key) or "")
             for key in ("announcement_name", "hd_loc", "hd_dept", "link")
@@ -1460,6 +1568,41 @@ class CompanyChannelAdapter(SourceAdapter):
             ) from exc
 
     def fetch(self, source: SourceDefinition) -> SourceSnapshot:
+        """Fetch with exponential backoff honouring ``max_retries``.
+
+        Only transient transport failures are retried; invalid entries,
+        parse failures, throttling and cancellation fail fast.
+        """
+
+        delays = self.retry_delays(source)
+        attempt = 0
+        while True:
+            try:
+                snapshot = self._fetch_once(source)
+                snapshot.transport_metadata["attempt"] = attempt + 1
+                return snapshot
+            except AdapterTransportError as exc:
+                if isinstance(exc.__cause__, TaskCancellationRequested):
+                    raise exc.__cause__
+                retryable = not isinstance(exc, SourceEntryError) and not any(
+                    marker in str(exc)
+                    for marker in ("限流", "rate limit", "Playwright 未安装", "403", "captcha", "验证码")
+                )
+                if not retryable or attempt >= len(delays):
+                    raise
+                self.report_progress(
+                    "entry_validation",
+                    status="retrying",
+                    attempt=attempt + 1,
+                    error=str(exc)[:300],
+                )
+                deadline = time.monotonic() + delays[attempt]
+                while time.monotonic() < deadline:
+                    self.raise_if_cancelled()
+                    time.sleep(min(0.25, max(0, deadline - time.monotonic())))
+                attempt += 1
+
+    def _fetch_once(self, source: SourceDefinition) -> SourceSnapshot:
         self.assert_live_collection_allowed(source)
         self.throttle(source)
         self.raise_if_cancelled()
@@ -1546,6 +1689,8 @@ class CompanyChannelAdapter(SourceAdapter):
                 matched_detail_selectors: list[str] = []
                 detail_interval_min, detail_interval_max = self._detail_pacing(source)
                 detail_pause_total = 0
+                failure_streak = 0
+                throttled: dict[str, object] | None = None
                 for index, item in enumerate(items):
                     self.raise_if_cancelled()
                     if index:
@@ -1643,8 +1788,42 @@ class CompanyChannelAdapter(SourceAdapter):
                         failed=completed - detail_succeeded,
                         remaining=max(0, len(items) - completed),
                     )
+                    item_ok = bool(str(item.get("_detail_text") or "").strip()) or bool(
+                        item.get("responsibilities") or item.get("requirements")
+                    )
+                    failure_streak = 0 if item_ok else failure_streak + 1
+                    throttle_reason = self._detail_throttle_reason(
+                        source, completed, completed - detail_succeeded, failure_streak
+                    )
+                    if throttle_reason:
+                        # Stop hammering the site; keep what was captured and leave
+                        # the trailing failed items for the next (cooled-down) run.
+                        keep = max(0, completed - failure_streak)
+                        throttled = {
+                            "reason": throttle_reason,
+                            "stopped_at_index": index,
+                            "failure_streak": failure_streak,
+                            "dropped_items": len(items) - keep,
+                            "captured_items": keep,
+                        }
+                        items = items[:keep]
+                        self.report_progress(
+                            "detail_capture",
+                            status="throttled",
+                            total=completed,
+                            completed=completed,
+                            succeeded=detail_succeeded,
+                            failed=completed - detail_succeeded,
+                            remaining=0,
+                            throttle_reason=throttle_reason,
+                        )
+                        break
                 context.close()
                 browser.close()
+            if throttled and not items:
+                raise AdapterTransportError(
+                    f"上游疑似限流 rate limit：{throttled['reason']}，详情连续失败，任务已暂停"
+                )
             detail_complete_count = sum(
                 bool(item.get("responsibilities") and item.get("requirements")) for item in items
             )
@@ -1732,12 +1911,13 @@ class CompanyChannelAdapter(SourceAdapter):
                     "detail_pause_count": max(0, len(items) - 1),
                     "detail_pause_total_milliseconds": detail_pause_total,
                     "source_empty": bool(empty_state),
+                    "throttled": throttled,
                     "source_empty_selector": empty_state.get("selector") if empty_state else None,
                     "source_empty_text": empty_state.get("text") if empty_state else None,
                     **pagination_metadata,
                 },
             )
-        except (AdapterParseError, AdapterTransportError):
+        except (AdapterParseError, AdapterTransportError, TaskCancellationRequested):
             raise
         except Exception as exc:
             raise AdapterTransportError(

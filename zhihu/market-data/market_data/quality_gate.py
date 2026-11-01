@@ -9,7 +9,10 @@ from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import urlparse
 
+from market_data.detail_content import strip_detail_boilerplate
 
+
+STALE_PUBLISHED_DAYS = 365
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_POLICY_PATH = ROOT / "policies/job_core_v1.json"
 IMMUTABLE_REQUIRED_FACTS = (
@@ -19,10 +22,31 @@ SUPPORTED_REQUIRED_FACTS = IMMUTABLE_REQUIRED_FACTS + (
     "description", "city", "published_at", "skills", "salary"
 )
 
+# Shared with zhihu-backend/scripts/clean_market_jobs.py (CITY_PROVINCE).
 CITY_NAMES = [
-    "北京", "上海", "广州", "深圳", "杭州", "成都", "武汉", "南京", "西安", "长沙",
-    "苏州", "天津", "重庆", "青岛", "厦门", "合肥", "郑州", "济南", "宁波", "东莞",
-    "佛山", "无锡", "福州", "昆明", "南昌", "沈阳", "大连", "珠海", "海口", "贵阳",
+    "北京", "上海", "天津", "重庆", "广州", "深圳", "珠海", "佛山", "东莞", "惠州", "中山", "江门",
+    "汕头", "湛江", "肇庆", "清远", "韶关", "揭阳", "茂名", "梅州", "杭州", "宁波", "温州", "嘉兴",
+    "湖州", "绍兴", "金华", "台州", "舟山", "衢州", "丽水", "义乌", "南京", "苏州", "无锡", "常州",
+    "南通", "扬州", "镇江", "徐州", "盐城", "泰州", "淮安", "连云港", "宿迁", "昆山", "合肥", "芜湖",
+    "滁州", "蚌埠", "马鞍山", "安庆", "阜阳", "福州", "厦门", "泉州", "漳州", "莆田", "宁德", "龙岩",
+    "南昌", "赣州", "九江", "上饶", "济南", "青岛", "烟台", "潍坊", "威海", "淄博", "临沂", "济宁",
+    "日照", "泰安", "东营", "郑州", "洛阳", "新乡", "开封", "南阳", "武汉", "宜昌", "襄阳", "鄂州",
+    "十堰", "荆州", "长沙", "株洲", "湘潭", "岳阳", "衡阳", "常德", "成都", "绵阳", "德阳", "宜宾",
+    "泸州", "南充", "贵阳", "遵义", "昆明", "南宁", "柳州", "桂林", "北海", "海口", "三亚", "西安",
+    "咸阳", "宝鸡", "兰州", "西宁", "银川", "乌鲁木齐", "拉萨", "呼和浩特", "包头", "鄂尔多斯", "太原", "大同",
+    "石家庄", "保定", "唐山", "廊坊", "雄安", "秦皇岛", "邯郸", "沈阳", "大连", "鞍山", "长春", "吉林",
+    "哈尔滨", "大庆", "香港", "澳门", "台北", "营口", "锦州", "抚顺", "本溪", "丹东", "盘锦", "铁岭",
+    "葫芦岛", "辽阳", "阜新", "朝阳", "承德", "张家口", "沧州", "衡水", "邢台", "黄石", "荆门", "孝感",
+    "黄冈", "咸宁", "随州", "恩施", "张家界", "郴州", "益阳", "永州", "怀化", "娄底", "邵阳", "宜春",
+    "吉安", "抚州", "景德镇", "萍乡", "新余", "鹰潭", "淮南", "淮北", "铜陵", "六安", "亳州", "宿州",
+    "宣城", "池州", "黄山", "德州", "聊城", "滨州", "菏泽", "枣庄", "许昌", "平顶山", "安阳", "焦作",
+    "商丘", "信阳", "周口", "驻马店", "濮阳", "漯河", "三门峡", "鹤壁", "乐山", "眉山", "自贡", "遂宁",
+    "内江", "达州", "广安", "攀枝花", "雅安", "阳江", "河源", "汕尾", "潮州", "云浮", "梧州", "钦州",
+    "防城港", "玉林", "贵港", "百色", "曲靖", "玉溪", "大理", "丽江", "红河", "六盘水", "安顺", "毕节",
+    "铜仁", "长治", "晋中", "运城", "临汾", "晋城", "吕梁", "忻州", "榆林", "延安", "渭南", "汉中",
+    "天水", "酒泉", "嘉峪关", "赤峰", "通辽", "呼伦贝尔", "齐齐哈尔", "牡丹江", "佳木斯", "四平", "延边", "松原",
+    "克拉玛依", "喀什", "伊犁", "昌吉", "常熟", "张家港", "江阴", "慈溪", "余姚", "海宁", "三明", "南平",
+    "儋州",
 ]
 
 FAMILY_RULES = [
@@ -225,12 +249,43 @@ def valid_url(*values: Any) -> str | None:
     return None
 
 
+def deduplicated_text_length(*texts: str) -> int:
+    """Length of the distinct detail text, counting text mapped to several fields once."""
+
+    unique: list[str] = []
+    for text in sorted((t for t in texts if t), key=len, reverse=True):
+        if any(text in kept for kept in unique):
+            continue
+        unique.append(text)
+    return len("\n".join(unique))
+
+
+def _canonical_city(value: str) -> str | None:
+    head = re.split(r"[-－/、,，|\s]", value.strip())[0].strip()
+    if not head or head in {"全国", "其他", "不限", "多地", "全部地区"}:
+        return None
+    if "省" in head[:-1]:
+        head = head.split("省", 1)[1] or head
+    bare = head[:-1] if head.endswith("市") and len(head) > 2 else head
+    if bare in CITY_NAMES:
+        return bare
+    return bare[:100] if head.endswith("市") else None
+
+
 def resolve_city(payload: dict[str, Any]) -> str | None:
     city = normalized_text(payload.get("city"))
-    if city and city not in {"全国", "其他", "不限", "多地"}:
-        return city[:100]
+    if city and city not in {"全国", "其他", "不限", "多地", "全部地区"}:
+        return _canonical_city(city) or city[:100]
     location = normalized_text(payload.get("location_text"))
-    return next((name for name in CITY_NAMES if name in location), None)
+    if location:
+        canonical = _canonical_city(location)
+        if canonical:
+            return canonical
+    for name in sorted(CITY_NAMES, key=len, reverse=True):
+        if name in location and name != "吉林":
+            return name
+    match = re.search(r"(?:省|^)([\u4e00-\u9fa5]{2,5}?)市", location)
+    return match.group(1) if match else None
 
 
 def resolve_family(title: str, category: Any) -> tuple[str, str]:
@@ -347,12 +402,20 @@ class JobQualityGate:
         salary_min, salary_max, salary_period, salary_reasons = resolve_salary(
             payload, self.policy.maximum_salary
         )
-        description = normalized_text(payload.get("job_description") or payload.get("description"))
-        requirements = normalized_text(payload.get("job_requirements") or payload.get("requirements"))
-        responsibilities = normalized_text(
-            payload.get("job_responsibilities") or payload.get("responsibilities")
+        description = normalized_text(
+            strip_detail_boilerplate(payload.get("job_description") or payload.get("description") or "")
         )
-        meaningful_detail_length = len("\n".join(filter(None, (description, responsibilities, requirements))))
+        requirements = normalized_text(
+            strip_detail_boilerplate(payload.get("job_requirements") or payload.get("requirements") or "")
+        )
+        responsibilities = normalized_text(
+            strip_detail_boilerplate(
+                payload.get("job_responsibilities") or payload.get("responsibilities") or ""
+            )
+        )
+        meaningful_detail_length = deduplicated_text_length(
+            description, responsibilities, requirements
+        )
         skills = tuple(as_list(payload.get("skill_tags")))
         reasons: list[str] = list(salary_reasons)
         score = 0
@@ -439,9 +502,15 @@ class JobQualityGate:
             status = "expired"
         elif normalized_text(payload.get("status")).lower() in {"closed", "expired"}:
             status = normalized_text(payload.get("status")).lower()
-        elif candidate.provenance_type == "live_raw" and last_seen_at >= evaluated_at - timedelta(
-            days=self.policy.live_freshness_days
+        elif (
+            candidate.provenance_type == "live_raw"
+            and last_seen_at >= evaluated_at - timedelta(days=self.policy.live_freshness_days)
+            and (
+                published_at is None
+                or published_at >= evaluated_at - timedelta(days=STALE_PUBLISHED_DAYS)
+            )
         ):
+            # Still listed recently *and* not an old posting left online.
             status = "open"
         else:
             status = "unknown"

@@ -1323,6 +1323,7 @@ function formatBytes(value: number | undefined) {
 
 function taskStatusMeta(status: string) {
   if (status === "succeeded") return { label: "成功", className: "bg-[var(--color-primary-soft)] text-[var(--color-primary)]" };
+  if (status === "partial") return { label: "部分完成·限流", className: "bg-[var(--color-bg-warm)] text-[var(--color-primary-dark)]" };
   if (status === "failed") return { label: "失败", className: "bg-[var(--color-danger-light)] text-[var(--color-danger)]" };
   if (status === "running") return { label: "运行中", className: "bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]" };
   if (status === "cancelling") return { label: "终止中", className: "bg-[var(--color-bg-warm)] text-[var(--color-primary-dark)]" };

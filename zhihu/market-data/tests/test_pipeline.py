@@ -72,7 +72,7 @@ class StrategyDiscoveryAdapter(SourceAdapter):
                 "pagination_stop_reason": "no_more_items",
                 "parser_mode": "json_fixture",
                 "matched_selector": "article.job-card",
-                "records_discovered": 1,
+                "records_discovered": 4,
                 "batches_loaded": 2,
                 "reported_total": 1,
                 "detail_complete_count": 1,

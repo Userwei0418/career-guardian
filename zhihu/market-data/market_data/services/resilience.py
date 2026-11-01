@@ -96,6 +96,8 @@ def classify_failure(error_type: str | None, message: str | None) -> str:
         )
     ):
         return "storage_schema"
+    if "upstream_throttled" in text or "限流" in text or "rate limit" in text:
+        return "rate_limited"
     if any(marker in text for marker in ("source_entry_invalid", "采集入口返回", "entry_http")):
         return "entry_invalid"
     if "detail_navigation_failed" in text:
@@ -198,3 +200,23 @@ def clear_source_recovery_after_repair(
     state.recovery_recommendation = None
     state.alert_status = "closed"
     return state
+
+
+def terminal_success_status(task) -> str:
+    """A collection that stopped early because the upstream throttled is 'partial'."""
+
+    return "partial" if (task.progress_snapshot or {}).get("throttled") else "succeeded"
+
+
+def record_collection_outcome(session: Session, source: DataSource, task) -> SourceOperationalState:
+    """Record health after a non-failed run; throttled runs put the channel in cooldown."""
+
+    throttled = (task.progress_snapshot or {}).get("throttled")
+    if throttled:
+        task.error_type = "upstream_throttled"
+        task.error_message = (
+            f"上游疑似限流 rate limit：{throttled.get('reason')}；已保存 "
+            f"{throttled.get('captured_items')} 条，{throttled.get('dropped_items')} 条留待冷却后重试"
+        )
+        return record_source_failure(session, source, "upstream_throttled", task.error_message)
+    return record_source_success(session, source)

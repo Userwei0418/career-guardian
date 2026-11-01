@@ -74,3 +74,27 @@ def split_detail_sections(detail_text: str) -> dict[str, str]:
             key = "benefits"
         sections.setdefault(key, []).append(value)
     return {key: "\n".join(values) for key, values in sections.items() if values}
+
+
+DETAIL_BOILERPLATE_PATTERNS = (
+    r"ICP备", r"公网安备", r"Copyright", r"©", r"版权所有", r"隐私政策", r"Powered By",
+    r"^首页$", r"^社会招聘$", r"^校园招聘$", r"^实习招聘$", r"^Q&A$", r"^收藏$", r"^分享$",
+    r"^登录$", r"^注册$", r"^立即投递$", r"^投递简历$", r"^返回$", r"关注公众号", r"招聘早知道",
+    r"^相似职位$", r"温馨提示", r"兼容模式", r"浏览器获得最佳体验", r"Chrome \| ", r"^登录/注册$", r"^实习生招聘$", r"^推荐职位$", r"^热门职位$", r"^English$", r"^中文$",
+)
+_DETAIL_BOILERPLATE_RE = re.compile("|".join(DETAIL_BOILERPLATE_PATTERNS), re.I)
+
+def strip_detail_boilerplate(text: str) -> str:
+    """Drop navigation/footer/filing lines and the trailing 'similar jobs' block."""
+
+    lines: list[str] = []
+    for raw_line in str(text or "").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if re.fullmatch(r"(?:相似职位|推荐职位|热门职位|其他职位)", line):
+            break
+        if _DETAIL_BOILERPLATE_RE.search(line):
+            continue
+        lines.append(line)
+    return "\n".join(lines)
