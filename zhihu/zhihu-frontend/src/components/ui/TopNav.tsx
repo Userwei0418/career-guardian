@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/stores/auth";
-import { activeSection, growthNav, mainNav } from "./navItems";
+import { activeSection, mainNav } from "./navItems";
 
 export default function TopNav() {
   const pathname = usePathname();
@@ -12,7 +12,6 @@ export default function TopNav() {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const current = activeSection(pathname);
-  const isGrowth = pathname === "/growth" || Boolean(pathname?.startsWith("/growth/"));
 
   useEffect(() => { restore(); }, [restore]);
   useEffect(() => {
@@ -60,16 +59,6 @@ export default function TopNav() {
         </div>
       </div>
 
-      {isGrowth && (
-        <nav className="border-t border-[var(--color-border-light)] bg-[var(--color-bg-subtle)]" aria-label="成长子导航">
-          <div className="mx-auto flex max-w-[1080px] gap-1 overflow-x-auto px-4 sm:px-6">
-            {growthNav.map((item) => {
-              const active = item.href === "/growth" ? pathname === "/growth" : pathname === item.href || Boolean(pathname?.startsWith(`${item.href}/`));
-              return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-[13px] ${active ? "border-[var(--color-primary)] text-[var(--color-primary)]" : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>{item.label}</Link>;
-            })}
-          </div>
-        </nav>
-      )}
     </header>
   );
 }

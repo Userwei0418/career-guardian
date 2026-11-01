@@ -1,4 +1,5 @@
 "use client";
+import { Segmented } from "@/components/ui/SubNav";
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -434,7 +435,7 @@ export default function OpportunityWorkspace() {
 
       </section>
 
-      <nav className="-mt-4 flex gap-1 border-b border-[var(--color-border)]" aria-label="机会视图">{([["jobs", "岗位"], ["market", "市场概览"]] as const).map(([key, label]) => <button key={key} type="button" onClick={() => setView(key)} aria-current={view === key ? "page" : undefined} className={`border-b-2 px-3 py-2.5 text-sm ${view === key ? "border-[var(--color-primary)] font-medium text-[var(--color-primary)]" : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>{label}</button>)}</nav>
+      <Segmented label="机会视图" options={[{ key: "jobs", label: "岗位" }, { key: "market", label: "市场概览" }]} value={view} onChange={setView} />
 
       {view === "market" && marketOverview && marketOverview.availability !== "unavailable" && (
         <section className="space-y-5" aria-labelledby="market-overview-title">

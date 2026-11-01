@@ -1,4 +1,5 @@
 "use client";
+import { Segmented, SubNav } from "@/components/ui/SubNav";
 
 import { DataTable, PagedTable } from "@/components/ui";
 import { useState, useEffect, useCallback } from "react";
@@ -682,8 +683,9 @@ export default function AdminPage() {
 
   return <div className="space-y-6">
     <header className="flex items-end justify-between gap-4"><h1 className="text-2xl font-bold leading-[34px]">管理后台</h1></header>
-    <nav className="sticky top-12 z-20 -mx-4 flex gap-1 overflow-x-auto border-b border-[var(--color-border)] bg-white px-4 md:top-14" aria-label="管理后台导航">{navItems.map((item) => <button key={item.key} type="button" onClick={() => setTab(item.key)} aria-current={tab === item.key ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2.5 text-sm transition-colors ${tab === item.key ? "border-[var(--color-primary)] font-medium text-[var(--color-primary)]" : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>{item.label}</button>)}</nav>
-    <main className="min-w-0 flex-1">{tab === "users" ? <UsersTab /> : tab === "companies" ? <CompanyManagementTab /> : tab === "schools" ? <SchoolManagementTab onOpenCollection={() => setTab("market")} /> : tab === "jobs" ? <JobManagementTab /> : tab === "rules" ? <RulesTab /> : tab === "market" ? <MarketDataTab /> : tab === "gate" ? <QualityGateTab /> : <AIConfigurationTab />}</main>
+    <SubNav label="管理后台导航" items={navItems} active={tab} onSelect={(key) => setTab(key as typeof tab)}>
+    <main className="min-w-0">{tab === "users" ? <UsersTab /> : tab === "companies" ? <CompanyManagementTab /> : tab === "schools" ? <SchoolManagementTab onOpenCollection={() => setTab("market")} /> : tab === "jobs" ? <JobManagementTab /> : tab === "rules" ? <RulesTab /> : tab === "market" ? <MarketDataTab /> : tab === "gate" ? <QualityGateTab /> : <AIConfigurationTab />}</main>
+    </SubNav>
   </div>;
 }
 
@@ -2223,7 +2225,7 @@ function MarketDataTab({ initialSourceMode = "company", schoolOnly = false, onOp
 
     {error && <div className="rounded-[10px] border border-[var(--color-danger)]/30 bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]" role="alert">{error}</div>}
 
-    <nav className="flex gap-1 border-b border-[var(--color-border)]" aria-label="采集视图">{([["channels", "采集渠道"], ["tasks", `采集记录（${taskTotal}）`]] as const).map(([key, label]) => <button key={key} type="button" onClick={() => setMarketView(key)} className={`border-b-2 px-3 py-2 text-sm ${marketView === key ? "border-[var(--color-primary)] font-medium text-[var(--color-primary)]" : "border-transparent text-[var(--color-text-secondary)]"}`}>{label}</button>)}</nav>
+    <Segmented label="采集视图" options={[{ key: "channels", label: "采集渠道" }, { key: "tasks", label: `采集记录（${taskTotal}）` }]} value={marketView} onChange={setMarketView} />
     {marketView === "channels" && (sourceMode === "company" ? <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><h3 className="text-[15px] mt-1 font-semibold">公司与招聘渠道</h3><p className="mt-1 text-sm text-[var(--color-text-muted)]">按公司统一审核和发起采集，需要时再展开查看各渠道状态。</p></div><div className="flex w-full flex-col gap-2 sm:flex-row md:w-auto md:items-end"><label className="text-xs font-medium text-[var(--color-text-muted)]"><span className="mb-1 block">来源状态</span><select aria-label="公司来源状态" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as SourceStatusFilter); setPage(1); }} className="h-10 rounded-[10px] border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-text-secondary)] outline-none">{statusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label><form onSubmit={searchCompanies} className="flex gap-2"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索公司" className="min-w-0 flex-1 rounded-[10px] border border-[var(--color-border)] px-3 py-2 text-sm outline-none md:w-64" /><button type="submit" className="btn-secondary text-sm">搜索</button></form></div></div>
       <div className="mt-5 space-y-3">
