@@ -22,7 +22,7 @@ function renderMarkdown(md: string): string {
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-[var(--color-bg-warm)] text-sm font-mono">$1</code>')
     // 引用块
-    .replace(/^> (.+)$/gm, '<blockquote class="border-l-4 border-[var(--color-primary)] pl-3 py-1 my-2 text-sm text-[var(--color-text-secondary)] bg-[var(--color-bg-warm)] rounded-r-lg">$1</blockquote>');
+    .replace(/^> (.+)$/gm, '<blockquote class="border-l-4 border-[var(--color-primary)] pl-3 py-1 my-2 text-sm text-[var(--color-text-secondary)] bg-[var(--color-bg-warm)] rounded-r-[8px]">$1</blockquote>');
 
   // 表格处理（必须在段落替换之前，否则 \n\n 会拆散表格块）
   html = html.replace(/((?:^\|.+\|$\n?)+)/gm, (block) => {
@@ -84,7 +84,7 @@ export default function ArticleDrawer({ slug, onClose }: { slug: string | null; 
       <div className={`fixed inset-0 bg-black/30 z-40 transition-opacity duration-300 ${slug ? "opacity-100" : "opacity-0 pointer-events-none"}`} onClick={onClose} />
 
       {/* 抽屉 */}
-      <div className={`fixed top-0 right-0 h-full w-full max-w-lg bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-out ${slug ? "translate-x-0" : "translate-x-full"}`}>
+      <div className={`fixed top-0 right-0 h-full w-full max-w-lg bg-white z-50 transform transition-transform duration-300 ease-out ${slug ? "translate-x-0" : "translate-x-full"}`}>
         <div className="h-full flex flex-col">
           {/* 头部 */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--color-border-light)]">
@@ -92,7 +92,7 @@ export default function ArticleDrawer({ slug, onClose }: { slug: string | null; 
               <span className="text-lg">📚</span>
               <span className="text-sm font-semibold text-[var(--color-text-secondary)]">知识学堂</span>
             </div>
-            <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[var(--color-bg-warm)] transition-colors text-[var(--color-text-muted)]">
+            <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-[8px] hover:bg-[var(--color-bg-warm)] transition-colors text-[var(--color-text-muted)]">
               ✕
             </button>
           </div>

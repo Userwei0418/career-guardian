@@ -23,16 +23,16 @@ function inlineMarkdown(value: string, keyPrefix: string): ReactNode[] {
     const raw = match[0];
     const key = `${keyPrefix}-${match.index}`;
     if (raw.startsWith("`")) {
-      nodes.push(<code key={key} className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-slate-800">{raw.slice(1, -1)}</code>);
+      nodes.push(<code key={key} className="rounded bg-[var(--color-bg-warm)] px-1.5 py-0.5 font-mono text-[0.9em] text-[var(--color-text)]">{raw.slice(1, -1)}</code>);
     } else if (raw.startsWith("**")) {
-      nodes.push(<strong key={key} className="font-semibold text-slate-950">{raw.slice(2, -2)}</strong>);
+      nodes.push(<strong key={key} className="font-semibold text-[var(--color-text)]">{raw.slice(2, -2)}</strong>);
     } else if (raw.startsWith("~~")) {
       nodes.push(<del key={key}>{raw.slice(2, -2)}</del>);
     } else {
       const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(raw);
       const target = link ? safeLinkTarget(link[2]) : null;
       if (!link || !target) nodes.push(link?.[1] || raw);
-      else nodes.push(<a key={key} href={target.href} target={target.external ? "_blank" : undefined} rel={target.external ? "noopener noreferrer" : undefined} className="font-medium text-sky-700 underline decoration-sky-300 underline-offset-2 hover:text-sky-900">{link[1]}</a>);
+      else nodes.push(<a key={key} href={target.href} target={target.external ? "_blank" : undefined} rel={target.external ? "noopener noreferrer" : undefined} className="font-medium text-[var(--color-text-secondary)] underline decoration-[var(--color-text-muted)] underline-offset-2 hover:text-[var(--color-text-secondary)]">{link[1]}</a>);
     }
     cursor = match.index + raw.length;
   }
@@ -81,7 +81,7 @@ function SafeMarkdown({ content, className = "" }: { content: string; className?
         index += 1;
       }
       if (index < lines.length) index += 1;
-      blocks.push(<div key={`code-${index}`} className="my-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-950"><div className="border-b border-white/10 px-4 py-2 text-[10px] uppercase tracking-wider text-slate-400">{fence[1].trim() || "text"}</div><pre className="overflow-x-auto p-4 text-xs leading-6 text-slate-100"><code>{code.join("\n")}</code></pre></div>);
+      blocks.push(<div key={`code-${index}`} className="my-4 overflow-hidden rounded-[10px] border border-[var(--color-border)] bg-[var(--color-primary)]"><div className="border-b border-white/10 px-4 py-2 text-xs text-[var(--color-text-muted)]">{fence[1].trim() || "text"}</div><pre className="overflow-x-auto p-4 text-xs leading-6 text-white"><code>{code.join("\n")}</code></pre></div>);
       continue;
     }
 
@@ -89,7 +89,7 @@ function SafeMarkdown({ content, className = "" }: { content: string; className?
     if (heading) {
       const level = heading[1].length;
       const headingClass = level === 1 ? "mt-5 text-xl" : level === 2 ? "mt-5 text-lg" : "mt-4 text-base";
-      blocks.push(<div key={`heading-${index}`} role="heading" aria-level={level} className={`${headingClass} mb-2 font-semibold text-slate-950`}>{inlineMarkdown(heading[2], `heading-${index}`)}</div>);
+      blocks.push(<div key={`heading-${index}`} role="heading" aria-level={level} className={`${headingClass} mb-2 font-semibold text-[var(--color-text)]`}>{inlineMarkdown(heading[2], `heading-${index}`)}</div>);
       index += 1;
       continue;
     }
@@ -100,7 +100,7 @@ function SafeMarkdown({ content, className = "" }: { content: string; className?
         quotes.push(lines[index].replace(/^\s*>\s?/, ""));
         index += 1;
       }
-      blocks.push(<blockquote key={`quote-${index}`} className="my-3 border-l-4 border-sky-300 bg-white/70 px-4 py-3 text-sm leading-7 text-slate-700">{quotes.map((item, quoteIndex) => <p key={quoteIndex}>{inlineMarkdown(item, `quote-${index}-${quoteIndex}`)}</p>)}</blockquote>);
+      blocks.push(<blockquote key={`quote-${index}`} className="my-3 border-l-4 border-[var(--color-border)] bg-white px-4 py-3 text-sm leading-7 text-[var(--color-text-secondary)]">{quotes.map((item, quoteIndex) => <p key={quoteIndex}>{inlineMarkdown(item, `quote-${index}-${quoteIndex}`)}</p>)}</blockquote>);
       continue;
     }
 
@@ -117,8 +117,8 @@ function SafeMarkdown({ content, className = "" }: { content: string; className?
       }
       const listItems = items.map((item, itemIndex) => <li key={itemIndex} className="pl-1">{inlineMarkdown(item, `list-${index}-${itemIndex}`)}</li>);
       blocks.push(unordered
-        ? <ul key={`list-${index}`} className="my-3 list-disc space-y-1.5 pl-5 text-sm leading-7 text-slate-700">{listItems}</ul>
-        : <ol key={`list-${index}`} className="my-3 list-decimal space-y-1.5 pl-5 text-sm leading-7 text-slate-700">{listItems}</ol>);
+        ? <ul key={`list-${index}`} className="my-3 list-disc space-y-1.5 pl-5 text-sm leading-7 text-[var(--color-text-secondary)]">{listItems}</ul>
+        : <ol key={`list-${index}`} className="my-3 list-decimal space-y-1.5 pl-5 text-sm leading-7 text-[var(--color-text-secondary)]">{listItems}</ol>);
       continue;
     }
 
@@ -130,12 +130,12 @@ function SafeMarkdown({ content, className = "" }: { content: string; className?
         rows.push(tableCells(lines[index]));
         index += 1;
       }
-      blocks.push(<div key={`table-${index}`} className="my-4 overflow-x-auto rounded-xl border border-sky-100 bg-white"><table className="w-full min-w-[420px] border-collapse text-left text-xs"><thead className="bg-sky-50"><tr>{header.map((cell, cellIndex) => <th key={cellIndex} className="border-b border-sky-100 px-3 py-2.5 font-semibold text-slate-800">{inlineMarkdown(cell, `th-${index}-${cellIndex}`)}</th>)}</tr></thead><tbody>{rows.map((row, rowIndex) => <tr key={rowIndex} className="border-b border-slate-100 last:border-0">{header.map((_, cellIndex) => <td key={cellIndex} className="px-3 py-2.5 align-top text-slate-700">{inlineMarkdown(row[cellIndex] || "", `td-${index}-${rowIndex}-${cellIndex}`)}</td>)}</tr>)}</tbody></table></div>);
+      blocks.push(<div key={`table-${index}`} className="my-4 overflow-x-auto rounded-[10px] border border-[var(--color-border)] bg-white"><table className="w-full min-w-[420px] border-collapse text-left text-xs"><thead className="bg-[var(--color-bg-subtle)]"><tr>{header.map((cell, cellIndex) => <th key={cellIndex} className="border-b border-[var(--color-border)] px-3 py-2.5 font-semibold text-[var(--color-text)]">{inlineMarkdown(cell, `th-${index}-${cellIndex}`)}</th>)}</tr></thead><tbody>{rows.map((row, rowIndex) => <tr key={rowIndex} className="border-b border-[var(--color-border)] last:border-0">{header.map((_, cellIndex) => <td key={cellIndex} className="px-3 py-2.5 align-top text-[var(--color-text-secondary)]">{inlineMarkdown(row[cellIndex] || "", `td-${index}-${rowIndex}-${cellIndex}`)}</td>)}</tr>)}</tbody></table></div>);
       continue;
     }
 
     if (/^\s*(---+|___+|\*\*\*+)\s*$/.test(line)) {
-      blocks.push(<hr key={`rule-${index}`} className="my-4 border-sky-100" />);
+      blocks.push(<hr key={`rule-${index}`} className="my-4 border-[var(--color-border)]" />);
       index += 1;
       continue;
     }
@@ -146,7 +146,7 @@ function SafeMarkdown({ content, className = "" }: { content: string; className?
       paragraph.push(lines[index].trim());
       index += 1;
     }
-    blocks.push(<p key={`paragraph-${index}`} className="my-2 break-words text-sm leading-7 text-slate-800">{inlineMarkdown(paragraph.join(" "), `paragraph-${index}`)}</p>);
+    blocks.push(<p key={`paragraph-${index}`} className="my-2 break-words text-sm leading-7 text-[var(--color-text)]">{inlineMarkdown(paragraph.join(" "), `paragraph-${index}`)}</p>);
   }
 
   return <div className={className}>{blocks}</div>;

@@ -164,11 +164,11 @@ export default function ContractNewPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 pb-12">
-      <header className="overflow-hidden rounded-[2rem] border border-[var(--color-border-light)] bg-white">
+      <header className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
         <div className="grid gap-7 p-6 md:p-9 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
           <div>
-            <p className="text-xs font-semibold tracking-[0.18em] text-[var(--color-primary-dark)]">劳动合同审查</p>
-            <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">先把合同放进来，我们从关键条款开始看。</h1>
+            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">劳动合同审查</p>
+            <h1 className="mt-3 text-[28px] font-semibold leading-tight tracking-tight md:text-[28px]">先把合同放进来，我们从关键条款开始看。</h1>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--color-text-secondary)]">不用提前整理，也不用先懂法律术语。能从原文里找到的内容会标出位置；没有写清楚的地方，也会直接告诉你。</p>
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--color-text-muted)]">
               <span>原件仅本人可见</span>
@@ -176,7 +176,7 @@ export default function ContractNewPage() {
               <span>不替你判断是否签署</span>
             </div>
           </div>
-          <div className="rounded-3xl bg-[var(--color-bg-warm)] p-5 md:p-6">
+          <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-5 md:p-6">
             <p className="text-sm font-semibold">审查后，你会看到</p>
             <div className="mt-4 space-y-4">
               {[
@@ -198,13 +198,13 @@ export default function ContractNewPage() {
       </header>
 
       {eventId && (
-        <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
-          <p className="font-medium text-emerald-900">这份合同会接回原来的权益守护记录</p>
-          <p className="mt-1 text-sm leading-6 text-emerald-900/75">保存成功后，只会完成对应的“添加合同”待办；审查结论仍由你逐项查看。</p>
+        <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-4">
+          <p className="font-medium text-[var(--color-primary-dark)]">这份合同会接回原来的权益守护记录</p>
+          <p className="mt-1 text-sm leading-6 text-[var(--color-primary-dark)]">保存成功后，只会完成对应的“添加合同”待办；审查结论仍由你逐项查看。</p>
         </div>
       )}
 
-      <section className="overflow-hidden rounded-[2rem] border border-[var(--color-border-light)] bg-white">
+      <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
         <div className="grid grid-cols-2 border-b border-[var(--color-border-light)] bg-[var(--color-bg-warm)] p-1.5">
           {([
             ["upload", "上传文件", "PDF / Word / TXT / 图片"],
@@ -218,7 +218,7 @@ export default function ContractNewPage() {
                 setModeOverride(key);
                 setError("");
               }}
-              className={`rounded-2xl px-3 py-3 text-left transition sm:text-center ${mode === key ? "bg-white text-[var(--color-primary-dark)] shadow-sm" : "text-[var(--color-text-secondary)]"}`}
+              className={`rounded-[10px] px-3 py-3 text-left transition sm:text-center ${mode === key ? "bg-white text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)]"}`}
             >
               <span className="block text-sm font-semibold">{label}</span>
               <span className="mt-0.5 hidden text-xs opacity-70 sm:block">{hint}</span>
@@ -229,12 +229,12 @@ export default function ContractNewPage() {
         <div className="p-6 md:p-9">
           <div>
             <label className="text-sm font-medium">给这份文件一个名字
-              <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="如：入职劳动合同、竞业协议" className="mt-2 w-full rounded-xl border border-[var(--color-border)] px-4 py-3 font-normal outline-none focus:border-[var(--color-primary)]" />
+              <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="如：入职劳动合同、竞业协议" className="mt-2 w-full rounded-[10px] border border-[var(--color-border)] px-4 py-3 font-normal outline-none focus:border-[var(--color-primary)]" />
             </label>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-teal-50/60 px-4 py-3 text-sm">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-[var(--color-primary-soft)] px-4 py-3 text-sm">
               <div>
-                <p className="font-medium text-teal-950">上传后自动识别材料类型</p>
-                <p className="mt-1 text-xs leading-5 text-teal-900/70">根据本地读出的标题和条款判断；识别不清时再请你选择。</p>
+                <p className="font-medium text-[var(--color-primary-dark)]">上传后自动识别材料类型</p>
+                <p className="mt-1 text-xs leading-5 text-[var(--color-primary-dark)]">根据本地读出的标题和条款判断；识别不清时再请你选择。</p>
               </div>
               <button type="button" onClick={() => setManualKindOpen((current) => {
                 setDocumentKind(current ? "auto" : "labor_contract");
@@ -245,7 +245,7 @@ export default function ContractNewPage() {
             </div>
             {manualKindOpen && (
               <label className="mt-4 block text-sm font-medium">手动指定文件类型
-                <select value={documentKind === "auto" ? "labor_contract" : documentKind} onChange={(event) => setDocumentKind(event.target.value)} className="mt-2 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 py-3 font-normal outline-none focus:border-[var(--color-primary)]">
+                <select value={documentKind === "auto" ? "labor_contract" : documentKind} onChange={(event) => setDocumentKind(event.target.value)} className="mt-2 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-3 font-normal outline-none focus:border-[var(--color-primary)]">
                   {documentKinds.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </label>
@@ -255,7 +255,7 @@ export default function ContractNewPage() {
           {mode === "upload" && (
             <div className="mt-6">
               <label
-                className={`block cursor-pointer rounded-3xl border-2 border-dashed p-8 text-center transition md:p-12 ${dragging ? "border-[var(--color-primary)] bg-[var(--color-primary-light)]" : "border-[var(--color-border)] bg-[var(--color-bg-warm)]/45 hover:border-[var(--color-primary)]/60"}`}
+                className={`block cursor-pointer rounded-[10px] border-2 border-dashed p-8 text-center transition md:p-12 ${dragging ? "border-[var(--color-primary)] bg-[var(--color-primary-light)]" : "border-[var(--color-border)] bg-[var(--color-bg-warm)]/45 hover:border-[var(--color-primary)]/60"}`}
                 onDragEnter={(event) => { event.preventDefault(); setDragging(true); }}
                 onDragOver={(event) => event.preventDefault()}
                 onDragLeave={(event) => { event.preventDefault(); setDragging(false); }}
@@ -270,7 +270,7 @@ export default function ContractNewPage() {
                   const nextFile = event.target.files?.[0];
                   if (nextFile) chooseFile(nextFile);
                 }} />
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-xl font-semibold text-[var(--color-primary-dark)] shadow-sm">{file ? "✓" : "+"}</span>
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-xl font-semibold text-[var(--color-primary-dark)]">{file ? "✓" : "+"}</span>
                 <p className="mt-4 font-semibold">{file ? file.name : dragging ? "松开以上传文件" : "点击或拖拽合同文件"}</p>
                 <p className="mt-2 text-sm text-[var(--color-text-muted)]">PDF、Word、TXT、PNG、JPG · 最大 20MB</p>
               </label>
@@ -290,18 +290,18 @@ export default function ContractNewPage() {
                   }
                 }}
                 placeholder="把劳动合同、实习协议、竞业协议或相关条款粘贴在这里……"
-                className="mt-2 min-h-72 w-full resize-y rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-warm)]/30 p-4 font-normal leading-7 outline-none focus:border-[var(--color-primary)]"
+                className="mt-2 min-h-72 w-full resize-y rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg-warm)]/30 p-4 font-normal leading-7 outline-none focus:border-[var(--color-primary)]"
               />
               <span className="mt-2 block text-xs font-normal text-[var(--color-text-muted)]">至少 50 个字；⌘/Ctrl + Enter 可直接开始审查。</span>
             </label>
           )}
 
           {offers.length > 0 && (
-            <details className="mt-6 rounded-2xl border border-[var(--color-border-light)] p-4">
+            <details className="mt-6 rounded-[10px] border border-[var(--color-border-light)] p-4">
               <summary className="cursor-pointer text-sm font-medium">可选：归入一份 Offer，方便一起管理相关合同</summary>
               <div className="mt-4">
                 <label className="text-sm text-[var(--color-text-secondary)]">关联 Offer
-                  <select value={selectedOfferId ?? ""} onChange={(event) => setSelectedOfferOverride(event.target.value ? Number(event.target.value) : null)} className="mt-2 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 py-3 text-[var(--color-text)]">
+                  <select value={selectedOfferId ?? ""} onChange={(event) => setSelectedOfferOverride(event.target.value ? Number(event.target.value) : null)} className="mt-2 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-3 text-[var(--color-text)]">
                     <option value="">不关联，只审查合同</option>
                     {offers.map((offer) => <option key={offer.id} value={offer.id}>{offer.name || offer.company_name || `Offer #${offer.id}`} · {offer.job_title || "岗位待确认"}</option>)}
                   </select>
@@ -311,7 +311,7 @@ export default function ContractNewPage() {
             </details>
           )}
 
-          {error && <p className="mt-5 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">{error}</p>}
+          {error && <p className="mt-5 rounded-[10px] bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]" role="alert">{error}</p>}
 
           <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
             <button type="button" onClick={() => router.push("/rights")} className="btn-secondary justify-center">返回权益守护</button>
@@ -322,15 +322,15 @@ export default function ContractNewPage() {
         </div>
       </section>
 
-      <section className="rounded-[2rem] border border-[var(--color-border-light)] bg-white p-6 md:p-8" aria-labelledby="review-angles-title">
+      <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8" aria-labelledby="review-angles-title">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-xs font-semibold tracking-[0.18em] text-[var(--color-primary-dark)]">重点检查</p>
+            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">重点检查</p>
             <h2 id="review-angles-title" className="mt-2 text-2xl font-semibold">这次会从 6 个角度看合同</h2>
           </div>
           <p className="max-w-md text-sm leading-6 text-[var(--color-text-secondary)]">只根据你提供的原文提示问题，不用风险分替你下结论。</p>
         </div>
-        <div className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-[var(--color-border-light)] bg-[var(--color-border-light)] sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-px overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-[var(--color-border-light)] sm:grid-cols-2 lg:grid-cols-3">
           {reviewAngles.map(([title, description], index) => (
             <div key={title} className="bg-white p-5">
               <span className="text-xs font-semibold text-[var(--color-primary-dark)]">{String(index + 1).padStart(2, "0")}</span>

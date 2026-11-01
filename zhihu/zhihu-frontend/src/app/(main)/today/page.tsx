@@ -23,11 +23,11 @@ interface ProfileContext {
 }
 
 const domainTone: Record<GuardianDomain, string> = {
-  opportunity: "bg-emerald-50 text-emerald-700",
-  decision: "bg-rose-50 text-rose-700",
-  rights: "bg-blue-50 text-blue-700",
-  income: "bg-amber-50 text-amber-700",
-  growth: "bg-violet-50 text-violet-700",
+  opportunity: "bg-[var(--color-primary-soft)] text-[var(--color-primary)]",
+  decision: "bg-[var(--color-danger-light)] text-[var(--color-danger)]",
+  rights: "bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]",
+  income: "bg-[var(--color-bg-warm)] text-[var(--color-primary-dark)]",
+  growth: "bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]",
 };
 
 const domainActionLabel: Record<GuardianDomain, string> = {
@@ -55,17 +55,17 @@ const statusLabel = {
 };
 
 const statusDot = {
-  empty: "bg-slate-300",
+  empty: "bg-[var(--color-border-strong)]",
   active: "bg-[var(--color-primary)]",
-  attention: "bg-amber-500",
-  complete: "bg-emerald-600",
-  unavailable: "bg-slate-400",
+  attention: "bg-[var(--color-primary)]",
+  complete: "bg-[var(--color-primary)]",
+  unavailable: "bg-[var(--color-border-strong)]",
 };
 
 function StateSkeleton() {
   return (
     <div className="flex gap-3 overflow-hidden" aria-label="正在读取职业状态">
-      {Array.from({ length: 5 }).map((_, index) => <div key={index} className="h-20 min-w-[9.5rem] flex-1 animate-pulse rounded-2xl bg-[var(--color-bg)]" />)}
+      {Array.from({ length: 5 }).map((_, index) => <div key={index} className="h-20 min-w-[9.5rem] flex-1 animate-pulse rounded-[10px] bg-[var(--color-bg)]" />)}
     </div>
   );
 }
@@ -156,8 +156,8 @@ export default function TodayPage() {
 
       const targetRole = profileResult?.target_roles?.map((item) => item.trim()).find(Boolean);
       const marketPath = targetRole
-        ? `/market/insights/overview?job_family=${encodeURIComponent(targetRole)}`
-        : "/market/insights/overview";
+        ?`/market/insights/overview?job_family=${encodeURIComponent(targetRole)}`
+        :"/market/insights/overview";
 
       const [knowledgeResult, marketResult] = await Promise.allSettled([
         api.get<CareerKnowledgeArticle[]>("/knowledge/"),
@@ -228,16 +228,16 @@ export default function TodayPage() {
 
   return (
     <div className="space-y-7 pb-10">
-      <section className="grid overflow-hidden rounded-[2.4rem] border border-[var(--color-primary)]/10 bg-[#e7f2eb] shadow-[0_20px_60px_rgba(31,76,67,0.08)] xl:h-[35rem] xl:grid-cols-[51%_49%]">
+      <section className="grid overflow-hidden rounded-[10px] border border-[var(--color-primary)]/10 bg-[var(--color-bg-warm)] xl:h-[35rem] xl:grid-cols-[51%_49%]">
         <div className="relative flex min-h-[28rem] flex-col justify-center overflow-hidden px-7 py-10 sm:px-10 lg:px-14 xl:min-h-0 xl:py-12">
-          <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-white/55 blur-3xl" aria-hidden="true" />
-          <div className="absolute -bottom-36 right-0 h-80 w-80 rounded-full bg-amber-100/40 blur-3xl" aria-hidden="true" />
+          <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-white" aria-hidden="true" />
+          <div className="absolute -bottom-36 right-0 h-80 w-80 rounded-full bg-[var(--color-primary-selected)]" aria-hidden="true" />
           <div className="relative max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/72 px-3 py-2 text-xs font-medium text-[var(--color-primary-dark)] shadow-sm backdrop-blur">
-              <span className="h-2 w-2 rounded-full bg-[var(--color-primary)] shadow-[0_0_0_4px_rgba(47,128,111,0.12)]" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white px-3 py-2 text-xs font-medium text-[var(--color-primary-dark)]">
+              <span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" />
               你的职业场景 · {currentCareerStage ?? "阶段待确认"}
             </div>
-            <h1 className="mt-6 text-[2.55rem] font-semibold leading-[1.1] tracking-[-0.045em] text-[var(--color-text)] sm:text-5xl lg:text-[3.35rem]">
+            <h1 className="mt-6 text-[28px] font-semibold leading-[1.1] text-[var(--color-text)] sm:text-[28px] lg:text-[28px]">
               {greeting}{username ? `，${username}` : ""}。<br />
               {error ? (
                 <>今天的状态<span className="text-[var(--color-primary-dark)]">暂时没读到</span>。</>
@@ -286,8 +286,8 @@ export default function TodayPage() {
                 <Link href={guardianDomainMeta.opportunity.href} className="btn-primary inline-flex items-center gap-6 px-5 py-3.5">看看真实岗位<span aria-hidden="true">→</span></Link>
               )}
               <Link
-                href={actionablePrimaryState ? guardianDomainMeta[actionablePrimaryState.domain].href : "/growth"}
-                className="rounded-xl border border-[var(--color-primary)]/25 bg-white/65 px-5 py-3 text-sm font-medium text-[var(--color-primary-dark)] transition-colors hover:bg-white"
+                href={actionablePrimaryState ? guardianDomainMeta[actionablePrimaryState.domain].href :"/growth"}
+                className="rounded-[10px] border border-[var(--color-primary)]/25 bg-white px-5 py-3 text-sm font-medium text-[var(--color-primary-dark)] transition-colors hover:bg-white"
               >
                 {actionablePrimaryState ? `查看${actionablePrimaryState.label}` : "看看成长守护"}
               </Link>
@@ -298,14 +298,14 @@ export default function TodayPage() {
           activeCount={activeCount}
           attentionCount={attentionCount}
           attentionTitle={attentionState?.summary ?? "目前没有需要优先确认的事项"}
-          attentionHref={attentionState?.primary_action_href ?? actionablePrimaryState?.primary_action_href ?? "/today"}
+          attentionHref={attentionState?.primary_action_href ?? actionablePrimaryState?.primary_action_href ??"/today"}
         />
       </section>
 
-      <section id="career-track" className="rounded-[1.8rem] border border-[var(--color-border-light)] bg-white px-5 py-6 shadow-sm md:px-7" aria-labelledby="guardian-track-title">
+      <section id="career-track" className="rounded-[10px] border border-[var(--color-border-light)] bg-white px-5 py-6 md:px-7" aria-labelledby="guardian-track-title">
         <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[0.68rem] font-semibold tracking-[0.18em] text-[var(--color-primary-dark)]">MY CAREER TRACK</p>
+            <p className="text-[0.68rem] font-semibold text-[var(--color-primary-dark)]">MY CAREER TRACK</p>
             <h2 id="guardian-track-title" className="mt-1 text-xl font-semibold">五个方面，一起照顾职业选择与生活</h2>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--color-text-muted)]">
@@ -317,19 +317,19 @@ export default function TodayPage() {
         </div>
         {loading && <StateSkeleton />}
         {!loading && error && (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5">
-            <p className="font-medium text-rose-800">无法读取当前守护状态</p>
-            <p className="mt-1 text-sm text-rose-700">{error}</p>
-            <button type="button" onClick={loadGuardianState} className="mt-3 text-sm font-medium text-rose-800 underline underline-offset-4">重新读取</button>
+          <div className="rounded-[10px] border border-[var(--color-danger)]/30 bg-[var(--color-danger-light)] p-5">
+            <p className="font-medium text-[var(--color-danger)]">无法读取当前守护状态</p>
+            <p className="mt-1 text-sm text-[var(--color-danger)]">{error}</p>
+            <button type="button" onClick={loadGuardianState} className="mt-3 text-sm font-medium text-[var(--color-danger)] underline underline-offset-4">重新读取</button>
           </div>
         )}
         {!loading && !error && guardianState && (
           <ol className="relative flex snap-x gap-3 overflow-x-auto pb-2">
             <span className="absolute left-[7%] right-[7%] top-[1.15rem] hidden h-px bg-[var(--color-border)] sm:block" aria-hidden="true" />
             {guardianState.domains.map((state, index) => (
-              <li key={state.domain} className="relative z-10 min-w-[9.5rem] flex-1 snap-start rounded-2xl bg-[var(--color-bg)] px-3 py-3.5 sm:min-w-0 sm:bg-transparent sm:px-2">
+              <li key={state.domain} className="relative z-10 min-w-[9.5rem] flex-1 snap-start rounded-[10px] bg-[var(--color-bg)] px-3 py-3.5 sm:min-w-0 sm:bg-transparent sm:px-2">
                 <div className="flex items-center justify-between gap-2 sm:block">
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-full border-4 border-white text-[0.68rem] font-semibold shadow-sm ${domainTone[state.domain]}`}>{String(index + 1).padStart(2, "0")}</span>
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-full border-4 border-white text-[0.68rem] font-semibold  ${domainTone[state.domain]}`}>{String(index + 1).padStart(2, "0")}</span>
                   <span className="text-[0.68rem] text-[var(--color-text-muted)] sm:mt-2 sm:block">{statusLabel[state.status]}</span>
                 </div>
                 <p className="mt-2 text-sm font-semibold text-[var(--color-text)]">{state.label}</p>
@@ -344,18 +344,18 @@ export default function TodayPage() {
       <section aria-labelledby="signals-title">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold tracking-[0.16em] text-[var(--color-primary-dark)]">与你有关的信号</p>
-            <h2 id="signals-title" className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">先看自己的成长，再看会影响选择的事实</h2>
+            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">与你有关的信号</p>
+            <h2 id="signals-title" className="mt-2 text-2xl font-semibold tracking-tight md:text-[28px]">先看自己的成长，再看会影响选择的事实</h2>
           </div>
-          <Link href="/opportunity" className="w-fit rounded-xl border border-[var(--color-border)] bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-text)] hover:border-[var(--color-primary)]/35">查看全部机会</Link>
+          <Link href="/opportunity" className="w-fit rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-text)] hover:border-[var(--color-primary)]/35">查看全部机会</Link>
         </div>
 
         <div className="mt-5 flex snap-x gap-4 overflow-x-auto pb-2 xl:grid xl:grid-cols-[1.2fr_1fr_0.72fr] xl:overflow-visible xl:pb-0">
-          <article className="relative flex min-h-[15rem] min-w-[86%] snap-start flex-col overflow-hidden rounded-[1.8rem] bg-[#efeaff] p-6 sm:min-w-[62%] md:p-7 xl:min-w-0">
-            <div className="absolute -right-16 top-10 h-40 w-40 rounded-full bg-white/30" aria-hidden="true" />
+          <article className="relative flex min-h-[15rem] min-w-[86%] snap-start flex-col overflow-hidden rounded-[10px] bg-[var(--color-bg-warm)] p-6 sm:min-w-[62%] md:p-7 xl:min-w-0">
+            <div className="absolute -right-16 top-10 h-40 w-40 rounded-full bg-white" aria-hidden="true" />
             <div className="relative flex items-center justify-between gap-3 text-xs font-semibold text-[var(--color-text-secondary)]">
               <span>最近成长</span>
-              <span className="inline-flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${growthState ? statusDot[growthState.status] : "bg-slate-300"}`} />{growthState ? statusLabel[growthState.status] : "读取中"}</span>
+              <span className="inline-flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${growthState ? statusDot[growthState.status] : "bg-[var(--color-border-strong)]"}`} />{growthState ? statusLabel[growthState.status] : "读取中"}</span>
             </div>
             <div className="relative mt-7">
               <h3 className="text-2xl font-semibold leading-snug text-[var(--color-text)]">
@@ -370,12 +370,12 @@ export default function TodayPage() {
             </div>
             <footer className="relative mt-auto flex items-end justify-between gap-4 pt-5 text-xs text-[var(--color-text-muted)]">
               <span>{formatRecordTime(growthState?.updated_at ?? null)}</span>
-              <Link href={growthState?.primary_action_href ?? "/growth"} className="font-semibold text-[var(--color-text)]">{growthState?.primary_action ?? "查看成长守护"} →</Link>
+              <Link href={growthState?.primary_action_href ??"/growth"} className="font-semibold text-[var(--color-text)]">{growthState?.primary_action ?? "查看成长守护"} →</Link>
             </footer>
           </article>
 
-          <article className="relative flex min-h-[15rem] min-w-[86%] snap-start flex-col overflow-hidden rounded-[1.8rem] bg-[#e8ebff] p-6 sm:min-w-[62%] md:p-7 xl:min-w-0">
-            <div className="absolute -bottom-14 -right-10 h-40 w-40 rounded-full bg-white/35" aria-hidden="true" />
+          <article className="relative flex min-h-[15rem] min-w-[86%] snap-start flex-col overflow-hidden rounded-[10px] bg-[var(--color-bg-warm)] p-6 sm:min-w-[62%] md:p-7 xl:min-w-0">
+            <div className="absolute -bottom-14 -right-10 h-40 w-40 rounded-full bg-white" aria-hidden="true" />
             <div className="relative flex items-center justify-between gap-3 text-xs font-semibold text-[var(--color-text-secondary)]">
               <span>岗位市场</span>
               <span>{marketOverview ? marketModeLabel(marketOverview.data_mode) : "当前基线"}</span>
@@ -407,20 +407,20 @@ export default function TodayPage() {
             </footer>
           </article>
 
-          <article className="relative flex min-h-[15rem] min-w-[86%] snap-start flex-col overflow-hidden rounded-[1.8rem] bg-[#ffe7de] p-6 sm:min-w-[62%] md:p-7 xl:min-w-0">
-            <div className="absolute -bottom-16 -left-12 h-40 w-40 rounded-full bg-white/30" aria-hidden="true" />
+          <article className="relative flex min-h-[15rem] min-w-[86%] snap-start flex-col overflow-hidden rounded-[10px] bg-[var(--color-bg-warm)] p-6 sm:min-w-[62%] md:p-7 xl:min-w-0">
+            <div className="absolute -bottom-16 -left-12 h-40 w-40 rounded-full bg-white" aria-hidden="true" />
             <div className="relative flex items-center justify-between gap-3 text-xs font-semibold text-[var(--color-text-secondary)]">
               <span>{choiceState?.domain === "rights" ? "签约权益" : choiceState?.domain === "income" ? "收入核对" : "Offer 决策"}</span>
               <span>{choiceState ? statusLabel[choiceState.status] : "读取中"}</span>
             </div>
             <div className="relative mt-7">
-              <span className={`flex h-12 w-12 items-center justify-center rounded-2xl text-sm font-semibold ${choiceState ? domainTone[choiceState.domain] : "bg-white/70 text-[var(--color-text)]"}`}>{choiceState ? guardianDomainMeta[choiceState.domain].shortLabel : "决"}</span>
+              <span className={`flex h-12 w-12 items-center justify-center rounded-[10px] text-sm font-semibold ${choiceState ? domainTone[choiceState.domain] : "bg-white text-[var(--color-text)]"}`}>{choiceState ? guardianDomainMeta[choiceState.domain].shortLabel : "决"}</span>
               <h3 className="mt-5 text-2xl font-semibold leading-snug text-[var(--color-text)]">{choiceState?.title ?? "正在读取决策记录"}</h3>
               <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--color-text-secondary)]">{choiceState?.summary ?? "没有记录时会明确显示待开始，不补造 Offer 或薪资。"}</p>
             </div>
             <footer className="relative mt-auto flex items-end justify-between gap-4 pt-6 text-xs text-[var(--color-text-muted)]">
               <span>{formatRecordTime(choiceState?.updated_at ?? null)}</span>
-              <Link href={choiceState?.primary_action_href ?? "/decision"} className="font-semibold text-[var(--color-text)]">{choiceState?.primary_action ?? "进入决策守护"} →</Link>
+              <Link href={choiceState?.primary_action_href ??"/decision"} className="font-semibold text-[var(--color-text)]">{choiceState?.primary_action ?? "进入决策守护"} →</Link>
             </footer>
           </article>
         </div>

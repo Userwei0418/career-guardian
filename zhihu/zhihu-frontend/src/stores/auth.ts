@@ -23,7 +23,7 @@ export const useAuth = create<AuthState>()(persist((set) => ({
 
   login: async (username, password) => {
     const res = await api.post<{ access_token: string; user_id: number; username: string; is_admin: boolean }>(
-      "/auth/login",
+"/auth/login",
       { username, password }
     );
     localStorage.setItem("zhihu_token", res.access_token);
@@ -32,7 +32,7 @@ export const useAuth = create<AuthState>()(persist((set) => ({
 
   register: async (username, password) => {
     const res = await api.post<{ access_token: string; user_id: number; username: string; is_admin: boolean }>(
-      "/auth/register",
+"/auth/register",
       { username, password }
     );
     localStorage.setItem("zhihu_token", res.access_token);

@@ -61,7 +61,7 @@ function StatCard({ label, value, sub, accent }: { label: React.ReactNode; value
     <div className={`card-inner text-center ${accent ? "bg-[var(--color-primary-light)]" : ""}`}>
       <p className="text-xs text-[var(--color-text-muted)] mb-1">{label}</p>
       <p className={`text-xl font-bold ${accent ? "text-[var(--color-primary)]" : ""}`}>{value}</p>
-      {sub && <p className="text-[10px] text-[var(--color-text-muted)] mt-0.5">{sub}</p>}
+      {sub && <p className="text-xs text-[var(--color-text-muted)] mt-0.5">{sub}</p>}
     </div>
   );
 }
@@ -141,9 +141,9 @@ function PensionTab() {
                 <div className="grid grid-cols-2 gap-2">
                   {[{ key: "management", label: "管理/技术岗", desc: "55岁退休" }, { key: "worker", label: "工人岗", desc: "50岁退休" }].map(opt => (
                     <button key={opt.key} onClick={() => handleWorkerTypeChange(opt.key)}
-                      className={`p-2 rounded-xl text-center transition-all ${workerType === opt.key ? "bg-[var(--color-primary-light)] border-2 border-[var(--color-primary)]" : "bg-[var(--color-bg-warm)] border-2 border-transparent"}`}>
+                      className={`p-2 rounded-[10px] text-center transition-all ${workerType === opt.key ? "bg-[var(--color-primary-light)] border-2 border-[var(--color-primary)]" : "bg-[var(--color-bg-warm)] border-2 border-transparent"}`}>
                       <p className="text-xs font-medium">{opt.label}</p>
-                      <p className="text-[10px] text-[var(--color-text-muted)]">{opt.desc}</p>
+                      <p className="text-xs text-[var(--color-text-muted)]">{opt.desc}</p>
                     </button>
                   ))}
                 </div>
@@ -152,12 +152,12 @@ function PensionTab() {
             <div>
               <label className="text-xs text-[var(--color-text-muted)]">当前税前月薪</label>
               <input type="number" value={salary} onChange={e => setSalary(Number(e.target.value))}
-                className="w-full mt-1 px-3 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-sm focus:outline-none focus:border-[var(--color-primary)]" />
+                className="w-full mt-1 px-3 py-2.5 rounded-[10px] border border-[var(--color-border)] bg-white text-sm focus:outline-none focus:border-[var(--color-primary)]" />
             </div>
             <div>
               <label className="text-xs text-[var(--color-text-muted)]">工作城市</label>
               <select value={city} onChange={e => setCity(e.target.value)}
-                className="w-full mt-1 px-3 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-sm focus:outline-none focus:border-[var(--color-primary)]">
+                className="w-full mt-1 px-3 py-2.5 rounded-[10px] border border-[var(--color-border)] bg-white text-sm focus:outline-none focus:border-[var(--color-primary)]">
                 {CITIES.map(c => <option key={c}>{c}</option>)}
               </select>
             </div>
@@ -166,7 +166,7 @@ function PensionTab() {
               <div className="grid grid-cols-2 gap-2 mt-1">
                 {[{ key: "male", label: "男" }, { key: "female", label: "女" }].map(opt => (
                   <button key={opt.key} onClick={() => handleGenderChange(opt.key)}
-                    className={`py-2 rounded-xl text-sm font-medium transition-all ${gender === opt.key ? "bg-[var(--color-primary-light)] border-2 border-[var(--color-primary)]" : "bg-[var(--color-bg-warm)] border-2 border-transparent"}`}>
+                    className={`py-2 rounded-[10px] text-sm font-medium transition-all ${gender === opt.key ? "bg-[var(--color-primary-light)] border-2 border-[var(--color-primary)]" : "bg-[var(--color-bg-warm)] border-2 border-transparent"}`}>
                     {opt.label}
                   </button>
                 ))}
@@ -181,9 +181,9 @@ function PensionTab() {
         {r ? (
           <>
             {/* 大数字 */}
-            <div className="card text-center py-8 bg-gradient-to-br from-[var(--color-primary-light)] to-white">
+            <div className="card text-center py-8">
               <p className="text-sm text-[var(--color-text-muted)] mb-1">退休后每月预估养老金</p>
-              <p className="text-5xl font-extrabold text-[var(--color-primary)] tracking-tight">
+              <p className="text-[28px] font-extrabold text-[var(--color-primary)] tracking-tight">
                 ¥{r.monthly_pension.toLocaleString()}
               </p>
               <div className="text-sm text-[var(--color-text-secondary)] mt-2">
@@ -207,10 +207,10 @@ function PensionTab() {
                 <StatCard label="缴费年限" value={`${r.contribution_years} 年`} sub={`最低要求 ${r.min_required_years} 年`} accent={r.is_enough} />
                 <StatCard label="月缴纳（个人8%）" value={`¥${r.monthly_contribution}`} />
                 <StatCard label={<TermTooltip term="个人账户">个人账户累计</TermTooltip>} value={`¥${r.account_balance.toLocaleString()}`} sub="含记账利息" />
-                <StatCard label={<TermTooltip term="回本周期">回本周期</TermTooltip>} value={`${r.payback_years} 年`} sub={<span>个人总额  年养老金</span>} />
+                <StatCard label={<TermTooltip term="回本周期">回本周期</TermTooltip>} value={`${r.payback_years} 年`} sub={<span>个人总额 年养老金</span>} />
               </div>
               {!r.is_enough && (
-                <div className="mt-3 p-3 rounded-xl bg-[#FDE8E5] text-sm text-[var(--color-danger)]">
+                <div className="mt-3 p-3 rounded-[10px] bg-[var(--color-bg-warm)] text-sm text-[var(--color-danger)]">
                   ⚠️ 缴费年限不足最低要求（{r.min_required_years} 年），退休后可能无法领取养老金
                 </div>
               )}
@@ -288,7 +288,7 @@ function MedicalTab() {
             <div>
               <label className="text-xs text-[var(--color-text-muted)]">工作城市</label>
               <select value={city} onChange={e => setCity(e.target.value)}
-                className="w-full mt-1 px-3 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-sm focus:outline-none focus:border-[var(--color-primary)]">
+                className="w-full mt-1 px-3 py-2.5 rounded-[10px] border border-[var(--color-border)] bg-white text-sm focus:outline-none focus:border-[var(--color-primary)]">
                 {CITIES.map(c => <option key={c}>{c}</option>)}
               </select>
             </div>
@@ -297,7 +297,7 @@ function MedicalTab() {
               <div className="grid grid-cols-2 gap-2 mt-1">
                 {[{ key: "male", label: "男" }, { key: "female", label: "女" }].map(opt => (
                   <button key={opt.key} onClick={() => setGender(opt.key)}
-                    className={`py-2 rounded-xl text-sm font-medium transition-all ${gender === opt.key ? "bg-[var(--color-primary-light)] border-2 border-[var(--color-primary)]" : "bg-[var(--color-bg-warm)] border-2 border-transparent"}`}>
+                    className={`py-2 rounded-[10px] text-sm font-medium transition-all ${gender === opt.key ? "bg-[var(--color-primary-light)] border-2 border-[var(--color-primary)]" : "bg-[var(--color-bg-warm)] border-2 border-transparent"}`}>
                     {opt.label}
                   </button>
                 ))}
@@ -311,9 +311,9 @@ function MedicalTab() {
         {r ? (
           <>
             {/* 缴费年限 */}
-            <div className={`card text-center py-6 ${r.is_enough ? "bg-[#E8F8EA]" : "bg-[#FDE8E5]"}`}>
+            <div className={`card text-center py-6 ${r.is_enough ? "bg-[var(--color-primary-soft)]" : "bg-[var(--color-bg-warm)]"}`}>
               <p className="text-sm text-[var(--color-text-muted)] mb-1"><TermTooltip term="最低缴费年限">医保最低缴费年限</TermTooltip></p>
-              <p className={`text-4xl font-extrabold ${r.is_enough ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"}`}>
+              <p className={`text-[28px] font-extrabold ${r.is_enough ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"}`}>
                 {r.min_years} 年
               </p>
               <p className="text-sm mt-2">
@@ -356,7 +356,7 @@ function MedicalTab() {
             </div>
 
             {!r.is_enough && (
-              <div className="card bg-[#FDE8E5]">
+              <div className="card bg-[var(--color-bg-warm)]">
                 <p className="text-sm text-[var(--color-danger)] font-medium">⚠️ 缴费年限不足</p>
                 <p className="text-sm text-[var(--color-text-secondary)] mt-1">
                   {r.city}医保最低需缴 {r.min_years} 年，你计划缴 {r.contribution_years} 年，还差 {r.remaining_years} 年。
@@ -408,8 +408,8 @@ function HousingTab() {
             <div>
               <label className="text-xs text-[var(--color-text-muted)]">月缴额（个人+公司双边）</label>
               <input type="number" value={monthly} onChange={e => setMonthly(Number(e.target.value))}
-                className="w-full mt-1 px-3 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-sm focus:outline-none focus:border-[var(--color-primary)]" />
-              <p className="text-[10px] text-[var(--color-text-muted)] mt-1">
+                className="w-full mt-1 px-3 py-2.5 rounded-[10px] border border-[var(--color-border)] bg-white text-sm focus:outline-none focus:border-[var(--color-primary)]" />
+              <p className="text-xs text-[var(--color-text-muted)] mt-1">
                 在薪资计算器中可以算出你的月缴额
               </p>
             </div>
@@ -421,7 +421,7 @@ function HousingTab() {
               <input type="range" min={0} max={360} step={6} value={monthsPaid}
                 onChange={e => setMonthsPaid(Number(e.target.value))}
                 className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[var(--color-primary)] bg-[var(--color-bg-warm)]" />
-              <div className="flex justify-between text-[10px] text-[var(--color-text-muted)] mt-1">
+              <div className="flex justify-between text-xs text-[var(--color-text-muted)] mt-1">
                 <span>0</span><span>5年</span><span>10年</span><span>15年</span><span>20年</span><span>30年</span>
               </div>
             </div>
@@ -433,9 +433,9 @@ function HousingTab() {
         {r ? (
           <>
             {/* 大数字 */}
-            <div className="card text-center py-8 bg-gradient-to-br from-[var(--color-primary-light)] to-white">
+            <div className="card text-center py-8">
               <p className="text-sm text-[var(--color-text-muted)] mb-1">公积金账户当前余额</p>
-              <p className="text-5xl font-extrabold text-[var(--color-primary)] tracking-tight">
+              <p className="text-[28px] font-extrabold text-[var(--color-primary)] tracking-tight">
                 ¥{r.current_balance.toLocaleString()}
               </p>
               <p className="text-sm text-[var(--color-text-secondary)] mt-2">
@@ -504,7 +504,7 @@ export default function FinancePage() {
       <div className="flex gap-2">
         {TABS.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+            className={`px-4 py-2.5 rounded-[10px] text-sm font-medium transition-all ${
               tab === t.key
                 ? "bg-[var(--color-primary-light)] border-2 border-[var(--color-primary)] text-[var(--color-primary-dark)]"
                 : "bg-[var(--color-bg-warm)] border-2 border-transparent hover:border-[var(--color-border)] text-[var(--color-text-secondary)]"

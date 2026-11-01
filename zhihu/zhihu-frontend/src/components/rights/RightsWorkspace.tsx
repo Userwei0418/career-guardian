@@ -91,11 +91,11 @@ export default function RightsWorkspace() {
 
   return (
     <div className="space-y-8 pb-12">
-      <section className="overflow-hidden rounded-[2rem] border border-[var(--color-border-light)] bg-white">
+      <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
         <div className="grid gap-7 px-6 py-8 md:px-10 md:py-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
           <div>
             <p className="text-sm font-medium text-[var(--color-primary-dark)]">权益守护 · 劳动合同</p>
-            <h1 className="mt-4 max-w-3xl text-3xl font-semibold leading-[1.18] tracking-tight md:text-5xl">
+            <h1 className="mt-4 max-w-3xl text-[28px] font-semibold leading-[1.18] tracking-tight md:text-[28px]">
               签字前，把合同里的关键条款看明白。
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-[var(--color-text-secondary)]">
@@ -123,30 +123,30 @@ export default function RightsWorkspace() {
         </div>
       </section>
 
-      {loading && <div className="h-64 animate-pulse rounded-3xl bg-white" aria-label="正在读取合同记录" />}
+      {loading && <div className="h-64 animate-pulse rounded-[10px] bg-white" aria-label="正在读取合同记录" />}
       {!loading && error && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5" role="alert">
-          <p className="font-medium text-rose-900">合同记录暂时没有读出来</p>
-          <p className="mt-2 text-sm text-rose-700">{error}</p>
-          <button type="button" onClick={() => void retry()} className="mt-4 text-sm font-medium text-rose-900 underline underline-offset-4">重新读取</button>
+        <div className="rounded-[10px] border border-[var(--color-danger)]/30 bg-[var(--color-danger-light)] p-5" role="alert">
+          <p className="font-medium text-[var(--color-danger)]">合同记录暂时没有读出来</p>
+          <p className="mt-2 text-sm text-[var(--color-danger)]">{error}</p>
+          <button type="button" onClick={() => void retry()} className="mt-4 text-sm font-medium text-[var(--color-danger)] underline underline-offset-4">重新读取</button>
         </div>
       )}
 
       {!loading && !error && contracts.length === 0 && (
-        <section className="rounded-3xl border border-dashed border-[var(--color-border)] bg-white p-6 md:p-9">
+        <section className="rounded-[10px] border border-dashed border-[var(--color-border)] bg-white p-6 md:p-9">
           <div className="grid gap-7 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div>
-              <p className="text-xs font-semibold tracking-[0.18em] text-[var(--color-primary-dark)]">选择一种方式</p>
+              <p className="text-xs font-semibold text-[var(--color-primary-dark)]">选择一种方式</p>
               <h2 className="mt-2 text-2xl font-semibold">有文件就上传，只有文字也可以。</h2>
               <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">不用整理，也不用先关联 Offer。合同原文会和审查结果一起保存，之后随时可以回来查看。</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Link href="/contract/new?mode=upload" className="rounded-2xl border border-[var(--color-primary)]/30 bg-[var(--color-primary-light)] p-5 transition hover:-translate-y-0.5">
+              <Link href="/contract/new?mode=upload" className="rounded-[10px] border border-[var(--color-primary)]/30 bg-[var(--color-primary-light)] p-5 transition hover:-translate-y-0.5">
                 <span className="text-2xl" aria-hidden>↑</span>
                 <h3 className="mt-5 font-semibold">上传文件</h3>
                 <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">适合 PDF、Word 和 TXT</p>
               </Link>
-              <Link href="/contract/new?mode=paste" className="rounded-2xl border border-[var(--color-border-light)] p-5 transition hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30">
+              <Link href="/contract/new?mode=paste" className="rounded-[10px] border border-[var(--color-border-light)] p-5 transition hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30">
                 <span className="text-2xl" aria-hidden>⌘</span>
                 <h3 className="mt-5 font-semibold">粘贴文字</h3>
                 <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">适合微信、邮件里的合同内容</p>
@@ -160,7 +160,7 @@ export default function RightsWorkspace() {
         <section aria-labelledby="contracts-title">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold tracking-[0.18em] text-[var(--color-primary-dark)]">MY CONTRACTS</p>
+              <p className="text-xs font-semibold text-[var(--color-primary-dark)]">MY CONTRACTS</p>
               <h2 id="contracts-title" className="mt-1 text-2xl font-semibold">我的合同审查</h2>
             </div>
             <p className="text-sm text-[var(--color-text-muted)]">{contracts.length} 份文件 · {totalFindings} 项当前核对内容</p>
@@ -169,20 +169,20 @@ export default function RightsWorkspace() {
             {contracts.map((contract) => {
               const counts = reviewCounts(contract);
               return (
-                <article key={contract.id} className="rounded-3xl border border-[var(--color-border-light)] bg-white p-5 md:p-6">
+                <article key={contract.id} className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-6">
                   <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-[var(--color-primary-light)] px-3 py-1 text-xs font-medium text-[var(--color-primary-dark)]">{documentKindLabels[contract.document_kind] || "用工文件"}</span>
-                        {["extracting", "processing"].includes(contract.parse_status) && <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-medium text-sky-800">正在读取文字</span>}
-                        {contract.parse_status === "reviewing" && <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800">正在逐段审查</span>}
-                        {contract.parse_status === "failed" && <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">文字未识别</span>}
-                        {counts.important > 0 && <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700">{counts.important} 项重点核对</span>}
+                        {["extracting", "processing"].includes(contract.parse_status) && <span className="rounded-full bg-[var(--color-bg-subtle)] px-3 py-1 text-xs font-medium text-[var(--color-text-secondary)]">正在读取文字</span>}
+                        {contract.parse_status === "reviewing" && <span className="rounded-full bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-medium text-[var(--color-primary-dark)]">正在逐段审查</span>}
+                        {contract.parse_status === "failed" && <span className="rounded-full bg-[var(--color-bg-warm)] px-3 py-1 text-xs font-medium text-[var(--color-primary-dark)]">文字未识别</span>}
+                        {counts.important > 0 && <span className="rounded-full bg-[var(--color-danger-light)] px-3 py-1 text-xs font-medium text-[var(--color-danger)]">{counts.important} 项重点核对</span>}
                       </div>
                       <h3 className="mt-3 truncate text-lg font-semibold">{contract.display_name || contract.employer || "未命名劳动合同"}</h3>
-                      <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{contract.employer || "用人单位待识别"}{contract.work_location ? ` · ${contract.work_location}` : ""}</p>
+                      <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{contract.employer || "用人单位待识别"}{contract.work_location ?` · ${contract.work_location}` : ""}</p>
                       <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--color-text-muted)]">{contract.parse_notice || contract.latest_review?.summary || "原件已保存，等待开始审查。"}</p>
-                      {contract.linked_offer && <p className="mt-2 text-xs font-medium text-[var(--color-primary-dark)]">归入 {contract.linked_offer.name || contract.linked_offer.company_name || `Offer #${contract.linked_offer.id}`}{contract.linked_offer_contract_count > 1 ? ` · 第 ${contract.linked_offer_contract_index} / ${contract.linked_offer_contract_count} 份合同材料` : " · 1 份合同材料"}</p>}
+                      {contract.linked_offer && <p className="mt-2 text-xs font-medium text-[var(--color-primary-dark)]">归入 {contract.linked_offer.name || contract.linked_offer.company_name || `Offer #${contract.linked_offer.id}`}{contract.linked_offer_contract_count > 1 ?` · 第 ${contract.linked_offer_contract_index} / ${contract.linked_offer_contract_count} 份合同材料` :" · 1 份合同材料"}</p>}
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
                       {contract.parse_status !== "failed" ? (
@@ -193,9 +193,9 @@ export default function RightsWorkspace() {
                       {contract.linked_offer_id && <Link href={`/contract/consistency?contractId=${contract.id}`} className="btn-secondary text-sm">可选：对照 Offer</Link>}
                       <details className="relative">
                         <summary className="btn-secondary cursor-pointer list-none text-sm">管理</summary>
-                        <div className="absolute right-0 z-10 mt-2 w-40 rounded-xl border border-[var(--color-border-light)] bg-white p-2 shadow-lg">
-                          <button type="button" onClick={() => void archiveContract(contract)} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-[var(--color-bg-warm)]">归档</button>
-                          <button type="button" disabled={deletingId === contract.id} onClick={() => void deleteContract(contract)} className="block w-full rounded-lg px-3 py-2 text-left text-sm text-rose-700 hover:bg-rose-50 disabled:opacity-50">删除记录与原件</button>
+                        <div className="absolute right-0 z-10 mt-2 w-40 rounded-[10px] border border-[var(--color-border-light)] bg-white p-2">
+                          <button type="button" onClick={() => void archiveContract(contract)} className="block w-full rounded-[8px] px-3 py-2 text-left text-sm hover:bg-[var(--color-bg-warm)]">归档</button>
+                          <button type="button" disabled={deletingId === contract.id} onClick={() => void deleteContract(contract)} className="block w-full rounded-[8px] px-3 py-2 text-left text-sm text-[var(--color-danger)] hover:bg-[var(--color-danger-light)] disabled:opacity-50">删除记录与原件</button>
                         </div>
                       </details>
                     </div>

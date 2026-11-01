@@ -48,17 +48,17 @@ export default function WelcomePage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#EFF6FF] via-[#F0FDF4] to-[#FFFBEB]">
+    <div className="min-h-screen flex items-center justify-center">
       <div className="w-full max-w-md px-6">
         {/* 品牌 */}
         <div className="text-center mb-8">
-          <span className="text-4xl">🛡️</span>
+          <span className="text-[28px]">🛡️</span>
           <h1 className="text-2xl font-bold text-[var(--color-primary)] mt-2">职护</h1>
           <p className="text-sm text-[var(--color-text-secondary)] mt-1">你的职场全方位保障</p>
         </div>
 
         {/* 登录/注册卡片 */}
-        <div className="bg-white rounded-2xl shadow-lg p-8">
+        <div className="bg-white rounded-[10px] p-8">
           {/* Tab 切换 */}
           <div className="flex gap-2 mb-6">
             {(["login", "register"] as const).map(t => (
@@ -66,7 +66,7 @@ export default function WelcomePage() {
                 key={t}
                 type="button"
                 onClick={() => { setTab(t); setError(""); }}
-                className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                className={`flex-1 py-2.5 rounded-[10px] text-sm font-medium transition-all ${
                   tab === t
                     ? "bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]"
                     : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-warm)]"
@@ -85,7 +85,7 @@ export default function WelcomePage() {
                 value={username}
                 onChange={e => setUsername(e.target.value)}
                 placeholder="输入用户名"
-                className="w-full mt-1 px-4 py-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors"
+                className="w-full mt-1 px-4 py-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors"
                 required
               />
             </div>
@@ -96,7 +96,7 @@ export default function WelcomePage() {
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="至少 4 位"
-                className="w-full mt-1 px-4 py-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors"
+                className="w-full mt-1 px-4 py-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors"
                 required
               />
             </div>
@@ -108,14 +108,14 @@ export default function WelcomePage() {
                   value={confirmPassword}
                   onChange={e => setConfirmPassword(e.target.value)}
                   placeholder="再次输入密码"
-                  className="w-full mt-1 px-4 py-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors"
+                  className="w-full mt-1 px-4 py-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors"
                   required
                 />
               </div>
             )}
 
             {error && (
-              <div className="p-3 rounded-xl bg-[#FDE8E5] text-sm text-[var(--color-danger)]">{error}</div>
+              <div className="p-3 rounded-[10px] bg-[var(--color-bg-warm)] text-sm text-[var(--color-danger)]">{error}</div>
             )}
 
             <button

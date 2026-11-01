@@ -120,7 +120,7 @@ function InputRow({ label, value, onChange, icon, suffix }: { label: React.React
       <span className="text-base w-6">{icon}</span>
       <span className="text-xs text-[var(--color-text-muted)] w-12 shrink-0">{label}</span>
       <input type="number" value={value} onChange={e => onChange(Number(e.target.value))}
-        className="flex-1 px-2 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-sm text-right focus:outline-none focus:border-[var(--color-primary)] transition-colors" />
+        className="flex-1 px-2 py-1.5 rounded-[8px] border border-[var(--color-border)] bg-white text-sm text-right focus:outline-none focus:border-[var(--color-primary)] transition-colors" />
       {suffix && <span className="text-xs text-[var(--color-text-muted)] w-4">{suffix}</span>}
     </div>
   );
@@ -369,17 +369,17 @@ export default function SalaryPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
-        <p className="text-xs font-semibold tracking-[0.16em] text-[var(--color-primary-dark)]">INCOME CHECK</p>
+        <p className="text-xs font-semibold text-[var(--color-primary-dark)]">INCOME CHECK</p>
         <h1 className="mt-2 text-2xl font-semibold">{sourceOffer ? "核算这份 Offer 的真实到手" : "算算真实到手"}</h1>
         <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">调整参数后结果会实时更新；只有点击保存，输入与结果才会进入你的职场材料。</p>
       </div>
 
-      {sourceLoading && <section className="h-28 animate-pulse rounded-3xl bg-white" aria-label="正在读取 Offer 记录" />}
-      {!sourceLoading && sourceError && <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5" role="alert"><p className="font-medium text-amber-900">Offer 参数没有带过来</p><p className="mt-1 text-sm leading-6 text-amber-800">{sourceError}。你仍可独立试算，但保存后不会自动关联到该 Offer。</p></section>}
-      {!sourceLoading && sourceOffer && <section className="rounded-3xl border border-emerald-100 bg-emerald-50/60 p-5 md:p-6">
+      {sourceLoading && <section className="h-28 animate-pulse rounded-[10px] bg-white" aria-label="正在读取 Offer 记录" />}
+      {!sourceLoading && sourceError && <section className="rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg-warm)] p-5" role="alert"><p className="font-medium text-[var(--color-primary-dark)]">Offer 参数没有带过来</p><p className="mt-1 text-sm leading-6 text-[var(--color-primary-dark)]">{sourceError}。你仍可独立试算，但保存后不会自动关联到该 Offer。</p></section>}
+      {!sourceLoading && sourceOffer && <section className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-5 md:p-6">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
           <div>
-            <div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-emerald-800">已从 Offer 带入</span><span className="text-xs text-emerald-900/60">调整不会改写 Offer 原始记录</span></div>
+            <div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[var(--color-primary-dark)]">已从 Offer 带入</span><span className="text-xs text-[var(--color-primary-dark)]">调整不会改写 Offer 原始记录</span></div>
             <h2 className="mt-3 text-lg font-semibold">{sourceOffer.name || sourceOffer.company_name || "这份 Offer"}</h2>
             <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{sourceOffer.company_name || "公司待确认"} · {sourceOffer.job_title || "岗位待确认"} · {sourceOffer.city || "城市待确认"}</p>
           </div>
@@ -389,11 +389,11 @@ export default function SalaryPage() {
           </div>
         </div>
         <div className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
-          <div className="rounded-2xl bg-white/80 p-3"><p className="text-[var(--color-text-muted)]">带入基本月薪</p><p className="mt-1 font-semibold">{(sourceOffer.fixed_salary ?? sourceOffer.monthly_salary) == null ? "待手动填写" : `¥${Number(sourceOffer.fixed_salary ?? sourceOffer.monthly_salary).toLocaleString("zh-CN")}`}</p></div>
-          <div className="rounded-2xl bg-white/80 p-3"><p className="text-[var(--color-text-muted)]">带入浮动收入</p><p className="mt-1 font-semibold">{sourceOffer.variable_salary == null ? "待手动填写" : `¥${Number(sourceOffer.variable_salary).toLocaleString("zh-CN")}/月`}</p></div>
-          <div className="rounded-2xl bg-white/80 p-3"><p className="text-[var(--color-text-muted)]">带入发薪月数</p><p className="mt-1 font-semibold">{sourceOffer.salary_months == null ? "待手动填写" : `${sourceOffer.salary_months} 薪`}</p></div>
+          <div className="rounded-[10px] bg-white p-3"><p className="text-[var(--color-text-muted)]">带入基本月薪</p><p className="mt-1 font-semibold">{(sourceOffer.fixed_salary ?? sourceOffer.monthly_salary) == null ? "待手动填写" : `¥${Number(sourceOffer.fixed_salary ?? sourceOffer.monthly_salary).toLocaleString("zh-CN")}`}</p></div>
+          <div className="rounded-[10px] bg-white p-3"><p className="text-[var(--color-text-muted)]">带入浮动收入</p><p className="mt-1 font-semibold">{sourceOffer.variable_salary == null ? "待手动填写" : `¥${Number(sourceOffer.variable_salary).toLocaleString("zh-CN")}/月`}</p></div>
+          <div className="rounded-[10px] bg-white p-3"><p className="text-[var(--color-text-muted)]">带入发薪月数</p><p className="mt-1 font-semibold">{sourceOffer.salary_months == null ? "待手动填写" : `${sourceOffer.salary_months} 薪`}</p></div>
         </div>
-        <p className="mt-3 text-xs leading-5 text-emerald-900/65">这些是 Offer 档案中的记录值，不等于已经核对。未拆分到餐补、交通、住房或通讯的补贴不会被系统擅自分配。</p>
+        <p className="mt-3 text-xs leading-5 text-[var(--color-primary-dark)]">这些是 Offer 档案中的记录值，不等于已经核对。未拆分到餐补、交通、住房或通讯的补贴不会被系统擅自分配。</p>
       </section>}
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
@@ -406,7 +406,7 @@ export default function SalaryPage() {
               <div>
                 <label className="text-xs text-[var(--color-text-muted)]">工作城市</label>
                 <select value={city} onChange={e => handleCityChange(e.target.value)}
-                  className="w-full mt-1 px-3 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors">
+                  className="w-full mt-1 px-3 py-2.5 rounded-[10px] border border-[var(--color-border)] bg-white text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors">
                   {cityNames.map(c => <option key={c}>{c}</option>)}
                 </select>
               </div>
@@ -453,7 +453,7 @@ export default function SalaryPage() {
                   <input type="range" min={5} max={12} step={1} value={housingRatio}
                     onChange={e => setHousingRatio(Number(e.target.value))}
                     className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[var(--color-primary)] bg-[var(--color-bg-warm)]" />
-                  <div className="flex justify-between text-[10px] text-[var(--color-text-muted)] mt-1">
+                  <div className="flex justify-between text-xs text-[var(--color-text-muted)] mt-1">
                     <span>5%</span><span>7%</span><span>9%</span><span>12%</span>
                   </div>
                 </div>
@@ -467,7 +467,7 @@ export default function SalaryPage() {
                   <input type="range" min={0} max={5} step={1} value={supplementaryHousing}
                     onChange={e => setSupplementaryHousing(Number(e.target.value))}
                     className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[var(--color-primary)] bg-[var(--color-bg-warm)]" />
-                  <div className="flex justify-between text-[10px] text-[var(--color-text-muted)] mt-1">
+                  <div className="flex justify-between text-xs text-[var(--color-text-muted)] mt-1">
                     <span>不缴</span><span>1%</span><span>3%</span><span>5%</span>
                   </div>
                 </div>
@@ -481,10 +481,10 @@ export default function SalaryPage() {
                   <input type="range" min={0} max={500} step={10} value={supplementaryMedical}
                     onChange={e => setSupplementaryMedical(Number(e.target.value))}
                     className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[var(--color-primary)] bg-[var(--color-bg-warm)]" />
-                  <div className="flex justify-between text-[10px] text-[var(--color-text-muted)] mt-1">
+                  <div className="flex justify-between text-xs text-[var(--color-text-muted)] mt-1">
                     <span>不缴</span><span>¥200</span><span>¥500</span>
                   </div>
-                  <p className="text-[10px] text-[var(--color-text-muted)] mt-1">企业统一投保，从工资中代扣，用于报销基本医疗不覆盖的部分</p>
+                  <p className="text-xs text-[var(--color-text-muted)] mt-1">企业统一投保，从工资中代扣，用于报销基本医疗不覆盖的部分</p>
                 </div>
 
                 {/* 社保基数选择 */}
@@ -497,26 +497,26 @@ export default function SalaryPage() {
                       { key: "custom" as const, label: "自定义", desc: "手动输入" },
                     ]).map(opt => (
                       <button key={opt.key} onClick={() => setSocialBaseMode(opt.key)}
-                        className={`p-2.5 rounded-xl text-center transition-all ${
+                        className={`p-2.5 rounded-[10px] text-center transition-all ${
                           socialBaseMode === opt.key
                             ? "bg-[var(--color-primary-light)] border-2 border-[var(--color-primary)]"
                             : "bg-[var(--color-bg-warm)] border-2 border-transparent hover:border-[var(--color-border)]"
                         }`}>
                         <p className="text-xs font-medium">{opt.label}</p>
-                        <p className="text-[10px] text-[var(--color-text-muted)]">{opt.desc}</p>
+                        <p className="text-xs text-[var(--color-text-muted)]">{opt.desc}</p>
                       </button>
                     ))}
                   </div>
                   {socialBaseMode === "custom" && (
                     <input type="number" value={socialBaseCustom} onChange={e => setSocialBaseCustom(Number(e.target.value))}
                       placeholder="输入社保缴费基数"
-                      className="w-full mt-2 px-3 py-2 rounded-lg border border-[var(--color-border)] bg-white text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors" />
+                      className="w-full mt-2 px-3 py-2 rounded-[8px] border border-[var(--color-border)] bg-white text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors" />
                   )}
                   {socialBaseMode === "actual" && (
-                    <p className="text-[10px] text-[var(--color-text-muted)] mt-1">按税前总收入 ¥{(salary + performance + totalSubsidies).toLocaleString()} 缴纳</p>
+                    <p className="text-xs text-[var(--color-text-muted)] mt-1">按税前总收入 ¥{(salary + performance + totalSubsidies).toLocaleString()} 缴纳</p>
                   )}
                   {socialBaseMode === "base" && (
-                    <p className="text-[10px] text-[var(--color-text-muted)] mt-1">按基本月薪 ¥{salary.toLocaleString()} 缴纳（到手更多但公积金更少）</p>
+                    <p className="text-xs text-[var(--color-text-muted)] mt-1">按基本月薪 ¥{salary.toLocaleString()} 缴纳（到手更多但公积金更少）</p>
                   )}
                 </div>
 
@@ -529,10 +529,10 @@ export default function SalaryPage() {
                   <input type="range" min={0} max={5000} step={100} value={specialDeduction}
                     onChange={e => setSpecialDeduction(Number(e.target.value))}
                     className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[var(--color-primary)] bg-[var(--color-bg-warm)]" />
-                  <div className="flex justify-between text-[10px] text-[var(--color-text-muted)] mt-1">
+                  <div className="flex justify-between text-xs text-[var(--color-text-muted)] mt-1">
                     <span>0</span><span>¥2000</span><span>¥5000</span>
                   </div>
-                  <p className="text-[10px] text-[var(--color-text-muted)] mt-1">含子女教育/房贷/赡养老人/婴幼儿照护等，直接减少应纳税额</p>
+                  <p className="text-xs text-[var(--color-text-muted)] mt-1">含子女教育/房贷/赡养老人/婴幼儿照护等，直接减少应纳税额</p>
                 </div>
               </div>
             )}
@@ -566,9 +566,9 @@ export default function SalaryPage() {
         {/* 右侧：计算结果 */}
         <div className="lg:col-span-3 space-y-4">
           {/* 到手工资大数字 */}
-          <div className="card text-center py-8 bg-gradient-to-br from-[var(--color-primary-light)] to-white">
+          <div className="card text-center py-8">
             <p className="text-sm text-[var(--color-text-muted)] mb-1"><TermTooltip term="到手工资">每月实际到手</TermTooltip></p>
-            <p className="text-5xl font-extrabold text-[var(--color-primary)] tracking-tight">
+            <p className="text-[28px] font-extrabold text-[var(--color-primary)] tracking-tight">
               ¥{takeHome.toLocaleString()}
             </p>
             {r && (
@@ -589,10 +589,10 @@ export default function SalaryPage() {
           <div className="card">
             <h2 className="text-sm font-semibold mb-3 text-[var(--color-text-secondary)]">钱都去哪了</h2>
             <div className="space-y-3">
-              <Bar value={r?.insurance.total || 0} max={maxBar} color="#E8845F" label={<TermTooltip term="五险一金">五险一金</TermTooltip>} amount={r?.insurance.total || 0} />
-              <Bar value={r?.income_tax || 0} max={maxBar} color="#F5B262" label={<TermTooltip term="个人所得税">个人所得税</TermTooltip>} amount={r?.income_tax || 0} />
-              <Bar value={totalCost} max={maxBar} color="#6BB5C9" label="生活支出" amount={totalCost} />
-              <Bar value={Math.max(0, savings)} max={maxBar} color="#4D9B8E" label="月结余" amount={Math.max(0, savings)} />
+              <Bar value={r?.insurance.total || 0} max={maxBar} color="#A33A2A" label={<TermTooltip term="五险一金">五险一金</TermTooltip>} amount={r?.insurance.total || 0} />
+              <Bar value={r?.income_tax || 0} max={maxBar} color="#97461F" label={<TermTooltip term="个人所得税">个人所得税</TermTooltip>} amount={r?.income_tax || 0} />
+              <Bar value={totalCost} max={maxBar} color="#8F877C" label="生活支出" amount={totalCost} />
+              <Bar value={Math.max(0, savings)} max={maxBar} color="#B4572F" label="月结余" amount={Math.max(0, savings)} />
             </div>
             {r && r.subsidies > 0 && (
               <p className="text-xs text-[var(--color-text-muted)] mt-3">
@@ -630,7 +630,7 @@ export default function SalaryPage() {
                   </div>
                 )}
               </div>
-              <div className="mt-3 p-3 rounded-xl bg-[var(--color-bg-warm)] space-y-1">
+              <div className="mt-3 p-3 rounded-[10px] bg-[var(--color-bg-warm)] space-y-1">
                 <div className="flex justify-between text-sm">
                   <span className="text-[var(--color-text-muted)]">年公积金<TermTooltip term="双边缴存">双边</TermTooltip>（个人+公司）</span>
                   <span className="font-semibold text-[var(--color-primary)]">¥{r.annual.housing_fund_total.toLocaleString()}</span>
@@ -668,7 +668,7 @@ export default function SalaryPage() {
                       <p className="text-xs text-[var(--color-text-muted)]">到手 ¥{(r.bonus.amount - r.bonus.tax_combined).toLocaleString()}</p>
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#E8F8EA] text-sm text-center">
+                  <div className="p-3 rounded-[10px] bg-[var(--color-primary-soft)] text-sm text-center">
                     💡 建议 <strong>{r.bonus.recommendation}</strong>，可少缴 ¥{Math.abs(r.bonus.tax_separate - r.bonus.tax_combined).toLocaleString()} 税
                   </div>
                 </div>
@@ -687,13 +687,13 @@ export default function SalaryPage() {
             <h2 className="text-sm font-semibold mb-3 text-[var(--color-text-secondary)]">生活成本分布</h2>
             <div className="space-y-3">
               {[
-                { label: "房租", value: rent, color: "#E8845F" },
-                { label: "餐饮", value: food, color: "#F5B262" },
-                { label: "交通", value: transport, color: "#6BB5C9" },
-                { label: "水电燃气", value: utilities, color: "#A78BFA" },
-                { label: "通讯网费", value: communication, color: "#34D399" },
-                { label: "日用购物", value: daily, color: "#F472B6" },
-                { label: "社交娱乐", value: entertainment, color: "#FB923C" },
+                { label: "房租", value: rent, color: "#A33A2A" },
+                { label: "餐饮", value: food, color: "#97461F" },
+                { label: "交通", value: transport, color: "#8F877C" },
+                { label: "水电燃气", value: utilities, color: "#D9D2C4" },
+                { label: "通讯网费", value: communication, color: "#B4572F" },
+                { label: "日用购物", value: daily, color: "#97461F" },
+                { label: "社交娱乐", value: entertainment, color: "#97461F" },
               ].filter(item => item.value > 0).map(item => (
                 <Bar key={item.label} value={item.value} max={Math.max(rent, food, transport, utilities, communication, daily, entertainment, 1)} color={item.color} label={item.label} amount={item.value} />
               ))}
@@ -701,9 +701,9 @@ export default function SalaryPage() {
           </div>
 
           {/* 结余 */}
-          <div className={`card text-center py-6 ${savings >= 0 ? "bg-[#E8F8EA]" : "bg-[#FDE8E5]"}`}>
+          <div className={`card text-center py-6 ${savings >= 0 ? "bg-[var(--color-primary-soft)]" : "bg-[var(--color-bg-warm)]"}`}>
             <p className="text-sm text-[var(--color-text-muted)]">月结余</p>
-            <p className={`text-4xl font-extrabold tracking-tight ${savings >= 0 ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"}`}>
+            <p className={`text-[28px] font-extrabold tracking-tight ${savings >= 0 ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"}`}>
               {savings >= 0 ? "" : "-"}¥{Math.abs(savings).toLocaleString()}
             </p>
             <div className="flex justify-center gap-6 mt-3 text-sm">
@@ -735,23 +735,23 @@ export default function SalaryPage() {
           📋 我的计算记录 {savedCalcs.length > 0 && `(${savedCalcs.length})`}
         </button>
       </div>
-      {saveFeedback && <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-5 py-4 text-sm text-emerald-900" role="status"><div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center"><span>{saveFeedback}</span>{sourceOffer && <Link href={`/decision#offer-${sourceOffer.id}`} className="shrink-0 font-semibold hover:underline">去决策守护查看 →</Link>}</div></div>}
+      {saveFeedback && <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] px-5 py-4 text-sm text-[var(--color-primary-dark)]" role="status"><div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center"><span>{saveFeedback}</span>{sourceOffer && <Link href={`/decision#offer-${sourceOffer.id}`} className="shrink-0 font-semibold hover:underline">去决策守护查看 →</Link>}</div></div>}
 
       {/* 保存对话框 */}
       {showSaveDialog && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/30" onClick={() => { if (!saving) setShowSaveDialog(false); }}>
-          <div className="bg-white rounded-2xl p-6 w-full max-w-sm mx-4 shadow-xl" onClick={e => e.stopPropagation()}>
+          <div className="bg-white rounded-[10px] p-6 w-full max-w-sm mx-4" onClick={e => e.stopPropagation()}>
             <h3 className="text-lg font-semibold mb-4">保存计算结果</h3>
             <input
               type="text"
               value={saveName}
               onChange={e => setSaveName(e.target.value)}
               placeholder="如：杭州15K方案、北京20K对比"
-              className="w-full px-3 py-2.5 rounded-xl border border-[var(--color-border)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
+              className="w-full px-3 py-2.5 rounded-[10px] border border-[var(--color-border)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
               autoFocus
             />
-            {sourceOffer && <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs leading-5 text-emerald-900">将关联到 {sourceOffer.name || sourceOffer.company_name || "这份 Offer"}，之后可在决策守护中继续查看。</p>}
-            {saveError && <p className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">{saveError}</p>}
+            {sourceOffer && <p className="mt-3 rounded-[10px] bg-[var(--color-primary-soft)] px-3 py-2 text-xs leading-5 text-[var(--color-primary-dark)]">将关联到 {sourceOffer.name || sourceOffer.company_name || "这份 Offer"}，之后可在决策守护中继续查看。</p>}
+            {saveError && <p className="mt-3 rounded-[10px] bg-[var(--color-danger-light)] px-3 py-2 text-sm text-[var(--color-danger)]" role="alert">{saveError}</p>}
             <div className="flex gap-3 mt-4">
               <button type="button" onClick={() => setShowSaveDialog(false)} disabled={saving} className="btn-secondary flex-1 disabled:opacity-50">取消</button>
               <button type="button" onClick={() => void handleSave()} disabled={saving || !saveName.trim() || !r} className="btn-primary flex-1 disabled:opacity-50">{saving ? "正在保存…" : "保存"}</button>
@@ -765,7 +765,7 @@ export default function SalaryPage() {
         <div className="card">
           <h2 className="text-sm font-semibold mb-3 text-[var(--color-text-secondary)]">我的计算记录</h2>
           {savedListError ? (
-            <div className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">{savedListError}<button type="button" onClick={() => void loadSaved()} className="ml-3 font-semibold underline underline-offset-4">重试</button></div>
+            <div className="rounded-[10px] bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]" role="alert">{savedListError}<button type="button" onClick={() => void loadSaved()} className="ml-3 font-semibold underline underline-offset-4">重试</button></div>
           ) : savedCalcs.length === 0 ? (
             <p className="text-sm text-[var(--color-text-muted)] text-center py-6">还没有保存的计算记录</p>
           ) : (
@@ -775,7 +775,7 @@ export default function SalaryPage() {
                   <div className="min-w-0">
                     <p className="font-medium text-sm">{c.name || "未命名"}</p>
                     <p className="text-xs text-[var(--color-text-muted)]">{c.city} · 月薪 ¥{(c.monthly_salary || 0).toLocaleString()} · 到手 ¥{(c.result_take_home || 0).toLocaleString()}</p>
-                    {c.source_context?.source_type === "offer" && <p className="mt-1 text-xs font-medium text-emerald-800">关联：{c.source_context.offer_name || c.source_context.company_name || "Offer 决策档案"}</p>}
+                    {c.source_context?.source_type === "offer" && <p className="mt-1 text-xs font-medium text-[var(--color-primary-dark)]">关联：{c.source_context.offer_name || c.source_context.company_name || "Offer 决策档案"}</p>}
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-3">
                     <button type="button" onClick={() => void loadCalc(c.id)} className="text-xs text-[var(--color-primary)] hover:underline">加载</button>

@@ -1,4 +1,4 @@
-/** Next basePath (e.g. "/career"); empty string when the app is served at the root. */
+/** Next basePath (e.g."/career"); empty string when the app is served at the root. */
 export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
 
 /** Prefix an app-absolute path ("/welcome") with basePath for raw <a>, <img>, window.location, etc. */

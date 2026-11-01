@@ -47,9 +47,9 @@ interface CashflowAnalysisDrawerProps {
 const PAGE_SIZE = 10;
 
 const directionMeta: Record<CashflowDirection, { label: string; symbol: string; tone: string; amountTone: string }> = {
-  income: { label: "收入", symbol: "+", tone: "bg-emerald-50 text-emerald-800", amountTone: "text-emerald-700" },
-  expense: { label: "支出", symbol: "−", tone: "bg-orange-50 text-orange-800", amountTone: "text-orange-700" },
-  transfer: { label: "转账", symbol: "↔", tone: "bg-slate-100 text-slate-700", amountTone: "text-slate-600" },
+  income: { label: "收入", symbol: "+", tone: "bg-[var(--color-primary-soft)] text-[var(--color-primary-dark)]", amountTone: "text-[var(--color-primary)]" },
+  expense: { label: "支出", symbol: "−", tone: "bg-[var(--color-bg-warm)] text-[var(--color-primary-dark)]", amountTone: "text-[var(--color-primary-dark)]" },
+  transfer: { label: "转账", symbol: "↔", tone: "bg-[var(--color-bg-warm)] text-[var(--color-text-secondary)]", amountTone: "text-[var(--color-text-secondary)]" },
 };
 
 function transactionTitle(item: AnalysisTransactionItem): string {
@@ -78,7 +78,7 @@ export default function CashflowAnalysisDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-[85] bg-slate-950/35 backdrop-blur-sm"
+      className="fixed inset-0 z-[85] bg-[var(--color-primary)]"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -88,11 +88,11 @@ export default function CashflowAnalysisDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="cashflow-analysis-drawer-title"
-        className="ml-auto flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl sm:w-[min(720px,92vw)] sm:rounded-l-[2rem]"
+        className="ml-auto flex h-full w-full flex-col overflow-hidden bg-white sm:w-[min(720px,92vw)] sm:rounded-l-[10px]"
       >
         <header className="flex shrink-0 items-start justify-between gap-5 border-b border-[var(--color-border-light)] px-5 py-5 sm:px-7 sm:py-6">
           <div className="min-w-0">
-            <p className="text-xs font-semibold tracking-[0.14em] text-[var(--color-primary-dark)]">分析详情</p>
+            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">分析详情</p>
             <h2 id="cashflow-analysis-drawer-title" className="mt-1 truncate text-2xl font-semibold tracking-tight">
               {target.label}
             </h2>
@@ -110,14 +110,14 @@ export default function CashflowAnalysisDrawer({
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl bg-[var(--color-bg-warm)] px-4 py-3">
+            <div className="rounded-[10px] bg-[var(--color-bg-warm)] px-4 py-3">
               <p className="text-xs text-[var(--color-text-muted)]">匹配明细</p>
               <p className="mt-1 text-xl font-semibold tabular-nums">{displayCount} 笔</p>
             </div>
             {target.summaryAmount != null && (
-              <div className="rounded-2xl bg-sky-50 px-4 py-3">
-                <p className="text-xs text-sky-700">范围合计</p>
-                <p className="mt-1 text-xl font-semibold tabular-nums text-sky-950">{formatCny(target.summaryAmount)}</p>
+              <div className="rounded-[10px] bg-[var(--color-bg-subtle)] px-4 py-3">
+                <p className="text-xs text-[var(--color-text-secondary)]">范围合计</p>
+                <p className="mt-1 text-xl font-semibold tabular-nums text-[var(--color-text-secondary)]">{formatCny(target.summaryAmount)}</p>
               </div>
             )}
           </div>
@@ -132,18 +132,18 @@ export default function CashflowAnalysisDrawer({
 
           {loading && (
             <div className="mt-4 space-y-3" aria-label="正在读取分析明细">
-              {Array.from({ length: 5 }).map((_, index) => <div key={index} className="h-20 animate-pulse rounded-2xl bg-slate-50" />)}
+              {Array.from({ length: 5 }).map((_, index) => <div key={index} className="h-20 animate-pulse rounded-[10px] bg-[var(--color-bg-subtle)]" />)}
             </div>
           )}
 
           {!loading && error && (
-            <p role="alert" className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-700">
+            <p role="alert" className="mt-4 rounded-[10px] border border-[var(--color-danger)]/30 bg-[var(--color-danger-light)] px-4 py-3 text-sm leading-6 text-[var(--color-danger)]">
               {error}
             </p>
           )}
 
           {!loading && !error && items.length === 0 && (
-            <div className="mt-4 rounded-2xl border border-dashed border-[var(--color-border)] px-5 py-12 text-center text-sm text-[var(--color-text-muted)]">
+            <div className="mt-4 rounded-[10px] border border-dashed border-[var(--color-border)] px-5 py-12 text-center text-sm text-[var(--color-text-muted)]">
               当前范围内没有已确认明细。
             </div>
           )}
@@ -156,11 +156,11 @@ export default function CashflowAnalysisDrawer({
                 return (
                   <article key={item.id} className="flex items-center justify-between gap-4 py-4">
                     <div className="flex min-w-0 items-start gap-3">
-                      <span className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-bold ${meta.tone}`}>{meta.symbol}</span>
+                      <span className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-sm font-bold ${meta.tone}`}>{meta.symbol}</span>
                       <div className="min-w-0">
                         <div className="flex min-w-0 items-center gap-2">
                           <h4 className="truncate font-medium">{transactionTitle(item)}</h4>
-                          <span className="shrink-0 rounded-full bg-[var(--color-bg-warm)] px-2 py-0.5 text-[10px] text-[var(--color-text-muted)]">{meta.label}</span>
+                          <span className="shrink-0 rounded-full bg-[var(--color-bg-warm)] px-2 py-0.5 text-xs text-[var(--color-text-muted)]">{meta.label}</span>
                         </div>
                         <p className="mt-1 truncate text-sm text-[var(--color-text-secondary)]">{transactionDetail(item)}</p>
                         <p className="mt-1 text-xs text-[var(--color-text-muted)]">{item.transaction_date}</p>

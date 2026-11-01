@@ -87,7 +87,7 @@ export default function TermTooltip({ term, children }: { term: string; children
     <span className="relative inline-flex items-center gap-0.5">
       <span>{children || term}</span>
       <span
-        className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[var(--color-bg-warm)] text-[10px] text-[var(--color-text-muted)] cursor-help hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary)] transition-colors"
+        className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[var(--color-bg-warm)] text-xs text-[var(--color-text-muted)] cursor-help hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary)] transition-colors"
         onMouseEnter={handleEnter}
         onMouseLeave={handleLeave}
       >
@@ -96,7 +96,7 @@ export default function TermTooltip({ term, children }: { term: string; children
 
       {show && (
         <span
-          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 rounded-xl bg-white shadow-lg border border-[var(--color-border-light)] z-50 block"
+          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 rounded-[10px] bg-white border border-[var(--color-border-light)] z-50 block"
           onMouseEnter={handleEnter}
           onMouseLeave={handleLeave}
         >

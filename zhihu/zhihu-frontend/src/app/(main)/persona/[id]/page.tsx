@@ -14,15 +14,15 @@ export default function PersonaPage() {
   return (
     <div className="space-y-8">
       {/* Hero */}
-      <section className={`-mx-6 -mt-8 px-6 pt-10 pb-8 bg-gradient-to-br ${persona.gradient}`}>
+      <section className={`-mx-6 -mt-8 px-6 pt-10 pb-8  ${persona.gradient}`}>
         <div className="max-w-3xl">
           <div className="flex items-center gap-3 mb-3">
-            <span className="text-3xl">{persona.icon}</span>
-            <span className="text-sm font-medium text-[var(--color-primary)] bg-white/60 px-3 py-1 rounded-full">
+            <span className="text-[28px]">{persona.icon}</span>
+            <span className="text-sm font-medium text-[var(--color-primary)] bg-white px-3 py-1 rounded-full">
               {persona.title}
             </span>
           </div>
-          <h1 className="text-3xl font-semibold text-[var(--color-text)] mb-2">{persona.hero}</h1>
+          <h1 className="text-[28px] font-semibold text-[var(--color-text)] mb-2">{persona.hero}</h1>
           <p className="text-[var(--color-text-secondary)]">{persona.subtitle}</p>
         </div>
       </section>
@@ -37,7 +37,7 @@ export default function PersonaPage() {
             <Link
               key={tool.label}
               href={tool.href}
-              className="card hover:border-[var(--color-primary)]/30 transition-all duration-300 hover:shadow-md group"
+              className="card hover:border-[var(--color-primary)]/30 transition-all duration-300 group"
             >
               <div className="flex items-start gap-3">
                 <span className="text-2xl group-hover:scale-110 transition-transform">{tool.icon}</span>
@@ -61,7 +61,7 @@ export default function PersonaPage() {
             <button
               key={article.slug}
               onClick={() => openArticle(article.slug)}
-              className="card-inner text-left hover:border-[var(--color-primary)]/30 transition-all duration-300 hover:shadow-md group"
+              className="card-inner text-left hover:border-[var(--color-primary)]/30 transition-all duration-300 group"
             >
               <div className="flex items-center justify-between">
                 <h3 className="font-medium text-sm group-hover:text-[var(--color-primary)] transition-colors">
@@ -126,7 +126,7 @@ export default function PersonaPage() {
       </section>
 
       {/* 💡 你知道吗 */}
-      <section className="card bg-gradient-to-r from-[var(--color-primary-light)] to-[var(--color-bg-warm)] border-[var(--color-primary)]/10">
+      <section className="card border-[var(--color-primary)]/10">
         <div className="flex items-start gap-3">
           <span className="text-2xl">💡</span>
           <div>
@@ -144,7 +144,7 @@ export default function PersonaPage() {
             <Link
               key={p.id}
               href={`/persona/${p.id}`}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[var(--color-border-light)] hover:border-[var(--color-primary)]/30 hover:shadow-sm transition-all text-sm"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[var(--color-border-light)] hover:border-[var(--color-primary)]/30 transition-all text-sm"
             >
               <span>{p.icon}</span>
               <span className="text-[var(--color-text-secondary)]">{p.title}</span>

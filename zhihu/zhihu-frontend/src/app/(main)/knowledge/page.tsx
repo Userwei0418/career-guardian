@@ -111,7 +111,7 @@ export default function KnowledgePage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="搜索你想知道的，比如：试用期、公积金"
-            className="flex-1 px-4 py-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors"
+            className="flex-1 px-4 py-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors"
           />
           {searching && (
             <span className="flex items-center text-sm text-[var(--color-text-muted)]">搜索中...</span>
@@ -168,7 +168,7 @@ export default function KnowledgePage() {
               <button
                 key={article.slug}
                 onClick={() => openArticle(article.slug)}
-                className="card-inner text-left hover:border-[var(--color-primary)]/30 transition-all duration-300 hover:shadow-md group"
+                className="card-inner text-left hover:border-[var(--color-primary)]/30 transition-all duration-300 group"
               >
                 <div className="flex items-start gap-3">
                   <div className="flex-1 min-w-0">
@@ -202,7 +202,7 @@ export default function KnowledgePage() {
       {/* 空状态 */}
       {sortedCategories.length === 0 && !loading && (
         <div className="text-center py-16 text-[var(--color-text-muted)]">
-          <p className="text-4xl mb-4">📭</p>
+          <p className="text-[28px] mb-4">📭</p>
           <p>没有找到匹配的文章</p>
         </div>
       )}

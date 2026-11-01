@@ -244,10 +244,10 @@ export default function GrowthWorkspace() {
     <div className="space-y-6 pb-12">
       <GrowthProjectTracker />
 
-      <details className="group overflow-hidden rounded-3xl border border-[var(--color-border-light)] bg-white">
+      <details className="group overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 marker:content-none sm:px-7">
           <div>
-            <p className="text-xs font-semibold tracking-[0.14em] text-[var(--color-primary-dark)]">复盘与周报</p>
+            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">复盘与周报</p>
             <h2 className="mt-1 text-xl font-semibold">需要时，再把进展沉淀成素材</h2>
             <p className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">补充 STAR、生成周报和管理私人情绪，都不会打断上面的事项跟进。</p>
           </div>
@@ -259,8 +259,8 @@ export default function GrowthWorkspace() {
 
         <div className="space-y-8 border-t border-[var(--color-border-light)] px-5 py-6 sm:px-7 sm:py-8">
           <div aria-live="polite">
-            {error ? <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
-            {!error && notice ? <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p> : null}
+            {error ? <p role="alert" className="rounded-[10px] bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]">{error}</p> : null}
+            {!error && notice ? <p className="rounded-[10px] bg-[var(--color-primary-soft)] px-4 py-3 text-sm text-[var(--color-primary-dark)]">{notice}</p> : null}
           </div>
 
           <section aria-labelledby="growth-star-review-title">
@@ -277,13 +277,13 @@ export default function GrowthWorkspace() {
                 {workspace.recent_event_candidates.map((item) => {
                   const draft = eventDrafts[item.id] || eventDraft(item);
                   return (
-                    <article key={item.id} className="rounded-2xl border border-amber-100 bg-amber-50/30 p-4 sm:p-5">
+                    <article key={item.id} className="rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg-warm)] p-4 sm:p-5">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <p className="text-xs text-[var(--color-text-muted)]">{item.occurred_on}</p>
                           <h4 className="mt-1 font-semibold">{draft.task}</h4>
                         </div>
-                        <span className="rounded-full bg-white px-2.5 py-1 text-xs text-amber-800">
+                        <span className="rounded-full bg-white px-2.5 py-1 text-xs text-[var(--color-primary-dark)]">
                           {item.evidence_gaps.length ? `还可补 ${item.evidence_gaps.length} 项` : "STAR 已齐"}
                         </span>
                       </div>
@@ -295,14 +295,14 @@ export default function GrowthWorkspace() {
                         <StarCell label="R · 结果" value={draft.result} />
                       </div>
 
-                      <details className="mt-4 rounded-xl border border-amber-100 bg-white p-4">
+                      <details className="mt-4 rounded-[10px] border border-[var(--color-border-strong)] bg-white p-4">
                         <summary className="cursor-pointer text-sm font-medium">补充或修正（全部可选）</summary>
                         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                          <label className="text-xs text-[var(--color-text-secondary)]">情境<textarea rows={3} value={draft.situation} onChange={(event) => updateEventDraft(item, "situation", event.target.value)} className="mt-1 block w-full rounded-xl border bg-white px-3 py-2.5 text-sm leading-6" placeholder="当时的背景和问题" /></label>
-                          <label className="text-xs text-[var(--color-text-secondary)]">任务<textarea rows={3} value={draft.task} onChange={(event) => updateEventDraft(item, "task", event.target.value)} className="mt-1 block w-full rounded-xl border bg-white px-3 py-2.5 text-sm leading-6" placeholder="要达成什么" /></label>
-                          <label className="text-xs text-[var(--color-text-secondary)]">行动<textarea rows={3} value={draft.action} onChange={(event) => updateEventDraft(item, "action", event.target.value)} className="mt-1 block w-full rounded-xl border bg-white px-3 py-2.5 text-sm leading-6" placeholder="你具体做了什么" /></label>
-                          <label className="text-xs text-[var(--color-text-secondary)]">结果<textarea rows={3} value={draft.result} onChange={(event) => updateEventDraft(item, "result", event.target.value)} className="mt-1 block w-full rounded-xl border bg-white px-3 py-2.5 text-sm leading-6" placeholder="已经发生的可验证结果" /></label>
-                          <label className="text-xs text-[var(--color-text-secondary)] sm:col-span-2">你的角色<input value={draft.role} onChange={(event) => updateEventDraft(item, "role", event.target.value)} className="mt-1 block w-full rounded-xl border bg-white px-3 py-2.5 text-sm" placeholder="例如：项目负责人、协调人" /></label>
+                          <label className="text-xs text-[var(--color-text-secondary)]">情境<textarea rows={3} value={draft.situation} onChange={(event) => updateEventDraft(item, "situation", event.target.value)} className="mt-1 block w-full rounded-[10px] border bg-white px-3 py-2.5 text-sm leading-6" placeholder="当时的背景和问题" /></label>
+                          <label className="text-xs text-[var(--color-text-secondary)]">任务<textarea rows={3} value={draft.task} onChange={(event) => updateEventDraft(item, "task", event.target.value)} className="mt-1 block w-full rounded-[10px] border bg-white px-3 py-2.5 text-sm leading-6" placeholder="要达成什么" /></label>
+                          <label className="text-xs text-[var(--color-text-secondary)]">行动<textarea rows={3} value={draft.action} onChange={(event) => updateEventDraft(item, "action", event.target.value)} className="mt-1 block w-full rounded-[10px] border bg-white px-3 py-2.5 text-sm leading-6" placeholder="你具体做了什么" /></label>
+                          <label className="text-xs text-[var(--color-text-secondary)]">结果<textarea rows={3} value={draft.result} onChange={(event) => updateEventDraft(item, "result", event.target.value)} className="mt-1 block w-full rounded-[10px] border bg-white px-3 py-2.5 text-sm leading-6" placeholder="已经发生的可验证结果" /></label>
+                          <label className="text-xs text-[var(--color-text-secondary)] sm:col-span-2">你的角色<input value={draft.role} onChange={(event) => updateEventDraft(item, "role", event.target.value)} className="mt-1 block w-full rounded-[10px] border bg-white px-3 py-2.5 text-sm" placeholder="例如：项目负责人、协调人" /></label>
                         </div>
                       </details>
 
@@ -315,7 +315,7 @@ export default function GrowthWorkspace() {
                 })}
               </div>
             ) : (
-              <p className="mt-4 rounded-xl bg-[var(--color-bg-warm)] px-4 py-3 text-sm text-[var(--color-text-secondary)]">当一件事标记完成后，它会在这里等你确认。</p>
+              <p className="mt-4 rounded-[10px] bg-[var(--color-bg-warm)] px-4 py-3 text-sm text-[var(--color-text-secondary)]">当一件事标记完成后，它会在这里等你确认。</p>
             )}
           </section>
 
@@ -327,7 +327,7 @@ export default function GrowthWorkspace() {
               <div className="mt-4">
                 <div className="grid gap-2 sm:grid-cols-2">
                   {workspace.confirmed_reportable_events.map((item) => (
-                    <label key={item.id} className="flex cursor-pointer gap-3 rounded-xl bg-[var(--color-bg-warm)] p-3">
+                    <label key={item.id} className="flex cursor-pointer gap-3 rounded-[10px] bg-[var(--color-bg-warm)] p-3">
                       <input type="checkbox" checked={reportEvents.includes(item.id)} onChange={() => toggleReportEvent(item.id)} className="mt-1" />
                       <span><span className="block text-sm font-medium">{item.task}</span><span className="mt-1 block text-xs text-[var(--color-text-muted)]">{item.occurred_on} · {item.result || "结果待补"}</span></span>
                     </label>
@@ -342,17 +342,17 @@ export default function GrowthWorkspace() {
                 {workspace.recent_reports.slice(0, 3).map((item) => {
                   const locked = item.status === "exported" || item.status === "archived";
                   return (
-                    <article key={item.id} className="rounded-2xl border border-[var(--color-border-light)] p-4 sm:p-5">
+                    <article key={item.id} className="rounded-[10px] border border-[var(--color-border-light)] p-4 sm:p-5">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <h4 className="font-semibold">{item.week_start} 周回顾 · v{item.version}</h4>
                         <span className="rounded-full bg-[var(--color-bg-warm)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)]">{reportStatusLabel[item.status]}</span>
                       </div>
-                      <textarea aria-label={`${item.week_start} 周报正文`} rows={9} value={reportText[item.id] || ""} readOnly={locked} onChange={(event) => setReportText((current) => ({ ...current, [item.id]: event.target.value }))} className="mt-3 w-full rounded-xl border px-3 py-3 text-sm leading-6 read-only:bg-[var(--color-bg-warm)] read-only:text-[var(--color-text-secondary)]" />
+                      <textarea aria-label={`${item.week_start} 周报正文`} rows={9} value={reportText[item.id] || ""} readOnly={locked} onChange={(event) => setReportText((current) => ({ ...current, [item.id]: event.target.value }))} className="mt-3 w-full rounded-[10px] border px-3 py-3 text-sm leading-6 read-only:bg-[var(--color-bg-warm)] read-only:text-[var(--color-text-secondary)]" />
                       <div className="mt-3 flex flex-wrap items-center gap-2">
-                        {!locked ? <button type="button" onClick={() => void updateReport(item, item.status)} disabled={busy !== null} className="rounded-lg border px-3 py-2 text-xs font-medium disabled:opacity-50">保存修改</button> : null}
-                        {item.status === "draft" ? <button type="button" onClick={() => void updateReport(item, "reviewed")} disabled={busy !== null} className="rounded-lg bg-[var(--color-primary-dark)] px-3 py-2 text-xs text-white disabled:opacity-50">保存并标记已复核</button> : null}
-                        {item.status === "reviewed" ? <button type="button" onClick={() => void updateReport(item, "exported")} disabled={busy !== null} className="rounded-lg bg-[var(--color-primary-dark)] px-3 py-2 text-xs text-white disabled:opacity-50">标记为可导出</button> : null}
-                        {item.status !== "archived" ? <button type="button" onClick={() => void updateReport(item, "archived")} disabled={busy !== null} className="rounded-lg px-3 py-2 text-xs text-[var(--color-text-muted)] underline underline-offset-2 disabled:opacity-50">归档</button> : null}
+                        {!locked ? <button type="button" onClick={() => void updateReport(item, item.status)} disabled={busy !== null} className="rounded-[8px] border px-3 py-2 text-xs font-medium disabled:opacity-50">保存修改</button> : null}
+                        {item.status === "draft" ? <button type="button" onClick={() => void updateReport(item, "reviewed")} disabled={busy !== null} className="rounded-[8px] bg-[var(--color-primary-dark)] px-3 py-2 text-xs text-white disabled:opacity-50">保存并标记已复核</button> : null}
+                        {item.status === "reviewed" ? <button type="button" onClick={() => void updateReport(item, "exported")} disabled={busy !== null} className="rounded-[8px] bg-[var(--color-primary-dark)] px-3 py-2 text-xs text-white disabled:opacity-50">标记为可导出</button> : null}
+                        {item.status !== "archived" ? <button type="button" onClick={() => void updateReport(item, "archived")} disabled={busy !== null} className="rounded-[8px] px-3 py-2 text-xs text-[var(--color-text-muted)] underline underline-offset-2 disabled:opacity-50">归档</button> : null}
                         <span className="text-xs text-[var(--color-text-muted)]">{busy === `report-${item.id}` ? "正在保存…" : "不会自动发送"}</span>
                       </div>
                     </article>
@@ -368,9 +368,9 @@ export default function GrowthWorkspace() {
               <p className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">这些内容不会进入事项、周报或职业资产，你可以随时删除。</p>
               <div className="mt-4 space-y-2">
                 {workspace.private_emotion_notes.map((item) => (
-                  <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-violet-50/60 px-4 py-3 text-sm text-violet-950">
+                  <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-[var(--color-bg-subtle)] px-4 py-3 text-sm text-[var(--color-text-secondary)]">
                     <span>{new Date(item.created_at).toLocaleDateString("zh-CN")} · {item.deidentified_fact || "仅保留加密原文"}</span>
-                    <button type="button" onClick={() => void deleteEmotionNote(item.id)} disabled={busy !== null} className="text-xs font-medium text-violet-800 underline underline-offset-2 disabled:opacity-50">{busy === `emotion-${item.id}` ? "正在删除…" : "删除"}</button>
+                    <button type="button" onClick={() => void deleteEmotionNote(item.id)} disabled={busy !== null} className="text-xs font-medium text-[var(--color-text-secondary)] underline underline-offset-2 disabled:opacity-50">{busy === `emotion-${item.id}` ? "正在删除…" : "删除"}</button>
                   </div>
                 ))}
               </div>
@@ -384,8 +384,8 @@ export default function GrowthWorkspace() {
 
 function StarCell({ label, value }: { label: string; value?: string | null }) {
   return (
-    <div className={`rounded-xl p-3 text-sm leading-6 ${value ? "bg-white" : "border border-dashed border-amber-200 bg-white/50 text-[var(--color-text-muted)]"}`}>
-      <p className="text-xs font-semibold text-amber-800">{label}</p>
+    <div className={`rounded-[10px] p-3 text-sm leading-6 ${value ? "bg-white" : "border border-dashed border-[var(--color-border-strong)] bg-white text-[var(--color-text-muted)]"}`}>
+      <p className="text-xs font-semibold text-[var(--color-primary-dark)]">{label}</p>
       <p className="mt-1 line-clamp-4">{value || "暂时不知道，以后再补"}</p>
     </div>
   );
