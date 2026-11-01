@@ -119,7 +119,7 @@ export default function KnowledgePreview({ categories, title = "和当前问题�
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
           
-          <h2 id="domain-knowledge-title" className="mt-1 text-xl font-semibold">{title}</h2>
+          <h2 id="domain-knowledge-title" className="text-base mt-1 font-semibold">{title}</h2>
           {contextLabel && <p className="mt-2 line-clamp-2 max-w-3xl text-xs leading-5 text-[var(--color-text-muted)]">当前问询：{contextLabel}</p>}
         </div>
         {showAllLink && <Link href="/knowledge" className="shrink-0 text-sm font-medium text-[var(--color-primary-dark)] hover:underline">查看全部知识 →</Link>}
@@ -130,7 +130,7 @@ export default function KnowledgePreview({ categories, title = "和当前问题�
             key={article.slug}
             type="button"
             onClick={() => openArticle(article.slug)}
-            className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30"
+            className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 text-left transition-all  hover:border-[var(--color-primary)]/30"
           >
             <p className="text-xs text-[var(--color-text-muted)]">{article.category}</p>
             <h3 className="mt-2 font-medium text-[var(--color-text)]">{article.title}</h3>

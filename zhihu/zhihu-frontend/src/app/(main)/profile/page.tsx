@@ -336,7 +336,7 @@ export default function ProfilePage() {
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
         
-        <h1 className="mt-1 text-2xl font-semibold">个人中心</h1>
+        <h1 className="text-2xl sm:text-[28px] mt-1 font-semibold">个人中心</h1>
         <p className="mt-2 text-sm text-[var(--color-text-secondary)]">统一管理你的职场档案、简历版本和求职材料。</p>
       </div>
 
@@ -356,7 +356,7 @@ export default function ProfilePage() {
 
       {/* 基本情况 */}
       {section === "profile" && <div className="card">
-        <h2 className="text-lg font-semibold mb-4">基本情况</h2>
+        <h2 className="text-base font-semibold mb-4">基本情况</h2>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-sm text-[var(--color-text-muted)]">用户名</label>
@@ -401,7 +401,7 @@ export default function ProfilePage() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             
-            <h2 className="mt-1 text-lg font-semibold">用于机会守护的简历</h2>
+            <h2 className="text-base mt-1 font-semibold">用于机会守护的简历</h2>
             <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">每次上传都保留独立版本、原文和原始文件；解析后的学历、经历、项目和技能会用于 JD 匹配，标签只作快速索引。</p>
           </div>
           <label className={`btn-primary cursor-pointer text-sm ${resumeBusy ? "pointer-events-none opacity-60" : ""}`}>
@@ -427,7 +427,7 @@ export default function ProfilePage() {
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-medium">v{resume.version_number} · {resume.display_name}</p>
-                      {resume.is_active && <span className="rounded-full bg-[var(--color-primary-selected)] px-2 py-0.5 text-xs text-[var(--color-primary-dark)]">当前使用</span>}
+                      {resume.is_active && <span className="rounded-[6px] bg-[var(--color-primary-selected)] px-2 py-0.5 text-xs text-[var(--color-primary-dark)]">当前使用</span>}
                     </div>
                     <p className="mt-1 text-xs text-[var(--color-text-muted)]">{resume.text_length.toLocaleString("zh-CN")} 字 · {new Date(resume.created_at).toLocaleDateString("zh-CN")} · {resume.profile_parse_mode === "ai" ? "AI 已解析" : "规则解析"} · {resume.has_original_file ? "原件已保存" : "旧版本无原件"}</p>
                   </div>
@@ -467,7 +467,7 @@ export default function ProfilePage() {
 
       {/* 隐私设置 */}
       {section === "privacy" && <div className="card">
-        <h2 className="text-lg font-semibold mb-4">隐私设置</h2>
+        <h2 className="text-base font-semibold mb-4">隐私设置</h2>
         <div className="space-y-3">
           <div className="py-3 border-b border-[var(--color-border-light)]">
             <div className="max-w-3xl">
@@ -528,7 +528,7 @@ export default function ProfilePage() {
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !resumeDeleteBusy) setResumeToDelete(null); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="resume-delete-title" className="w-full max-w-lg rounded-t-[10px] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-[10px]">
             
-            <h3 id="resume-delete-title" className="mt-2 text-xl font-semibold">删除 v{resumeToDelete.version_number} · {resumeToDelete.display_name}？</h3>
+            <h3 id="resume-delete-title" className="text-[15px] mt-2 font-semibold">删除 v{resumeToDelete.version_number} · {resumeToDelete.display_name}？</h3>
             <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">只删除这一个简历版本及它的原件。其他简历版本、Offer、目标岗位和模拟面试记录都会保留。</p>
             <div className="mt-5 rounded-[10px] bg-[var(--color-bg-warm)] p-4 text-sm leading-6 text-[var(--color-text-secondary)]">
               <p>这份简历生成的岗位匹配分析和投递版草稿会一起删除。</p>
@@ -547,7 +547,7 @@ export default function ProfilePage() {
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-[10px] p-6 max-w-sm w-full mx-4">
-            <h3 className="text-lg font-semibold mb-2">确认清空数据？</h3>
+            <h3 className="text-[15px] font-semibold mb-2">确认清空数据？</h3>
             <p className="text-sm text-[var(--color-text-muted)] mb-4">将永久删除简历、机会分析、Offer、合同、工资条、收支账本、未完成识别批次、OCR 文字与切片、计算记录等全部业务数据。账号保留，可以重新使用；此操作不可恢复。</p>
             <div className="flex gap-3 justify-end">
               <button onClick={() => setShowDeleteConfirm(false)} className="px-4 py-2 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)] rounded-[8px]">取消</button>
@@ -563,7 +563,7 @@ export default function ProfilePage() {
       {showAccountDeleteConfirm && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-[10px] p-6 max-w-sm w-full mx-4">
-            <h3 className="text-lg font-semibold mb-2">确认删除账号？</h3>
+            <h3 className="text-[15px] font-semibold mb-2">确认删除账号？</h3>
             <p className="text-sm text-[var(--color-text-muted)] mb-4">将永久删除账号，以及简历、机会分析、Offer、合同、工资条、收支账本、未完成识别批次、OCR 文字与切片、计算记录等全部数据。此操作不可恢复。</p>
             <div className="flex gap-3 justify-end">
               <button onClick={() => setShowAccountDeleteConfirm(false)} className="px-4 py-2 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)] rounded-[8px]">取消</button>
@@ -590,7 +590,7 @@ function ResumeDetailDialog({ detail, busy, onClose, onReparse, onOpenOriginal }
       <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[10px] bg-white p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="flex flex-wrap items-center gap-2"><h2 className="text-xl font-semibold">v{detail.version_number} · {detail.display_name}</h2>{detail.is_active && <span className="tag tag-primary">当前使用</span>}</div>
+            <div className="flex flex-wrap items-center gap-2"><h2 className="text-base font-semibold">v{detail.version_number} · {detail.display_name}</h2>{detail.is_active && <span className="tag tag-primary">当前使用</span>}</div>
             <p className="mt-1 text-xs text-[var(--color-text-muted)]">{detail.text_length.toLocaleString("zh-CN")} 字 · {new Date(detail.created_at).toLocaleString("zh-CN")} · {detail.profile_parse_mode === "ai" ? `AI 解析${detail.profile_parse_model ? `（${detail.profile_parse_model}）` : ""}` : "本地规则解析"}</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-[8px] px-3 py-1.5 text-sm text-[var(--color-text-muted)] hover:bg-[var(--color-bg-warm)]">关闭</button>

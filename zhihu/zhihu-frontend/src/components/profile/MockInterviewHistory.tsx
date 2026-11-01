@@ -29,7 +29,7 @@ function selectTrendRange(sessions: MockInterviewSession[], range: TrendRange) {
 
 function TrendRangeControl({ value, onChange, total }: { value: TrendRange; onChange: (value: TrendRange) => void; total: number }) {
   return <div className="flex flex-wrap items-center gap-2" aria-label="选择趋势参考范围">
-    {trendRangeOptions.map((option) => <button key={option.value} type="button" onClick={() => onChange(option.value)} className={`rounded-full px-3.5 py-2 text-xs font-medium transition ${value === option.value ? "bg-[var(--color-primary)] text-white" : "border border-[var(--color-border-light)] bg-white text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]"}`}>{option.label}</button>)}
+    {trendRangeOptions.map((option) => <button key={option.value} type="button" onClick={() => onChange(option.value)} className={`rounded-[6px] px-3.5 py-2 text-xs font-medium transition ${value === option.value ? "bg-[var(--color-primary)] text-white" : "border border-[var(--color-border-light)] bg-white text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]"}`}>{option.label}</button>)}
     <span className="ml-1 text-xs text-[var(--color-text-muted)]">共 {total} 场有效复盘</span>
   </div>;
 }
@@ -47,7 +47,7 @@ function ScoreTrendChart({ sessions, label }: { sessions: MockInterviewSession[]
   const points = scores.map((score, index) => `${xAt(index)},${yAt(score)}`).join(" ");
   const areaPoints = `${left},${bottom} ${points} ${right},${bottom}`;
   return <div className="overflow-hidden rounded-[10px] border border-white/70">
-    <div className="flex items-center justify-between border-b border-[var(--color-border-light)] px-5 py-4"><div><p className="text-sm font-semibold">综合表现轨迹</p><p className="mt-0.5 text-xs text-[var(--color-text-muted)]">每个点代表一场已完成并生成评分的练习</p></div><span className="rounded-full bg-[var(--color-primary-soft)] px-3 py-1 text-xs text-[var(--color-primary-dark)]">0—100 分</span></div>
+    <div className="flex items-center justify-between border-b border-[var(--color-border-light)] px-5 py-4"><div><p className="text-sm font-semibold">综合表现轨迹</p><p className="mt-0.5 text-xs text-[var(--color-text-muted)]">每个点代表一场已完成并生成评分的练习</p></div><span className="rounded-[6px] bg-[var(--color-primary-soft)] px-3 py-1 text-xs text-[var(--color-primary-dark)]">0—100 分</span></div>
     <div className="overflow-x-auto px-2 pb-2"><svg viewBox={`0 0 ${width} 210`} style={{ minWidth: `${width}px` }} className="h-[260px] w-full" role="img" aria-label={label}><defs><linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#B4572F" stopOpacity="0.24"/><stop offset="100%" stopColor="#B4572F" stopOpacity="0"/></linearGradient></defs>{[0, 25, 50, 75, 100].map((tick) => { const y = yAt(tick); return <g key={tick}><line x1={left} y1={y} x2={right} y2={y} stroke={tick === 0 ? "#E6E0D7" : "#E6E0D7"} strokeDasharray={tick === 0 ? undefined : "5 6"}/><text x="30" y={y + 4} textAnchor="end" fontSize="10" fill="#B4572F">{tick}</text></g>; })}<polygon points={areaPoints} fill={`url(#${gradientId})`}/><polyline points={points} fill="none" stroke="#B4572F" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>{scores.map((score, index) => { const x = xAt(index); const y = yAt(score); const date = new Date(sessions[index].created_at); return <g key={sessions[index].id}><title>{`${sessions[index].job_snapshot.title || "目标岗位"} · ${date.toLocaleString("zh-CN")} · ${score} 分`}</title><circle cx={x} cy={y} r="7" fill="#fff" stroke="#B4572F" strokeWidth="4"/><text x={x} y={Math.max(15, y - 13)} textAnchor="middle" fontSize="11" fontWeight="600" fill="#6B3A22">{score}</text><text x={x} y="188" textAnchor="middle" fontSize="10" fill="#B4572F">{`${date.getMonth() + 1}/${date.getDate()}`}</text><text x={x} y="202" textAnchor="middle" fontSize="9" fill="#D9D2C4">第 {index + 1} 场</text></g>; })}</svg></div>
   </div>;
 }
@@ -81,7 +81,7 @@ function FullInterviewGrowth({ items }: { items: MockInterviewSession[] }) {
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
         <div>
           
-          <h2 className="mt-2 text-2xl font-semibold">完整模拟表现趋势</h2>
+          <h2 className="text-base mt-2 font-semibold">完整模拟表现趋势</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--color-text-secondary)]">自由选择参考范围，观察整体变化；跨岗位和跨难度只表示训练状态，同岗位同难度的变化才适合直接比较。</p>
         </div>
         <TrendRangeControl value={range} onChange={setRange} total={allSessions.length}/>
@@ -99,7 +99,7 @@ function FullInterviewGrowth({ items }: { items: MockInterviewSession[] }) {
         <div className="rounded-[10px] border border-[var(--color-border-light)] bg-[var(--color-bg-subtle)] p-5">
           <div className="flex items-start justify-between gap-3">
             <div><h3 className="text-base font-semibold">最新能力状态</h3><p className="mt-1 text-xs text-[var(--color-text-muted)]">{baseline ? "对比所选区间起点" : "需要至少两场记录"}</p></div>
-            <span className="max-w-32 truncate rounded-full bg-white px-3 py-1 text-xs text-[var(--color-text-muted)]" title={latest.job_snapshot.title || "目标岗位"}>{latest.job_snapshot.title || "目标岗位"}</span>
+            <span className="max-w-32 truncate rounded-[6px] bg-white px-3 py-1 text-xs text-[var(--color-text-muted)]" title={latest.job_snapshot.title || "目标岗位"}>{latest.job_snapshot.title || "目标岗位"}</span>
           </div>
           <div className="mt-6 space-y-5">
             {(latest.report.dimensions || []).map((dimension, index) => {
@@ -143,7 +143,7 @@ function SelfIntroductionTrend({ items }: { items: MockInterviewSession[] }) {
   const previous = comparable.length > 1 ? scores[scores.length - 2] : null;
   const delta = previous == null ? null : scores[scores.length - 1] - previous;
   return <section className="card overflow-hidden">
-    <div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="mt-1 text-xl font-semibold">自我介绍专项趋势</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">{latest.job_snapshot.title || "目标岗位"} · {latest.target_duration_seconds || 60} 秒 · 同岗位同时长同口径</p></div><div className="space-y-3"><TrendRangeControl value={range} onChange={setRange} total={allComparable.length}/><div className="text-right"><span className="text-xs text-[var(--color-text-muted)]">最新 </span><span className="text-lg font-semibold text-[var(--color-primary-dark)]">{scores[scores.length - 1]} / 100</span>{delta !== null && <span className={`ml-2 text-xs ${delta >= 0 ? "text-[var(--color-primary)]" : "text-[var(--color-primary-dark)]"}`}>较上次 {delta >= 0 ? "+" : ""}{delta}</span>}</div></div></div>
+    <div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="text-base mt-1 font-semibold">自我介绍专项趋势</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">{latest.job_snapshot.title || "目标岗位"} · {latest.target_duration_seconds || 60} 秒 · 同岗位同时长同口径</p></div><div className="space-y-3"><TrendRangeControl value={range} onChange={setRange} total={allComparable.length}/><div className="text-right"><span className="text-xs text-[var(--color-text-muted)]">最新 </span><span className="text-lg font-semibold text-[var(--color-primary-dark)]">{scores[scores.length - 1]} / 100</span>{delta !== null && <span className={`ml-2 text-xs ${delta >= 0 ? "text-[var(--color-primary)]" : "text-[var(--color-primary-dark)]"}`}>较上次 {delta >= 0 ? "+" : ""}{delta}</span>}</div></div></div>
     <div className="mt-5"><ScoreTrendChart sessions={comparable} label="自我介绍最近同口径练习综合得分趋势"/></div>
   </section>;
 }
@@ -166,7 +166,7 @@ export default function MockInterviewHistory() {
   return <div className="space-y-5">
     <div>
       
-      <h2 className="mt-1 text-xl font-semibold">面试成长与练习记录</h2>
+      <h2 className="text-base mt-1 font-semibold">面试成长与练习记录</h2>
       <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">这里保存完整模拟和专项练习的逐字稿、固定维度评分与文字复盘，不保存语音。语音模拟面试暂停开放，已有记录仍可查看。</p>
     </div>
     {error && <p className="rounded-[10px] bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]">{error}</p>}
@@ -175,8 +175,8 @@ export default function MockInterviewHistory() {
     {items.length === 0 ? <div className="card text-sm leading-6 text-[var(--color-text-secondary)]">还没有模拟面试记录。语音模拟面试暂停开放。</div> : items.map((item) => <article key={item.id} className="card">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-[var(--color-primary-selected)] px-2.5 py-1 text-[var(--color-primary-dark)]">{practiceTypeLabels[item.practice_type || "full_interview"]}</span>{item.practice_type !== "self_introduction" ? <><span className="rounded-full bg-[var(--color-bg-warm)] px-2.5 py-1 text-[var(--color-text-secondary)]">{interviewTypeLabels[item.interview_type] || item.interview_type}</span><span className="rounded-full bg-[var(--color-bg-warm)] px-2.5 py-1 text-[var(--color-text-secondary)]">{difficultyLabels[item.difficulty] || item.difficulty}</span></> : <span className="rounded-full bg-[var(--color-bg-warm)] px-2.5 py-1 text-[var(--color-text-secondary)]">{item.target_duration_seconds || 60} 秒</span>}</div>
-          <h3 className="mt-3 text-lg font-semibold">{item.job_snapshot.title || "目标岗位"}</h3>
+          <div className="flex flex-wrap gap-2 text-xs"><span className="rounded-[6px] bg-[var(--color-primary-selected)] px-2.5 py-1 text-[var(--color-primary-dark)]">{practiceTypeLabels[item.practice_type || "full_interview"]}</span>{item.practice_type !== "self_introduction" ? <><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-2.5 py-1 text-[var(--color-text-secondary)]">{interviewTypeLabels[item.interview_type] || item.interview_type}</span><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-2.5 py-1 text-[var(--color-text-secondary)]">{difficultyLabels[item.difficulty] || item.difficulty}</span></> : <span className="rounded-[6px] bg-[var(--color-bg-warm)] px-2.5 py-1 text-[var(--color-text-secondary)]">{item.target_duration_seconds || 60} 秒</span>}</div>
+          <h3 className="text-[15px] mt-3 font-semibold">{item.job_snapshot.title || "目标岗位"}</h3>
           <p className="mt-1 text-sm text-[var(--color-primary-dark)]">{item.job_snapshot.company_name || "企业待确认"}</p>
         </div>
         <div className="text-right text-xs leading-6 text-[var(--color-text-muted)]"><p>{new Date(item.created_at).toLocaleString("zh-CN")}</p><p>{durationLabel(item.duration_seconds)} · {item.turn_count} 轮回答</p></div>

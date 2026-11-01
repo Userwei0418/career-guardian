@@ -95,7 +95,7 @@ export default function RightsWorkspace() {
         <div className="grid gap-7 px-6 py-8 md:px-10 md:py-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
           <div>
             <p className="text-sm font-medium text-[var(--color-primary-dark)]">权益守护 · 劳动合同</p>
-            <h1 className="mt-4 max-w-3xl text-[28px] font-semibold leading-[1.18] tracking-tight md:text-[28px]">
+            <h1 className="text-2xl sm:text-[28px] mt-4 max-w-3xl font-semibold">
               劳动合同审查
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-[var(--color-text-secondary)]">
@@ -137,7 +137,7 @@ export default function RightsWorkspace() {
           <div className="grid gap-7 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div>
               <p className="text-xs font-semibold text-[var(--color-primary-dark)]">选择一种方式</p>
-              <h2 className="mt-2 text-2xl font-semibold">有文件就上传，只有文字也可以。</h2>
+              <h2 className="text-base mt-2 font-semibold">有文件就上传，只有文字也可以。</h2>
               <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">不用整理，也不用先关联 Offer。合同原文会和审查结果一起保存，之后随时可以回来查看。</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -159,7 +159,7 @@ export default function RightsWorkspace() {
           <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
             <div>
               
-              <h2 id="contracts-title" className="mt-1 text-2xl font-semibold">我的合同审查</h2>
+              <h2 id="contracts-title" className="text-base mt-1 font-semibold">我的合同审查</h2>
             </div>
             <p className="text-sm text-[var(--color-text-muted)]">{contracts.length} 份文件 · {totalFindings} 项当前核对内容</p>
           </div>
@@ -171,13 +171,13 @@ export default function RightsWorkspace() {
                   <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[var(--color-primary-light)] px-3 py-1 text-xs font-medium text-[var(--color-primary-dark)]">{documentKindLabels[contract.document_kind] || "用工文件"}</span>
-                        {["extracting", "processing"].includes(contract.parse_status) && <span className="rounded-full bg-[var(--color-bg-subtle)] px-3 py-1 text-xs font-medium text-[var(--color-text-secondary)]">正在读取文字</span>}
-                        {contract.parse_status === "reviewing" && <span className="rounded-full bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-medium text-[var(--color-primary-dark)]">正在逐段审查</span>}
-                        {contract.parse_status === "failed" && <span className="rounded-full bg-[var(--color-bg-warm)] px-3 py-1 text-xs font-medium text-[var(--color-primary-dark)]">文字未识别</span>}
-                        {counts.important > 0 && <span className="rounded-full bg-[var(--color-danger-light)] px-3 py-1 text-xs font-medium text-[var(--color-danger)]">{counts.important} 项重点核对</span>}
+                        <span className="rounded-[6px] bg-[var(--color-primary-light)] px-3 py-1 text-xs font-medium text-[var(--color-primary-dark)]">{documentKindLabels[contract.document_kind] || "用工文件"}</span>
+                        {["extracting", "processing"].includes(contract.parse_status) && <span className="rounded-[6px] bg-[var(--color-bg-subtle)] px-3 py-1 text-xs font-medium text-[var(--color-text-secondary)]">正在读取文字</span>}
+                        {contract.parse_status === "reviewing" && <span className="rounded-[6px] bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-medium text-[var(--color-primary-dark)]">正在逐段审查</span>}
+                        {contract.parse_status === "failed" && <span className="rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1 text-xs font-medium text-[var(--color-primary-dark)]">文字未识别</span>}
+                        {counts.important > 0 && <span className="rounded-[6px] bg-[var(--color-danger-light)] px-3 py-1 text-xs font-medium text-[var(--color-danger)]">{counts.important} 项重点核对</span>}
                       </div>
-                      <h3 className="mt-3 truncate text-lg font-semibold">{contract.display_name || contract.employer || "未命名劳动合同"}</h3>
+                      <h3 className="text-[15px] mt-3 truncate font-semibold">{contract.display_name || contract.employer || "未命名劳动合同"}</h3>
                       <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{contract.employer || "用人单位待识别"}{contract.work_location ?` · ${contract.work_location}` : ""}</p>
                       <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--color-text-muted)]">{contract.parse_notice || contract.latest_review?.summary || "原件已保存，等待开始审查。"}</p>
                       {contract.linked_offer && <p className="mt-2 text-xs font-medium text-[var(--color-primary-dark)]">归入 {contract.linked_offer.name || contract.linked_offer.company_name || `Offer #${contract.linked_offer.id}`}{contract.linked_offer_contract_count > 1 ?` · 第 ${contract.linked_offer_contract_index} / ${contract.linked_offer_contract_count} 份合同材料` :" · 1 份合同材料"}</p>}

@@ -77,7 +77,7 @@ export function CareerImageAdminPanel() {
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
           
-          <h3 id="career-image-task-title" className="mt-2 text-lg font-semibold">职业形象生成任务</h3>
+          <h3 id="career-image-task-title" className="text-[15px] mt-2 font-semibold">职业形象生成任务</h3>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-[var(--color-text-muted)]">查看每位用户的双尺寸异步任务、版本、失败原因和完成时间。这里不展示脱敏摘要原文或生成提示词。</p>
         </div>
         <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(event) => { event.preventDefault(); setSearch(username); void load(1, status, username); }}>
@@ -99,12 +99,12 @@ export function CareerImageAdminPanel() {
                 <div className="flex flex-wrap items-center gap-2">
                   <h4 className="font-semibold">{item.username}</h4>
                   <span className="text-xs text-[var(--color-text-muted)]">用户 #{item.user_id} · 版本 v{item.version_number}</span>
-                  {item.is_current && <span className="rounded-full bg-[var(--color-primary-soft)] px-2.5 py-1 text-xs text-[var(--color-primary-dark)]">当前版本</span>}
-                  {item.is_stale && <span className="rounded-full bg-[var(--color-bg-warm)] px-2.5 py-1 text-xs text-[var(--color-primary-dark)]">资料已更新</span>}
+                  {item.is_current && <span className="rounded-[6px] bg-[var(--color-primary-soft)] px-2.5 py-1 text-xs text-[var(--color-primary-dark)]">当前版本</span>}
+                  {item.is_stale && <span className="rounded-[6px] bg-[var(--color-bg-warm)] px-2.5 py-1 text-xs text-[var(--color-primary-dark)]">资料已更新</span>}
                 </div>
                 <p className="mt-2 break-all text-xs text-[var(--color-text-muted)]">{item.provider_name} · {item.model} · {item.style_version}</p>
               </div>
-              <span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${statusStyles[item.status]}`}>{statusLabels[item.status]}</span>
+              <span className={`w-fit rounded-[6px] px-3 py-1 text-xs font-medium ${statusStyles[item.status]}`}>{statusLabels[item.status]}</span>
             </div>
             <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               <div className="rounded-[10px] bg-white p-3 text-sm"><p className="text-xs text-[var(--color-text-muted)]">兼容横图</p><p className="mt-1 font-medium">{item.landscape_size} · {statusLabels[item.landscape_status as CareerImageStatus] || item.landscape_status}</p>{item.landscape_error && <p className="mt-2 break-words text-xs leading-5 text-[var(--color-danger)]">{item.landscape_error}</p>}</div>

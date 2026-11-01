@@ -248,10 +248,10 @@ export default function GrowthWorkspace() {
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 marker:content-none sm:px-7">
           <div>
             <p className="text-xs font-semibold text-[var(--color-primary-dark)]">复盘与周报</p>
-            <h2 className="mt-1 text-xl font-semibold">需要时，再把进展沉淀成素材</h2>
+            <h2 className="text-base mt-1 font-semibold">需要时，再把进展沉淀成素材</h2>
             <p className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">补充 STAR、生成周报和管理私人情绪，都不会打断上面的事项跟进。</p>
           </div>
-          <span className="flex shrink-0 items-center gap-2 rounded-full bg-[var(--color-bg-warm)] px-3 py-2 text-xs text-[var(--color-text-secondary)]">
+          <span className="flex shrink-0 items-center gap-2 rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-2 text-xs text-[var(--color-text-secondary)]">
             {reviewCount ? `${reviewCount} 项待处理` : "按需展开"}
             <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
           </span>
@@ -266,7 +266,7 @@ export default function GrowthWorkspace() {
           <section aria-labelledby="growth-star-review-title">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h3 id="growth-star-review-title" className="text-lg font-semibold">刚完成的事</h3>
+                <h3 id="growth-star-review-title" className="text-[15px] font-semibold">刚完成的事</h3>
                 <p className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">系统先用已知信息组成 STAR 草稿。所有补充都可选，不需要一次填完。</p>
               </div>
               <span className="text-sm text-[var(--color-text-muted)]">{workspace?.recent_event_candidates.length || 0} 条待确认</span>
@@ -283,7 +283,7 @@ export default function GrowthWorkspace() {
                           <p className="text-xs text-[var(--color-text-muted)]">{item.occurred_on}</p>
                           <h4 className="mt-1 font-semibold">{draft.task}</h4>
                         </div>
-                        <span className="rounded-full bg-white px-2.5 py-1 text-xs text-[var(--color-primary-dark)]">
+                        <span className="rounded-[6px] bg-white px-2.5 py-1 text-xs text-[var(--color-primary-dark)]">
                           {item.evidence_gaps.length ? `还可补 ${item.evidence_gaps.length} 项` : "STAR 已齐"}
                         </span>
                       </div>
@@ -320,7 +320,7 @@ export default function GrowthWorkspace() {
           </section>
 
           <section aria-labelledby="growth-weekly-report-title" className="border-t border-[var(--color-border-light)] pt-7">
-            <h3 id="growth-weekly-report-title" className="text-lg font-semibold">本周回顾</h3>
+            <h3 id="growth-weekly-report-title" className="text-[15px] font-semibold">本周回顾</h3>
             <p className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">只使用你已确认的素材。生成后可编辑、复核和导出，不会自动发送。</p>
 
             {workspace?.confirmed_reportable_events.length ? (
@@ -345,7 +345,7 @@ export default function GrowthWorkspace() {
                     <article key={item.id} className="rounded-[10px] border border-[var(--color-border-light)] p-4 sm:p-5">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <h4 className="font-semibold">{item.week_start} 周回顾 · v{item.version}</h4>
-                        <span className="rounded-full bg-[var(--color-bg-warm)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)]">{reportStatusLabel[item.status]}</span>
+                        <span className="rounded-[6px] bg-[var(--color-bg-warm)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)]">{reportStatusLabel[item.status]}</span>
                       </div>
                       <textarea aria-label={`${item.week_start} 周报正文`} rows={9} value={reportText[item.id] || ""} readOnly={locked} onChange={(event) => setReportText((current) => ({ ...current, [item.id]: event.target.value }))} className="mt-3 w-full rounded-[10px] border px-3 py-3 text-sm leading-6 read-only:bg-[var(--color-bg-warm)] read-only:text-[var(--color-text-secondary)]" />
                       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -364,7 +364,7 @@ export default function GrowthWorkspace() {
 
           {workspace?.private_emotion_notes.length ? (
             <section aria-labelledby="growth-private-emotion-title" className="border-t border-[var(--color-border-light)] pt-7">
-              <h3 id="growth-private-emotion-title" className="text-lg font-semibold">私人情绪记录</h3>
+              <h3 id="growth-private-emotion-title" className="text-[15px] font-semibold">私人情绪记录</h3>
               <p className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">这些内容不会进入事项、周报或职业资产，你可以随时删除。</p>
               <div className="mt-4 space-y-2">
                 {workspace.private_emotion_notes.map((item) => (

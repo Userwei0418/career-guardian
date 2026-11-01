@@ -129,7 +129,7 @@ function latestObservedAt(job: JobFact) {
 
 function MarketModeBadge({ mode }: { mode: MarketDataMode }) {
   const meta = modeMeta[mode];
-  return <span className={`rounded-full px-3 py-1 text-xs font-medium ${meta.className}`}>{meta.label}</span>;
+  return <span className={`rounded-[6px] px-3 py-1 text-xs font-medium ${meta.className}`}>{meta.label}</span>;
 }
 
 function SalaryDistribution({ insight }: { insight: SalaryInsightResponse }) {
@@ -420,7 +420,7 @@ export default function OpportunityWorkspace() {
               <span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--color-primary-light)] font-semibold text-[var(--color-primary-dark)]">机</span>
               <p className="text-sm font-medium text-[var(--color-primary-dark)]">机会守护</p>
             </div>
-            <h1 className="mt-7 max-w-3xl text-[28px] font-semibold leading-tight tracking-tight md:text-[28px]">这个岗位真实吗、适合我吗、市场情况如何？</h1>
+            <h1 className="text-2xl sm:text-[28px] mt-7 max-w-3xl font-semibold leading-tight">这个岗位真实吗、适合我吗、市场情况如何？</h1>
             <p className="mt-4 max-w-3xl leading-7 text-[var(--color-text-secondary)]">先看整体市场、城市和岗位方向，再结合自己的专业与经历深入选择具体机会。</p>
           </div>
           <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-6">
@@ -439,7 +439,7 @@ export default function OpportunityWorkspace() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold text-[var(--color-primary-dark)]">就业市场全景</p>
-              <h2 id="market-overview-title" className="mt-1 text-2xl font-semibold">先看市场，再选择求职方向</h2>
+              <h2 id="market-overview-title" className="text-base mt-1 font-semibold">先看市场，再选择求职方向</h2>
               <p className="mt-2 text-sm text-[var(--color-text-muted)]">从岗位数量、城市、方向和招聘类型快速了解就业市场。</p>
             </div>
           </div>
@@ -455,7 +455,7 @@ export default function OpportunityWorkspace() {
           {!directionOverview && <MarketOverviewCharts overview={marketOverview} onCitySelect={selectCity} onFamilySelect={selectFamily} />}
           <div className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <div><p className="text-sm font-semibold text-[var(--color-primary-dark)]">再定位个人方向</p><h3 className="mt-1 text-xl font-semibold">你的专业可以走向哪些求职方向？</h3><p className="mt-2 text-sm text-[var(--color-text-muted)]">输入自己的专业获得相关方向推荐，或从市场常见方向中直接选择。</p></div>
+              <div><p className="text-sm font-semibold text-[var(--color-primary-dark)]">再定位个人方向</p><h3 className="text-[15px] mt-1 font-semibold">你的专业可以走向哪些求职方向？</h3><p className="mt-2 text-sm text-[var(--color-text-muted)]">输入自己的专业获得相关方向推荐，或从市场常见方向中直接选择。</p></div>
               {directionOverview && <button type="button" onClick={browseAll} className="rounded-[10px] border border-[var(--color-border)] px-4 py-2 text-sm">退出当前方向</button>}
             </div>
             <form onSubmit={resolveMajorDirection} className="mt-5 grid gap-3 rounded-[10px] bg-[var(--color-primary-light)] p-4 md:grid-cols-[1fr_auto] md:items-end">
@@ -477,7 +477,7 @@ export default function OpportunityWorkspace() {
                   <div className="mt-4 grid gap-3 md:grid-cols-3">
                     {directionRecommendations.matches.map((match) => (
                       <button key={match.direction} type="button" onClick={() => selectFamily(match.direction, directionRecommendations.query)} className="rounded-[10px] border border-[var(--color-border-light)] bg-[var(--color-bg-warm)] p-4 text-left transition hover:border-[var(--color-primary)] hover:bg-white">
-                        <div className="flex items-center justify-between gap-3"><span className="font-semibold">{match.direction}</span><span className="rounded-full bg-white px-2 py-1 text-xs text-[var(--color-primary-dark)]">{match.score >= 0.82 ? "高度相关" : "可以探索"}</span></div>
+                        <div className="flex items-center justify-between gap-3"><span className="font-semibold">{match.direction}</span><span className="rounded-[6px] bg-white px-2 py-1 text-xs text-[var(--color-primary-dark)]">{match.score >= 0.82 ? "高度相关" : "可以探索"}</span></div>
                         <p className="mt-2 text-xs leading-5 text-[var(--color-text-secondary)]">{match.reason}</p>
                         <p className="mt-3 text-xs text-[var(--color-text-muted)]">{match.job_count.toLocaleString("zh-CN")} 个相关岗位 · 进入查看 →</p>
                       </button>
@@ -490,7 +490,7 @@ export default function OpportunityWorkspace() {
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {marketOverview.job_families.filter((family) => family.name !== "其他").slice(0, 12).map((family, index) => {
                 const active = directionOverview?.scope_label === family.name;
-                return <button key={family.code || family.name} type="button" onClick={() => selectFamily(family.name)} className={`group rounded-[10px] border p-4 text-left transition-all ${active ? "border-[var(--color-primary)] bg-[var(--color-primary-light)]" : "border-[var(--color-border-light)] bg-[var(--color-bg-warm)] hover:-translate-y-0.5 hover:border-[var(--color-primary)] hover:bg-white"}`}><div className="flex items-center justify-between gap-3"><span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-white text-xs font-semibold text-[var(--color-primary-dark)]">{String(index + 1).padStart(2, "0")}</span><span className="text-xs text-[var(--color-text-muted)]">{Math.round(family.share * 1000) / 10}%</span></div><p className="mt-4 font-semibold">{family.name}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">{family.count.toLocaleString("zh-CN")} 个相关岗位 <span className="ml-1 text-[var(--color-primary-dark)]">进入 →</span></p></button>;
+                return <button key={family.code || family.name} type="button" onClick={() => selectFamily(family.name)} className={`group rounded-[10px] border p-4 text-left transition-all ${active ? "border-[var(--color-primary)] bg-[var(--color-primary-light)]" : "border-[var(--color-border-light)] bg-[var(--color-bg-warm)]  hover:border-[var(--color-primary)] hover:bg-white"}`}><div className="flex items-center justify-between gap-3"><span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-white text-xs font-semibold text-[var(--color-primary-dark)]">{String(index + 1).padStart(2, "0")}</span><span className="text-xs text-[var(--color-text-muted)]">{Math.round(family.share * 1000) / 10}%</span></div><p className="mt-4 font-semibold">{family.name}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">{family.count.toLocaleString("zh-CN")} 个相关岗位 <span className="ml-1 text-[var(--color-primary-dark)]">进入 →</span></p></button>;
               })}
             </div>
           </div>
@@ -499,7 +499,7 @@ export default function OpportunityWorkspace() {
 
       {directionOverview && directionOverview.availability !== "unavailable" && (
         <section id="direction-workspace" className="scroll-mt-24 space-y-4 rounded-[10px] bg-[var(--color-primary-light)] p-5 md:p-7" aria-labelledby="direction-workspace-title">
-          <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">方向市场与能力</p><h2 id="direction-workspace-title" className="mt-1 text-2xl font-semibold">{directionOverview.scope_label}</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">重点查看能力要求、城市机会、学历门槛和薪资情况。</p></div><div className="flex flex-wrap gap-2 text-xs">{[["岗位", directionOverview.job_count], ["企业", directionOverview.company_count], ["城市", directionOverview.city_count]].map(([label, value]) => <span key={String(label)} className="rounded-full bg-white px-3 py-2 text-[var(--color-text-secondary)]"><strong className="text-[var(--color-text)]">{Number(value).toLocaleString("zh-CN")}</strong> {label}</span>)}</div></div>
+          <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">方向市场与能力</p><h2 id="direction-workspace-title" className="text-base mt-1 font-semibold">{directionOverview.scope_label}</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">重点查看能力要求、城市机会、学历门槛和薪资情况。</p></div><div className="flex flex-wrap gap-2 text-xs">{[["岗位", directionOverview.job_count], ["企业", directionOverview.company_count], ["城市", directionOverview.city_count]].map(([label, value]) => <span key={String(label)} className="rounded-[6px] bg-white px-3 py-2 text-[var(--color-text-secondary)]"><strong className="text-[var(--color-text)]">{Number(value).toLocaleString("zh-CN")}</strong> {label}</span>)}</div></div>
           <MarketOverviewCharts overview={directionOverview} onCitySelect={selectCity} onFamilySelect={selectFamily} />
           <div className="grid gap-4 lg:grid-cols-2">
             <article className="rounded-[10px] bg-white p-5"><h3 className="font-semibold">方向薪资区间</h3><div className="mt-4 grid grid-cols-3 gap-3">{[["较低区间", directionOverview.salary_p25], ["中位水平", directionOverview.salary_p50], ["较高区间", directionOverview.salary_p75]].map(([label, value]) => <div key={String(label)} className="rounded-[10px] bg-[var(--color-bg-warm)] p-3"><p className="text-xs text-[var(--color-text-muted)]">{label}</p><p className="mt-1 font-semibold">{money(value as number | null)}</p></div>)}</div></article>
@@ -509,7 +509,7 @@ export default function OpportunityWorkspace() {
       )}
 
       <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6" aria-labelledby="job-exploration-title">
-        <div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">精细岗位筛选</p><h2 id="job-exploration-title" className="mt-1 text-2xl font-semibold">{directionOverview ? `${directionOverview.scope_label} · 具体岗位` : "查找具体岗位"}</h2><p className="mt-2 text-sm text-[var(--color-text-muted)]">组合职务、公司、城市、专业和招聘类型，缩小到值得深入核对的机会。</p></div>
+        <div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">精细岗位筛选</p><h2 id="job-exploration-title" className="text-base mt-1 font-semibold">{directionOverview ? `${directionOverview.scope_label} · 具体岗位` : "查找具体岗位"}</h2><p className="mt-2 text-sm text-[var(--color-text-muted)]">组合职务、公司、城市、专业和招聘类型，缩小到值得深入核对的机会。</p></div>
         <form onSubmit={handleSearch} className="mt-5 grid gap-3 rounded-[10px] bg-[var(--color-bg-warm)] p-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_0.75fr_1fr_0.75fr_auto]">
           <label className="grid gap-1.5 text-sm text-[var(--color-text-secondary)]">职务<input value={filters.jobTitle} onChange={(event) => updateFilter("jobTitle", event.target.value)} className="rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-3 text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]" placeholder="如 数据分析师" /></label>
           <label className="grid gap-1.5 text-sm text-[var(--color-text-secondary)]">公司<input value={filters.company} onChange={(event) => updateFilter("company", event.target.value)} className="rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-3 text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]" placeholder="公司名称或简称" /></label>
@@ -537,7 +537,7 @@ export default function OpportunityWorkspace() {
             <div>
               <p className="text-xs font-semibold text-[var(--color-primary-dark)]">岗位探索</p>
               <div className="mt-1 flex items-center gap-2">
-                <h2 id="visible-job-list-title" className="text-2xl font-semibold">{listMode === "recommended" ? "优先推荐" : "全部岗位"}</h2>
+                <h2 id="visible-job-list-title" className="text-base font-semibold">{listMode === "recommended" ? "优先推荐" : "全部岗位"}</h2>
                 {listMode === "recommended" && (
                   <span className="group relative inline-flex">
                     <button type="button" aria-label="查看推荐原理" aria-describedby="recommendation-method" className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-bg-warm)] text-xs font-semibold text-[var(--color-primary-dark)] outline-none transition-colors hover:border-[var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/30">?</button>
@@ -570,7 +570,7 @@ export default function OpportunityWorkspace() {
                 return (
                   <Link key={job.job_id} href={`/opportunity/jobs/${encodeURIComponent(job.job_id)}${listMode === "recommended" && job.match_score != null ? `?list_score=${job.match_score}` : ""}`} className="grid gap-2 py-3.5 transition-colors hover:bg-[var(--color-bg-warm)] md:grid-cols-[1.5fr_0.6fr_0.9fr_auto] md:items-center md:px-3">
                     <div>
-                      <div className="flex items-center gap-2"><p className="line-clamp-1 font-medium">{job.title}</p>{listMode === "recommended" && job.match_score != null && <span title="与岗位详情使用相同的方向、背景门槛和技能证据评分；用于缩小范围，不代表录用概率。" className="shrink-0 rounded-full bg-[var(--color-primary-light)] px-2 py-1 text-xs font-semibold text-[var(--color-primary-dark)]">证据匹配度 {job.match_score}%</span>}</div>
+                      <div className="flex items-center gap-2"><p className="line-clamp-1 font-medium">{job.title}</p>{listMode === "recommended" && job.match_score != null && <span title="与岗位详情使用相同的方向、背景门槛和技能证据评分；用于缩小范围，不代表录用概率。" className="shrink-0 rounded-[6px] bg-[var(--color-primary-light)] px-2 py-1 text-xs font-semibold text-[var(--color-primary-dark)]">证据匹配度 {job.match_score}%</span>}</div>
                       <p className="mt-1 line-clamp-1 text-xs text-[var(--color-text-muted)]">{job.company_name} · {recruitmentLabel(job.recruitment_type)}{job.skills.length > 0 ?` · ${job.skills.slice(0, 3).join("、")}` : ""}</p>
                       {listMode === "all" && <p className="mt-1 text-xs text-[var(--color-text-muted)]">抓取 {calendarDate(latestObservedAt(job))} · 发布 {calendarDate(job.published_at)}</p>}
                       {listMode === "recommended" && job.match_reasons.length > 0 && <p className="mt-1 line-clamp-1 text-xs text-[var(--color-primary-dark)]">{job.match_reasons.join(" · ")}</p>}
@@ -599,7 +599,7 @@ export default function OpportunityWorkspace() {
         <section className="grid gap-4 lg:grid-cols-2" aria-label="市场洞察">
           <article className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6">
             
-            <h2 className="mt-1 text-xl font-semibold">{salary.city} 薪资位置</h2>
+            <h2 className="text-base mt-1 font-semibold">{salary.city} 薪资位置</h2>
             {salary.availability === "available" ? (
               <SalaryDistribution insight={salary} />
             ) : <p className="mt-5 text-sm text-[var(--color-text-secondary)]">{salary.note || "样本不足，暂不给出薪资分位。"}</p>}
@@ -607,7 +607,7 @@ export default function OpportunityWorkspace() {
           </article>
           <article className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6">
             
-            <h2 className="mt-1 text-xl font-semibold">常见能力要求</h2>
+            <h2 className="text-base mt-1 font-semibold">常见能力要求</h2>
             {skills.skills.length > 0 ? <SkillSignalChart insight={skills} /> : <p className="mt-5 text-sm text-[var(--color-text-secondary)]">暂时看不到稳定的能力要求。</p>}
             <p className="mt-5 text-xs text-[var(--color-text-muted)]">参考岗位 {skills.sample_size} 个</p>
           </article>

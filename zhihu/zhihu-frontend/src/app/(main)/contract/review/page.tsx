@@ -72,7 +72,7 @@ function Modal({ open, title, onClose, children }: { open: boolean; title: strin
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[var(--color-primary)] p-3" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section role="dialog" aria-modal="true" aria-label={title} className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[10px] border border-white/70 bg-white">
         <header className="flex items-center justify-between gap-4 border-b border-[var(--color-border-light)] px-5 py-4 md:px-7">
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 className="text-base font-semibold">{title}</h2>
           <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full bg-[var(--color-bg-warm)] text-xl" aria-label="关闭">×</button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto p-5 md:p-7">{children}</div>
@@ -288,7 +288,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
   if (!pending && findings.length === 0) {
     return (
       <div className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
-        <h2 className="text-xl font-semibold">这次没有形成可回指原文的核对项</h2>
+        <h2 className="text-base font-semibold">这次没有形成可回指原文的核对项</h2>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--color-text-secondary)]">这不等于合同没有风险，只表示当前规则或模型没有找到证据充分的条款。你可以重新审查，或直接按工资、试用期、工时、调岗、竞业和解除条件逐段查看原文。</p>
       </div>
     );
@@ -299,7 +299,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
       <section className="space-y-3 lg:col-start-1" aria-labelledby="clauses-title">
         <div className="mb-5">
           
-          <h2 id="clauses-title" className="mt-1 text-2xl font-semibold">合同里是怎么写的</h2>
+          <h2 id="clauses-title" className="text-base mt-1 font-semibold">合同里是怎么写的</h2>
           <p className="mt-2 text-sm text-[var(--color-text-muted)]">本地从原文拆出的真实条款，未做改写。</p>
         </div>
         {visibleSegments.map((segment) => {
@@ -311,7 +311,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
               className={`rounded-[10px] border bg-white p-5 transition ${active ? "border-[var(--color-primary)]" : "border-[var(--color-border-light)]"}`}
             >
               <div className="flex items-center justify-between gap-3">
-                <span className="rounded-full bg-[var(--color-bg-warm)] px-3 py-1 text-xs text-[var(--color-text-secondary)]">{segment.category}</span>
+                <span className="rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1 text-xs text-[var(--color-text-secondary)]">{segment.category}</span>
                 <span className="text-xs text-[var(--color-text-muted)]">{String(segment.order).padStart(2, "0")}</span>
               </div>
               <h3 className="mt-3 text-base font-semibold">{segment.title}</h3>
@@ -330,7 +330,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
       <section className="space-y-3 lg:col-start-3" aria-labelledby="findings-title">
         <div className="mb-5">
           
-          <h2 id="findings-title" className="mt-1 text-2xl font-semibold">这段条款意味着什么</h2>
+          <h2 id="findings-title" className="text-base mt-1 font-semibold">这段条款意味着什么</h2>
           <p className="mt-2 text-sm text-[var(--color-text-muted)]">先解释影响，再告诉你还需要核对什么，不替你作法律结论。</p>
         </div>
         {pending && (
@@ -357,11 +357,11 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
             >
               <button type="button" onClick={() => setSelectedCode(finding.code)} className="w-full text-left" aria-pressed={selected}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`rounded-full px-3 py-1 text-xs font-medium ${meta.badge}`}>{meta.label}</span>
+                  <span className={`rounded-[6px] px-3 py-1 text-xs font-medium ${meta.badge}`}>{meta.label}</span>
                   <span className="text-xs text-[var(--color-text-muted)]">{finding.category}</span>
                   <span className="ml-auto text-xs text-[var(--color-text-muted)]">{sourceLabel(finding.source)}</span>
                 </div>
-                <h3 className="mt-3 text-lg font-semibold leading-7">{finding.title}</h3>
+                <h3 className="text-[15px] mt-3 font-semibold leading-7">{finding.title}</h3>
               </button>
               <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">{finding.explanation}</p>
               <div className="mt-4 border-t border-[var(--color-border-light)] pt-4">
@@ -391,9 +391,9 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 
-                <h3 className="mt-2 text-xl font-semibold">{sourceSegment.title}</h3>
+                <h3 className="text-[15px] mt-2 font-semibold">{sourceSegment.title}</h3>
               </div>
-              <span className="rounded-full bg-[var(--color-bg-warm)] px-3 py-1 text-xs text-[var(--color-text-secondary)]">
+              <span className="rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1 text-xs text-[var(--color-text-secondary)]">
                 {sourceSegment.page_start ? `第 ${sourceSegment.page_start}${sourceSegment.page_end && sourceSegment.page_end !== sourceSegment.page_start ? `–${sourceSegment.page_end}` : ""} 页 ·` : ""}
                 第 {String(sourceSegment.order).padStart(2, "0")} 段
               </span>
@@ -410,14 +410,14 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
         {detailContext && (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`rounded-full px-3 py-1 text-xs font-medium ${attentionMeta[detailContext.finding.attention].badge}`}>{attentionMeta[detailContext.finding.attention].label}</span>
+              <span className={`rounded-[6px] px-3 py-1 text-xs font-medium ${attentionMeta[detailContext.finding.attention].badge}`}>{attentionMeta[detailContext.finding.attention].label}</span>
               <span className="text-xs text-[var(--color-text-muted)]">{detailContext.finding.category}</span>
               <span className="ml-auto text-xs text-[var(--color-text-muted)]">{sourceLabel(detailContext.finding.source)}</span>
             </div>
 
             <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-6">
               
-              <h3 className="mt-2 text-xl font-semibold leading-8">{detailContext.finding.title}</h3>
+              <h3 className="text-[15px] mt-2 font-semibold leading-8">{detailContext.finding.title}</h3>
               <p className="mt-4 whitespace-pre-wrap text-sm leading-8 text-[var(--color-text-secondary)]">{detailContext.finding.explanation}</p>
             </section>
 
@@ -461,7 +461,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
           <div className="space-y-5">
             <section className="rounded-[10px] border border-[var(--color-border-light)] bg-[var(--color-bg-warm)] p-4 md:p-5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`rounded-full px-3 py-1 text-xs font-medium ${attentionMeta[questionContext.finding.attention].badge}`}>{attentionMeta[questionContext.finding.attention].label}</span>
+                <span className={`rounded-[6px] px-3 py-1 text-xs font-medium ${attentionMeta[questionContext.finding.attention].badge}`}>{attentionMeta[questionContext.finding.attention].label}</span>
                 <span className="text-xs text-[var(--color-text-muted)]">{questionContext.finding.category}</span>
                 <span className="ml-auto text-xs text-[var(--color-text-muted)]">{sourceLabel(questionContext.finding.source)}</span>
               </div>
@@ -603,7 +603,7 @@ export default function ContractReviewPage() {
   if (!contractId || (error && !contract) || !contract) {
     return (
       <div className="mx-auto max-w-2xl rounded-[10px] border border-[var(--color-border-light)] bg-white p-8 text-center">
-        <h1 className="text-xl font-semibold">这份合同暂时没有打开</h1>
+        <h1 className="text-2xl sm:text-[28px] font-semibold">这份合同暂时没有打开</h1>
         <p className="mt-3 text-sm text-[var(--color-text-secondary)]">{!contractId ? "没有找到要审查的合同" : error || "合同记录不存在"}</p>
         <Link href="/rights" className="btn-primary mt-6">返回权益守护</Link>
       </div>
@@ -614,7 +614,7 @@ export default function ContractReviewPage() {
     return (
       <section className="mx-auto max-w-3xl rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg-warm)] p-7 md:p-9">
         <p className="text-sm font-medium text-[var(--color-primary-dark)]">原件已保留，但文字没有可靠识别</p>
-        <h1 className="mt-2 text-2xl font-semibold">换成粘贴文字，审查会更准确。</h1>
+        <h1 className="text-2xl sm:text-[28px] mt-2 font-semibold">换成粘贴文字，审查会更准确。</h1>
         <p className="mt-3 text-sm leading-7 text-[var(--color-primary-dark)]">{contract.parse_notice || "当前无法从文件中提取足够的合同文字，因此没有生成审查结论。"}</p>
         <div className="mt-6 flex flex-wrap gap-3"><Link href="/contract/new?mode=paste" className="btn-primary">粘贴合同文字</Link><Link href="/rights" className="btn-secondary">返回合同列表</Link></div>
       </section>
@@ -642,9 +642,9 @@ export default function ContractReviewPage() {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--color-primary-dark)]">
               <span>劳动合同审查 · 第 {review?.review_number ?? 1} 版</span>
-              <span className="rounded-full bg-[var(--color-primary-soft)] px-3 py-1 tracking-normal text-[var(--color-primary-dark)]">{reviewMethodLabel(review?.review_mode)}</span>
+              <span className="rounded-[6px] bg-[var(--color-primary-soft)] px-3 py-1 tracking-normal text-[var(--color-primary-dark)]">{reviewMethodLabel(review?.review_mode)}</span>
             </div>
-            <h1 className="mt-3 truncate text-[28px] font-semibold tracking-tight md:text-[28px]">{contract.display_name || contract.employer || "劳动合同"}</h1>
+            <h1 className="text-2xl sm:text-[28px] mt-3 truncate font-semibold">{contract.display_name || contract.employer || "劳动合同"}</h1>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--color-text-secondary)]">{reviewPending ? stageLabel : review?.summary || contract.parse_notice || "合同原文已保存，当前没有生成审查快照。"}</p>
             {contract.linked_offer && (
               <p className="mt-2 text-xs font-medium text-[var(--color-primary-dark)]">
@@ -717,14 +717,14 @@ export default function ContractReviewPage() {
         <section className="grid gap-5 lg:grid-cols-[minmax(0,0.88fr)_76px_minmax(0,1.12fr)]">
           <div className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
             
-            <h2 className="mt-2 text-2xl font-semibold">正在从原件读取合同文字</h2>
+            <h2 className="text-base mt-2 font-semibold">正在从原件读取合同文字</h2>
             <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">这一步只在本地处理你的原件。读出来后，左侧会按原文顺序出现条款片段。</p>
             <div className="mt-6 space-y-3">{[0, 1, 2, 3].map((item) => <div key={item} className="h-20 animate-pulse rounded-[10px] bg-[var(--color-bg-warm)]" />)}</div>
           </div>
           <div className="hidden lg:block" />
           <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-6 md:p-8">
             
-            <h2 className="mt-2 text-2xl font-semibold">等待本地分段完成</h2>
+            <h2 className="text-base mt-2 font-semibold">等待本地分段完成</h2>
             <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">只有必要的条款会在本地脱敏后发给模型，不会发送 PDF 原件。</p>
           </div>
         </section>

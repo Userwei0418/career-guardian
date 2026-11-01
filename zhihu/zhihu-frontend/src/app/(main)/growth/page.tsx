@@ -12,14 +12,14 @@ export default function GrowthPage() {
     <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-10">
       <p className="text-sm font-semibold text-[var(--color-primary-dark)]">成长守护</p>
       <div className="mt-4 grid gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-        <div><h1 className="text-[28px] font-semibold leading-tight md:text-[28px]">让每一天的工作，留下可验证的成长轨迹</h1><p className="mt-5 max-w-3xl leading-7 text-[var(--color-text-secondary)]">不是给成长打一个总分，而是把“当下的事、过去的果、未来的路”分开管理。系统可以整理候选，事实与方向必须由你确认。</p></div>
+        <div><h1 className="text-2xl sm:text-[28px] font-semibold leading-tight">让每一天的工作，留下可验证的成长轨迹</h1><p className="mt-5 max-w-3xl leading-7 text-[var(--color-text-secondary)]">不是给成长打一个总分，而是把“当下的事、过去的果、未来的路”分开管理。系统可以整理候选，事实与方向必须由你确认。</p></div>
         <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-5 text-sm leading-6 text-[var(--color-text-secondary)]"><p className="font-semibold text-[var(--color-text-primary)]">可信边界</p><p className="mt-2">工作原文默认不保存；能力只来自本人确认或证据确认；私人反思不进入导出；任何外部行动都不会自动发生。</p></div>
       </div>
     </section>
     <section aria-label="成长守护三个工作区" className="grid gap-5 lg:grid-cols-3">
-      {paths.map((item) => <Link key={item.href} href={item.href} className="group flex min-h-72 flex-col rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 transition hover:-translate-y-1 hover:border-[var(--color-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-primary)]">
+      {paths.map((item) => <Link key={item.href} href={item.href} className="group flex min-h-72 flex-col rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 transition  hover:border-[var(--color-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-primary)]">
         <div className="flex items-center justify-between"><span className="text-xs font-semibold text-[var(--color-primary-dark)]">{item.index} · {item.eyebrow}</span><span aria-hidden="true" className="text-2xl text-[var(--color-text-muted)] transition group-hover:translate-x-1 group-hover:text-[var(--color-primary)]">→</span></div>
-        <h2 className="mt-8 text-[28px] font-semibold">{item.title}</h2><p className="mt-4 flex-1 leading-7 text-[var(--color-text-secondary)]">{item.description}</p><span className="mt-8 text-sm font-semibold text-[var(--color-primary-dark)]">{item.action}</span>
+        <h2 className="text-base mt-8 font-semibold">{item.title}</h2><p className="mt-4 flex-1 leading-7 text-[var(--color-text-secondary)]">{item.description}</p><span className="mt-8 text-sm font-semibold text-[var(--color-primary-dark)]">{item.action}</span>
       </Link>)}
     </section>
     <GrowthInquiryPanel />

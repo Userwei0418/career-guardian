@@ -21,14 +21,14 @@ export default function PersonaPage() {
               {persona.title}
             </span>
           </div>
-          <h1 className="text-[28px] font-semibold text-[var(--color-text)] mb-2">{persona.hero}</h1>
+          <h1 className="text-2xl sm:text-[28px] font-semibold text-[var(--color-text)] mb-2">{persona.hero}</h1>
           <p className="text-[var(--color-text-secondary)]">{persona.subtitle}</p>
         </div>
       </section>
 
       {/* 马上用 — 工具入口 */}
       <section>
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+        <h2 className="text-base font-semibold mb-4 flex items-center gap-2">
           <span></span> 马上用
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -52,7 +52,7 @@ export default function PersonaPage() {
 
       {/* 推荐阅读 */}
       <section>
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+        <h2 className="text-base font-semibold mb-4 flex items-center gap-2">
           <span></span> 推荐阅读
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -77,7 +77,7 @@ export default function PersonaPage() {
 
       {/* 我的旅程 — 这个阶段的关键节点 */}
       <section>
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+        <h2 className="text-base font-semibold mb-4 flex items-center gap-2">
           <span></span> 这个阶段的关键节点
         </h2>
         <div className="relative pl-6 space-y-3">

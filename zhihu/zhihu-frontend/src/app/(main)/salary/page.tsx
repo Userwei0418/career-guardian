@@ -370,7 +370,7 @@ export default function SalaryPage() {
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
         
-        <h1 className="mt-2 text-2xl font-semibold">{sourceOffer ? "核算这份 Offer 的真实到手" : "算算真实到手"}</h1>
+        <h1 className="text-2xl sm:text-[28px] mt-2 font-semibold">{sourceOffer ? "核算这份 Offer 的真实到手" : "算算真实到手"}</h1>
         <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">调整参数后结果会实时更新；只有点击保存，输入与结果才会进入你的职场材料。</p>
       </div>
 
@@ -379,8 +379,8 @@ export default function SalaryPage() {
       {!sourceLoading && sourceOffer && <section className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-5 md:p-6">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
           <div>
-            <div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[var(--color-primary-dark)]">已从 Offer 带入</span><span className="text-xs text-[var(--color-primary-dark)]">调整不会改写 Offer 原始记录</span></div>
-            <h2 className="mt-3 text-lg font-semibold">{sourceOffer.name || sourceOffer.company_name || "这份 Offer"}</h2>
+            <div className="flex flex-wrap items-center gap-2"><span className="rounded-[6px] bg-white px-3 py-1 text-xs font-semibold text-[var(--color-primary-dark)]">已从 Offer 带入</span><span className="text-xs text-[var(--color-primary-dark)]">调整不会改写 Offer 原始记录</span></div>
+            <h2 className="text-base mt-3 font-semibold">{sourceOffer.name || sourceOffer.company_name || "这份 Offer"}</h2>
             <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{sourceOffer.company_name || "公司待确认"} · {sourceOffer.job_title || "岗位待确认"} · {sourceOffer.city || "城市待确认"}</p>
           </div>
           <div className="flex flex-wrap gap-3 text-sm">
@@ -741,7 +741,7 @@ export default function SalaryPage() {
       {showSaveDialog && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/30" onClick={() => { if (!saving) setShowSaveDialog(false); }}>
           <div className="bg-white rounded-[10px] p-6 w-full max-w-sm mx-4" onClick={e => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold mb-4">保存计算结果</h3>
+            <h3 className="text-[15px] font-semibold mb-4">保存计算结果</h3>
             <input
               type="text"
               value={saveName}

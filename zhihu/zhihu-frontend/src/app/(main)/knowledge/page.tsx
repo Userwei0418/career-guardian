@@ -97,7 +97,7 @@ export default function KnowledgePage() {
     <div className="space-y-8">
       {/* 头部 */}
       <div>
-        <h1 className="text-2xl font-semibold mb-2">知识学堂</h1>
+        <h1 className="text-2xl sm:text-[28px] font-semibold mb-2">知识学堂</h1>
         <p className="text-[var(--color-text-secondary)]">
           职场里的那些事，我们帮你一篇篇讲清楚
         </p>
@@ -158,7 +158,7 @@ export default function KnowledgePage() {
       {/* 文章列表 */}
       {sortedCategories.map((category) => (
         <div key={category}>
-          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+          <h2 className="text-base font-semibold mb-4 flex items-center gap-2">
             
             {category}
             <span className="text-sm font-normal text-[var(--color-text-muted)]">({grouped[category].length})</span>

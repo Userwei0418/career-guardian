@@ -82,7 +82,7 @@ export default function GuardianDomainPage({ domain }: { domain: GuardianDomain 
               <span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--color-primary-light)] font-semibold text-[var(--color-primary-dark)]">{meta.shortLabel}</span>
               <p className="text-sm font-medium text-[var(--color-primary-dark)]">{meta.label}</p>
             </div>
-            <h1 className="mt-7 max-w-2xl text-[28px] font-semibold leading-tight tracking-tight md:text-[28px]">{meta.problem}</h1>
+            <h1 className="text-2xl sm:text-[28px] mt-7 max-w-2xl font-semibold leading-tight">{meta.problem}</h1>
             <p className="mt-5 max-w-2xl leading-7 text-[var(--color-text-secondary)]">职护不只给一个结论，而是把事实、依据、差距和下一步行动连起来。</p>
           </div>
           <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-6">
@@ -96,7 +96,7 @@ export default function GuardianDomainPage({ domain }: { domain: GuardianDomain 
       <section aria-live="polite">
         <div className="mb-4">
           
-          <h2 className="mt-1 text-xl font-semibold">你的当前状态</h2>
+          <h2 className="text-base mt-1 font-semibold">你的当前状态</h2>
         </div>
         {loading && <div className="h-48 animate-pulse rounded-[10px] bg-white" aria-label="正在读取守护状态" />}
         {!loading && error && (
@@ -111,7 +111,7 @@ export default function GuardianDomainPage({ domain }: { domain: GuardianDomain 
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
               <div>
                 <p className="text-sm text-[var(--color-text-muted)]">{state.status === "empty" ? "还没有可追踪的职业事件" : "已从你的职业事件中同步"}</p>
-                <h3 className="mt-2 text-xl font-semibold">{state.title}</h3>
+                <h3 className="text-[15px] mt-2 font-semibold">{state.title}</h3>
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--color-text-secondary)]">{state.summary}</p>
               </div>
               <Link href={state.primary_action_href || config.startHref} className="btn-primary shrink-0 text-center">

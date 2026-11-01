@@ -114,7 +114,7 @@ export default function OfferConfirmPage() {
   }
 
   if (editingOfferId && recordReadFailed) {
-    return <div className="mx-auto max-w-2xl"><section className="rounded-[10px] border border-[var(--color-danger)]/30 bg-white p-8 text-center"><h1 className="mt-3 text-2xl font-semibold">这份 Offer 没有完整读出</h1><p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-[var(--color-text-secondary)]">{error || "读取失败"}。页面不会显示或保存浏览器里可能属于另一份 Offer 的暂存内容。</p><div className="mt-6 flex flex-wrap justify-center gap-3"><button type="button" onClick={() => window.location.reload()} className="btn-primary">重新读取</button><button type="button" onClick={() => router.push(`/offer/report?offerId=${editingOfferId}`)} className="btn-secondary">返回决策工作区</button></div></section></div>;
+    return <div className="mx-auto max-w-2xl"><section className="rounded-[10px] border border-[var(--color-danger)]/30 bg-white p-8 text-center"><h1 className="text-2xl sm:text-[28px] mt-3 font-semibold">这份 Offer 没有完整读出</h1><p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-[var(--color-text-secondary)]">{error || "读取失败"}。页面不会显示或保存浏览器里可能属于另一份 Offer 的暂存内容。</p><div className="mt-6 flex flex-wrap justify-center gap-3"><button type="button" onClick={() => window.location.reload()} className="btn-primary">重新读取</button><button type="button" onClick={() => router.push(`/offer/report?offerId=${editingOfferId}`)} className="btn-secondary">返回决策工作区</button></div></section></div>;
   }
 
   const fields = fieldGroups.flatMap((group) => group.fields);
@@ -134,7 +134,7 @@ export default function OfferConfirmPage() {
       <header className="grid gap-5 rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:grid-cols-[1fr_auto] md:items-end md:p-8">
         <div>
           <p className="text-xs font-semibold text-[var(--color-primary-dark)]">{editingOfferId ? "事实版本" : "STEP 2 · 核对事实"}</p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-[28px]">{editingOfferId ? "修正这份 Offer 的事实" : "把会影响决定的条件先核对清楚。"}</h1>
+          <h1 className="text-2xl sm:text-[28px] mt-2 font-semibold">{editingOfferId ? "修正这份 Offer 的事实" : "把会影响决定的条件先核对清楚。"}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--color-text-secondary)]">
             {editingOfferId ? "修改后会生成新的事实版本，旧版本仍保留。空着代表待确认，不会自动补成 12 薪、0 个月或 80%。" : "重点检查有颜色提示的字段；暂时不知道就留空。系统不会用默认值填满一份看起来完整、实际未经确认的 Offer。"}
           </p>
@@ -148,7 +148,7 @@ export default function OfferConfirmPage() {
       <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
         <div className="mb-5">
           
-          <h2 className="mt-1 text-lg font-semibold">这份 Offer</h2>
+          <h2 className="text-base mt-1 font-semibold">这份 Offer</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <label className="block text-sm font-medium">便于辨认的名字 <span className="font-normal text-[var(--color-text-muted)]">· 选填</span>
@@ -181,7 +181,7 @@ export default function OfferConfirmPage() {
       <div className="space-y-4">
         {fieldGroups.map((group) => (
           <section key={group.title} className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
-            <div className="mb-5"><h2 className="mt-1 text-lg font-semibold">{group.title}</h2></div>
+            <div className="mb-5"><h2 className="text-base mt-1 font-semibold">{group.title}</h2></div>
             <div className="grid gap-4 md:grid-cols-2">
               {group.fields.map(({ key, label, type }) => {
                 const field = offerData[key as keyof typeof offerData];
@@ -200,7 +200,7 @@ export default function OfferConfirmPage() {
                     <label className="mb-2 flex items-center justify-between gap-2 text-sm font-medium text-[var(--color-text-secondary)]">
                       <span>{label}</span>
                       {isLowConfidence && (
-                        <span className="shrink-0 rounded-full bg-white px-2 py-1 text-xs font-semibold text-[var(--color-primary-dark)]">待核对</span>
+                        <span className="shrink-0 rounded-[6px] bg-white px-2 py-1 text-xs font-semibold text-[var(--color-primary-dark)]">待核对</span>
                       )}
                     </label>
                     <input

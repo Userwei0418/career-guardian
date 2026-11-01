@@ -95,7 +95,7 @@ function safeExternalUrl(value: string | null) {
 function TextSection({ title, children }: { title: string; children: string }) {
   return (
     <section>
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="text-base font-semibold">{title}</h2>
       <p className="mt-3 whitespace-pre-wrap text-[15px] leading-8 text-[var(--color-text-secondary)]">{children}</p>
     </section>
   );
@@ -216,9 +216,9 @@ export default function JobDetailWorkspace({ jobId, listScore = null }: { jobId:
       <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
         <div className="grid lg:grid-cols-[1fr_22rem]">
           <div className="p-6 md:p-8 lg:p-10">
-            <div className="flex flex-wrap items-center gap-2"><span className={`rounded-full px-3 py-1 text-xs font-medium ${modeMeta[detail.data_mode].className}`}>{modeMeta[detail.data_mode].label}</span><span className="rounded-full bg-[var(--color-bg-warm)] px-3 py-1 text-xs text-[var(--color-text-secondary)]">{recruitmentLabel(job.recruitment_type)}</span><span className="rounded-full bg-[var(--color-bg-warm)] px-3 py-1 text-xs text-[var(--color-text-secondary)]">投递前确认招聘状态</span></div>
+            <div className="flex flex-wrap items-center gap-2"><span className={`rounded-[6px] px-3 py-1 text-xs font-medium ${modeMeta[detail.data_mode].className}`}>{modeMeta[detail.data_mode].label}</span><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1 text-xs text-[var(--color-text-secondary)]">{recruitmentLabel(job.recruitment_type)}</span><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1 text-xs text-[var(--color-text-secondary)]">投递前确认招聘状态</span></div>
             <p className="mt-6 font-medium text-[var(--color-primary-dark)]">{job.company_name}</p>
-            <h1 className="mt-2 max-w-4xl text-[28px] font-semibold leading-tight tracking-tight md:text-[28px]">{job.title}</h1>
+            <h1 className="text-2xl sm:text-[28px] mt-2 max-w-4xl font-semibold leading-tight">{job.title}</h1>
             <p className="mt-5 text-2xl font-semibold text-[var(--color-text)]">{salaryText(job, detail.salary_months)}</p>
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
               <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-4"><p className="text-xs text-[var(--color-text-muted)]">工作城市</p><p className="mt-1 text-sm font-medium">{job.city || "待确认"}</p></div>
@@ -229,7 +229,7 @@ export default function JobDetailWorkspace({ jobId, listScore = null }: { jobId:
 
           <aside className="border-t border-[var(--color-border-light)] bg-[var(--color-bg-warm)] p-6 lg:border-l lg:border-t-0 lg:p-7">
             <p className="text-xs font-semibold text-[var(--color-primary-dark)]">机会守护</p>
-            <h2 className="mt-2 text-xl font-semibold">用简历核对这份 JD</h2>
+            <h2 className="text-base mt-2 font-semibold">用简历核对这份 JD</h2>
             <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">得到能力证据、差距和需要向招聘方确认的问题。</p>
             {listScore != null && !guardResult && <div className="mt-4 rounded-[10px] bg-white px-3 py-2 text-xs text-[var(--color-text-secondary)]"><span className="font-semibold text-[var(--color-primary-dark)]">证据匹配度 {listScore}%</span><span className="ml-1">与详情分析采用相同评分口径。</span></div>}
             <div className="mt-5 grid grid-cols-2 gap-2">
@@ -262,11 +262,11 @@ export default function JobDetailWorkspace({ jobId, listScore = null }: { jobId:
 
         <div className="space-y-5">
           <article className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6">
-            <h2 className="text-lg font-semibold">岗位明确条件</h2>
+            <h2 className="text-base font-semibold">岗位明确条件</h2>
             {jobConditions.length > 0 ? <dl className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-1">{jobConditions.map(([label, value]) => <div key={label}><dt className="text-xs text-[var(--color-text-muted)]">{label}</dt><dd className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">{value}</dd></div>)}</dl> : <p className="mt-4 text-sm leading-6 text-[var(--color-text-muted)]">原始岗位未结构化填写学历、经验或专业条件，请以任职要求原文为准。</p>}
           </article>
           <article className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6">
-            <h2 className="text-lg font-semibold">企业信息</h2>
+            <h2 className="text-base font-semibold">企业信息</h2>
             <p className="mt-4 font-medium">{detail.company.name}</p>
             {companyFacts.length > 0 && <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">{companyFacts.join(" · ")}</p>}
             {detail.company.description && <p className="mt-4 line-clamp-4 text-sm leading-6 text-[var(--color-text-secondary)]">{detail.company.description}</p>}
@@ -276,9 +276,9 @@ export default function JobDetailWorkspace({ jobId, listScore = null }: { jobId:
       </section>
 
       <section id="resume-analysis" className="scroll-mt-24 rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8" aria-labelledby="resume-analysis-title">
-        <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">简历与岗位差距</p><h2 id="resume-analysis-title" className="mt-1 text-2xl font-semibold">这份机会适合我吗？</h2></div><Link href="/profile" className="text-sm font-medium text-[var(--color-primary-dark)] hover:underline">管理简历</Link></div>
+        <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">简历与岗位差距</p><h2 id="resume-analysis-title" className="text-base mt-1 font-semibold">这份机会适合我吗？</h2></div><Link href="/profile" className="text-sm font-medium text-[var(--color-primary-dark)] hover:underline">管理简历</Link></div>
         {guardResult ? <>
-          <div className="mt-6 grid gap-5 rounded-[10px] bg-[var(--color-bg-warm)] p-5 md:grid-cols-[10rem_1fr] md:items-center"><div><p className="text-xs text-[var(--color-text-muted)]">综合证据匹配度</p><p className="mt-1 text-[28px] font-semibold">{guardResult.match_score}%</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">不是录用概率</p></div><div><div className="h-2.5 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-[var(--color-primary)]" style={{ width: `${guardResult.match_score}%` }} /></div><div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-white px-2.5 py-1">方向 {guardResult.score_breakdown.direction ?? 0}/35</span><span className="rounded-full bg-white px-2.5 py-1">背景门槛 {guardResult.score_breakdown.background ?? 0}/30</span><span className="rounded-full bg-white px-2.5 py-1">技能证据 {guardResult.score_breakdown.skills ?? 0}/35</span>{(guardResult.score_breakdown.unmet_gates?.length ?? 0) > 0 && <span className="rounded-full bg-[var(--color-bg-warm)] px-2.5 py-1 text-[var(--color-primary-dark)]">待确认：{guardResult.score_breakdown.unmet_gates?.join("、")}</span>}</div><p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">{guardResult.summary}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">统一评分由系统按固定权重计算，AI 只解释证据和建议。</p></div></div>
+          <div className="mt-6 grid gap-5 rounded-[10px] bg-[var(--color-bg-warm)] p-5 md:grid-cols-[10rem_1fr] md:items-center"><div><p className="text-xs text-[var(--color-text-muted)]">综合证据匹配度</p><p className="mt-1 text-[28px] font-semibold">{guardResult.match_score}%</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">不是录用概率</p></div><div><div className="h-2.5 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-[var(--color-primary)]" style={{ width: `${guardResult.match_score}%` }} /></div><div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded-[6px] bg-white px-2.5 py-1">方向 {guardResult.score_breakdown.direction ?? 0}/35</span><span className="rounded-[6px] bg-white px-2.5 py-1">背景门槛 {guardResult.score_breakdown.background ?? 0}/30</span><span className="rounded-[6px] bg-white px-2.5 py-1">技能证据 {guardResult.score_breakdown.skills ?? 0}/35</span>{(guardResult.score_breakdown.unmet_gates?.length ?? 0) > 0 && <span className="rounded-[6px] bg-[var(--color-bg-warm)] px-2.5 py-1 text-[var(--color-primary-dark)]">待确认：{guardResult.score_breakdown.unmet_gates?.join("、")}</span>}</div><p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">{guardResult.summary}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">统一评分由系统按固定权重计算，AI 只解释证据和建议。</p></div></div>
           <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4"><AnalysisList title="你已经带来的底气" items={guardResult.strengths.length > 0 ? guardResult.strengths : guardResult.matched_skills.map((skill) => `你已经有 ${skill} 的相关证据`)} tone="good" /><AnalysisList title="还可以补强的地方" items={guardResult.missing_skills.map((skill) => `${skill}：当前简历暂未体现，不代表你没有`)} tone="warn" /><AnalysisList title="值得再确认" items={guardResult.risks} tone="neutral" /><AnalysisList title="接下来可以这样做" items={guardResult.suggestions} tone="neutral" /></div>
         </> : <div className="mt-6 rounded-[10px] border border-dashed border-[var(--color-border)] bg-[var(--color-bg-warm)] p-6 text-sm leading-6 text-[var(--color-text-secondary)]">{resumes.length > 0 ? "在上方选择简历并主动开始分析后，这里会按证据、缺口、风险和行动四部分展示结果。" : "先在个人中心保存一份简历，再回到岗位详情进行针对性分析。"}</div>}
       </section>

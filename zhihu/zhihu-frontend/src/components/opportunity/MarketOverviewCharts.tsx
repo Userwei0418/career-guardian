@@ -30,7 +30,7 @@ export default function MarketOverviewCharts({
   const cityOption = useMemo(() => ({
     animationDuration: 450,
     grid: { left: 12, right: 22, top: 16, bottom: 8, containLabel: true },
-    tooltip: { trigger: "axis", axisPointer: { type: "" }, valueFormatter: (value: number) => `${Number(value).toLocaleString("zh-CN")} 个岗位` },
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: (value: number) => `${Number(value).toLocaleString("zh-CN")} 个岗位` },
     xAxis: { type: "value", axisLabel: { color: "#8F877C" }, splitLine: { lineStyle: { color: "#FAF6F0" } } },
     yAxis: { type: "category", inverse: true, data: overview.cities.slice(0, 8).map((item) => item.name), axisLabel: { color: "#57524B", width: 72, overflow: "truncate" }, axisTick: { show: false }, axisLine: { show: false } },
     series: [{ type: "bar", data: overview.cities.slice(0, 8).map((item) => item.count), barMaxWidth: 16, itemStyle: { color: "#B4572F", borderRadius: [0, 8, 8, 0] } }],
@@ -39,7 +39,7 @@ export default function MarketOverviewCharts({
   const familyOption = useMemo(() => ({
     animationDuration: 450,
     grid: { left: 12, right: 22, top: 16, bottom: 8, containLabel: true },
-    tooltip: { trigger: "axis", axisPointer: { type: "" }, valueFormatter: (value: number) => `${Number(value).toLocaleString("zh-CN")} 个岗位` },
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: (value: number) => `${Number(value).toLocaleString("zh-CN")} 个岗位` },
     xAxis: { type: "value", axisLabel: { color: "#8F877C" }, splitLine: { lineStyle: { color: "#FAF6F0" } } },
     yAxis: { type: "category", inverse: true, data: overview.job_families.slice(0, 8).map((item) => item.name), axisLabel: { color: "#57524B", width: 92, overflow: "truncate" }, axisTick: { show: false }, axisLine: { show: false } },
     series: [{ type: "bar", data: overview.job_families.slice(0, 8).map((item) => item.count), barMaxWidth: 16, itemStyle: { color: "#97461F", borderRadius: [0, 8, 8, 0] } }],
@@ -48,7 +48,7 @@ export default function MarketOverviewCharts({
   const skillOption = useMemo(() => ({
     animationDuration: 450,
     grid: { left: 12, right: 34, top: 16, bottom: 8, containLabel: true },
-    tooltip: { trigger: "axis", axisPointer: { type: "" }, formatter: (params: Array<{ name: string; value: number }>) => { const item = params[0]; return item ? `${item.name}<br/>在 ${item.value}% 的岗位中出现` : ""; } },
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: (params: Array<{ name: string; value: number }>) => { const item = params[0]; return item ? `${item.name}<br/>在 ${item.value}% 的岗位中出现` : ""; } },
     xAxis: { type: "value", max: 100, axisLabel: { color: "#8F877C", formatter: "{value}%" }, splitLine: { lineStyle: { color: "#FAF6F0" } } },
     yAxis: { type: "category", inverse: true, data: overview.skills.slice(0, 10).map((item) => item.name), axisLabel: { color: "#57524B", width: 92, overflow: "truncate" }, axisTick: { show: false }, axisLine: { show: false } },
     series: [{ type: "bar", data: overview.skills.slice(0, 10).map((item) => Math.round(item.share * 1000) / 10), barMaxWidth: 16, itemStyle: { color: "#B4572F", borderRadius: [0, 8, 8, 0] }, label: { show: true, position: "right", formatter: "{c}%", color: "#57524B", fontSize: 11 } }],

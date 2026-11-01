@@ -93,7 +93,7 @@ export default function CashflowAnalysisDrawer({
         <header className="flex shrink-0 items-start justify-between gap-5 border-b border-[var(--color-border-light)] px-5 py-5 sm:px-7 sm:py-6">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[var(--color-primary-dark)]">分析详情</p>
-            <h2 id="cashflow-analysis-drawer-title" className="mt-1 truncate text-2xl font-semibold tracking-tight">
+            <h2 id="cashflow-analysis-drawer-title" className="text-base mt-1 truncate font-semibold">
               {target.label}
             </h2>
             <p className="mt-2 text-sm text-[var(--color-text-muted)]">{target.month} · 仅展示已确认收支</p>
@@ -160,7 +160,7 @@ export default function CashflowAnalysisDrawer({
                       <div className="min-w-0">
                         <div className="flex min-w-0 items-center gap-2">
                           <h4 className="truncate font-medium">{transactionTitle(item)}</h4>
-                          <span className="shrink-0 rounded-full bg-[var(--color-bg-warm)] px-2 py-0.5 text-xs text-[var(--color-text-muted)]">{meta.label}</span>
+                          <span className="shrink-0 rounded-[6px] bg-[var(--color-bg-warm)] px-2 py-0.5 text-xs text-[var(--color-text-muted)]">{meta.label}</span>
                         </div>
                         <p className="mt-1 truncate text-sm text-[var(--color-text-secondary)]">{transactionDetail(item)}</p>
                         <p className="mt-1 text-xs text-[var(--color-text-muted)]">{item.transaction_date}</p>

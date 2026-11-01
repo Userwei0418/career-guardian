@@ -140,7 +140,7 @@ export default function CareerStageCompanion({ articles, currentStage, loadFaile
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div className="max-w-3xl">
           
-          <h2 id="career-stage-title" className="mt-1 text-2xl font-semibold tracking-tight md:text-[28px]">职业阶段与对应资料</h2>
+          <h2 id="career-stage-title" className="text-base mt-1 font-semibold">职业阶段与对应资料</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">
             从在校、求职到入职后的生活与成长，每一段都把真实文章和可用工具接在一起。这里不是进度排名，也没有必须完成的期限。
           </p>
@@ -183,7 +183,7 @@ export default function CareerStageCompanion({ articles, currentStage, loadFaile
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 id={`career-stage-heading-${stage.id}`} className="text-xl font-semibold text-[var(--color-text)]">{stage.label}</h3>
-                        {confirmed && <span className="rounded-full bg-[var(--color-primary-light)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary-dark)]">你的档案场景</span>}
+                        {confirmed && <span className="rounded-[6px] bg-[var(--color-primary-light)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary-dark)]">你的档案场景</span>}
                       </div>
                       <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{stage.description}</p>
                     </div>
@@ -207,7 +207,7 @@ export default function CareerStageCompanion({ articles, currentStage, loadFaile
                       key={article.slug}
                       type="button"
                       onClick={() => openArticle(article.slug)}
-                      className="group rounded-[10px] border border-[var(--color-border-light)] bg-[var(--color-bg)] px-4 py-4 text-left transition hover:-translate-y-0.5 hover:border-[var(--color-primary)]/25 hover:bg-white"
+                      className="group rounded-[10px] border border-[var(--color-border-light)] bg-[var(--color-bg)] px-4 py-4 text-left transition  hover:border-[var(--color-primary)]/25 hover:bg-white"
                     >
                       <span className="flex items-start gap-3">
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-white text-xs" aria-hidden="true">读</span>
@@ -224,7 +224,7 @@ export default function CareerStageCompanion({ articles, currentStage, loadFaile
                     <Link
                       key={tool.href}
                       href={tool.href}
-                      className="group rounded-[10px] border border-[var(--color-primary)]/10 bg-[var(--color-primary-light)]/55 px-4 py-4 transition hover:-translate-y-0.5 hover:border-[var(--color-primary)]/25 hover:bg-white"
+                      className="group rounded-[10px] border border-[var(--color-primary)]/10 bg-[var(--color-primary-light)]/55 px-4 py-4 transition  hover:border-[var(--color-primary)]/25 hover:bg-white"
                     >
                       <span className="flex items-start gap-3">
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-white text-xs font-medium text-[var(--color-primary-dark)]" aria-hidden="true">用</span>

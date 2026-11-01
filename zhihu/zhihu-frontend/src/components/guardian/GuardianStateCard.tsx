@@ -19,7 +19,7 @@ export default function GuardianStateCard({ state, compact = false }: GuardianSt
   const status = statusCopy[state.status];
 
   return (
-    <article className={`group rounded-[10px] border bg-white transition-all hover:-translate-y-0.5  ${
+    <article className={`group rounded-[10px] border bg-white transition-all   ${
       state.status === "attention" ? "border-[var(--color-border-strong)]" : "border-[var(--color-border-light)]"
     } ${compact ? "p-5" : "p-6"}`}>
       <div className="flex items-start justify-between gap-4">
@@ -32,7 +32,7 @@ export default function GuardianStateCard({ state, compact = false }: GuardianSt
             <h2 className={`${compact ? "text-base" : "text-lg"} mt-0.5 font-semibold text-[var(--color-text)]`}>{state.title}</h2>
           </div>
         </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${status.className}`}>{status.label}</span>
+        <span className={`shrink-0 rounded-[6px] px-2.5 py-1 text-xs font-medium ${status.className}`}>{status.label}</span>
       </div>
 
       <p className="mt-4 text-sm leading-6 text-[var(--color-text-secondary)]">{state.summary}</p>

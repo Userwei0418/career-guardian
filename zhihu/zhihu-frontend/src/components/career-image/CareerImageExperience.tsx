@@ -73,7 +73,7 @@ function Artwork({ generation, variant, className = "", showStaleBadge = true }:
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt="根据已确认职业资料生成的职业旅程插画" className="h-full w-full object-cover" />
       ) : <CareerArtworkFallback variant={variant} />}
-      {showStaleBadge && generation?.is_stale && <span className="absolute left-4 top-4 rounded-full bg-[var(--color-bg-warm)] px-3 py-1 text-xs font-medium text-[var(--color-primary-dark)]">资料已更新，可生成新版</span>}
+      {showStaleBadge && generation?.is_stale && <span className="absolute left-4 top-4 rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1 text-xs font-medium text-[var(--color-primary-dark)]">资料已更新，可生成新版</span>}
     </div>
   );
 }
@@ -195,7 +195,7 @@ export function CareerImageHero({
           {attentionCount > 0 ? (
             <Link
               href={attentionHref}
-              className="absolute bottom-5 left-5 z-10 max-w-[12rem] rounded-[10px] border border-white/80 bg-white px-4 py-3 transition-transform hover:-translate-y-0.5 sm:bottom-7 sm:left-7 sm:max-w-[15rem]"
+              className="absolute bottom-5 left-5 z-10 max-w-[12rem] rounded-[10px] border border-white/80 bg-white px-4 py-3 transition-transform  sm:bottom-7 sm:left-7 sm:max-w-[15rem]"
             >
               <span className="block text-[0.65rem] font-semibold text-[var(--color-text-muted)]">需优先关注 · {attentionCount}</span>
               <strong className="mt-1.5 block line-clamp-2 text-sm leading-5 text-[var(--color-primary-dark)]">{attentionTitle}</strong>
@@ -208,7 +208,7 @@ export function CareerImageHero({
           )}
 
           <details className="group absolute bottom-5 right-5 z-20 sm:bottom-7 sm:right-7">
-            <summary aria-label={portraitStatus} title={portraitStatus} className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-white/85 bg-[var(--color-primary)] px-3 py-2.5 text-xs font-medium text-white transition-transform hover:-translate-y-0.5 sm:px-3.5 [&::-webkit-details-marker]:hidden">
+            <summary aria-label={portraitStatus} title={portraitStatus} className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-white/85 bg-[var(--color-primary)] px-3 py-2.5 text-xs font-medium text-white transition-transform  sm:px-3.5 [&::-webkit-details-marker]:hidden">
               <span className={`h-2 w-2 rounded-full ${error ? "bg-[var(--color-danger)]" : pending ? "animate-pulse bg-[var(--color-text-muted)]" : generation?.is_stale ? "bg-[var(--color-primary)]" : "bg-[var(--color-primary)]"}`} aria-hidden="true" />
               <span className="hidden sm:inline">{portraitStatus}</span>
               <span className="text-white/70 transition-transform group-open:rotate-45" aria-hidden="true">＋</span>
@@ -217,12 +217,12 @@ export function CareerImageHero({
               <div className="flex items-start justify-between gap-4">
                 <div>
                   
-                  <h2 className="mt-1 text-lg font-semibold text-[var(--color-text)]">我的职业形象</h2>
+                  <h2 className="text-base mt-1 font-semibold text-[var(--color-text)]">我的职业形象</h2>
                 </div>
                 {pending ? (
-                  <span className="shrink-0 rounded-full bg-[var(--color-bg-subtle)] px-2.5 py-1 text-[0.68rem] font-medium text-[var(--color-text-secondary)]">v{pending.version_number} · {generationStatusLabel(pending.status)}</span>
+                  <span className="shrink-0 rounded-[6px] bg-[var(--color-bg-subtle)] px-2.5 py-1 text-[0.68rem] font-medium text-[var(--color-text-secondary)]">v{pending.version_number} · {generationStatusLabel(pending.status)}</span>
                 ) : generation ? (
-                  <span className="shrink-0 rounded-full bg-[var(--color-bg)] px-2.5 py-1 text-[0.68rem] text-[var(--color-text-secondary)]">当前 v{generation.version_number}</span>
+                  <span className="shrink-0 rounded-[6px] bg-[var(--color-bg)] px-2.5 py-1 text-[0.68rem] text-[var(--color-text-secondary)]">当前 v{generation.version_number}</span>
                 ) : null}
               </div>
               <p className="mt-3 text-xs leading-5 text-[var(--color-text-secondary)]">
@@ -254,7 +254,7 @@ export function CareerImageHero({
         onClick={() => setIsFlipped((current) => !current)}
         aria-pressed={isFlipped}
         aria-label={isFlipped ? "返回职业场景" : "翻到生命时钟"}
-        className={`absolute top-5 z-30 inline-flex items-center gap-2 rounded-full border border-white/80 bg-[var(--color-primary)] px-3.5 py-2.5 text-xs font-medium text-white transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transform-none sm:top-7 ${isFlipped ? "right-5 sm:right-7" : "left-5 sm:left-7"}`}
+        className={`absolute top-5 z-30 inline-flex items-center gap-2 rounded-full border border-white/80 bg-[var(--color-primary)] px-3.5 py-2.5 text-xs font-medium text-white transition  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transform-none sm:top-7 ${isFlipped ? "right-5 sm:right-7" : "left-5 sm:left-7"}`}
       >
         <span className={`text-base leading-none transition-transform duration-700 motion-reduce:duration-0 ${isFlipped ? "rotate-180" : ""}`} aria-hidden="true">↻</span>
         <span>{isFlipped ? "返回场景" : "翻到时钟"}</span>
@@ -280,7 +280,7 @@ export function CareerImageProfile() {
           <Artwork generation={current} variant="square" className="aspect-square min-h-72" />
           <div className="flex flex-col justify-center p-6 md:p-8">
             
-            <h2 className="mt-2 text-2xl font-semibold">我的职业形象</h2>
+            <h2 className="text-base mt-2 font-semibold">我的职业形象</h2>
             <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">每次都基于你已确认的职业事实生成，不发送姓名、联系方式、原始简历或面试逐字稿。首页与个人中心使用同一职业旅程构图，避免在不同卡片里出现比例和主体偏移。</p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button type="button" onClick={() => void generate()} disabled={busy || loading || !data?.can_generate} className="btn-primary px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50">
@@ -297,14 +297,14 @@ export function CareerImageProfile() {
 
       <section className="card">
         <div className="flex items-end justify-between gap-4">
-          <div><h2 className="text-lg font-semibold">历史版本</h2><p className="mt-1 text-sm text-[var(--color-text-muted)]">旧版本会保留；只有两种尺寸都成功的版本才可以设为当前。</p></div>
+          <div><h2 className="text-base font-semibold">历史版本</h2><p className="mt-1 text-sm text-[var(--color-text-muted)]">旧版本会保留；只有两种尺寸都成功的版本才可以设为当前。</p></div>
           <span className="text-xs text-[var(--color-text-muted)]">共 {versions.length} 个近期版本</span>
         </div>
         <div className="mt-4 divide-y divide-[var(--color-border-light)]">
           {versions.length ? versions.map((version) => (
             <div key={version.id} className="flex flex-col justify-between gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
               <div>
-                <div className="flex flex-wrap items-center gap-2"><span className="font-medium">v{version.version_number}</span><span className={`rounded-full px-2.5 py-1 text-xs ${version.status === "completed" ? "bg-[var(--color-primary-soft)] text-[var(--color-primary-dark)]" : version.status === "failed" || version.status === "partial" ? "bg-[var(--color-danger-light)] text-[var(--color-danger)]" : "bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]"}`}>{generationStatusLabel(version.status)}</span>{version.is_current && <span className="tag tag-primary">当前使用</span>}{version.is_stale && <span className="rounded-full bg-[var(--color-bg-warm)] px-2.5 py-1 text-xs text-[var(--color-primary-dark)]">资料已更新</span>}</div>
+                <div className="flex flex-wrap items-center gap-2"><span className="font-medium">v{version.version_number}</span><span className={`rounded-[6px] px-2.5 py-1 text-xs ${version.status === "completed" ? "bg-[var(--color-primary-soft)] text-[var(--color-primary-dark)]" : version.status === "failed" || version.status === "partial" ? "bg-[var(--color-danger-light)] text-[var(--color-danger)]" : "bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]"}`}>{generationStatusLabel(version.status)}</span>{version.is_current && <span className="tag tag-primary">当前使用</span>}{version.is_stale && <span className="rounded-[6px] bg-[var(--color-bg-warm)] px-2.5 py-1 text-xs text-[var(--color-primary-dark)]">资料已更新</span>}</div>
                 <p className="mt-1 text-xs text-[var(--color-text-muted)]">{new Date(version.created_at).toLocaleString("zh-CN")} · {version.style_version}</p>
               </div>
               {!version.is_current && version.status === "completed" && <button type="button" disabled={busy} onClick={() => void activate(version.id)} className="btn-secondary shrink-0 px-4 py-2 text-sm disabled:opacity-50">设为当前</button>}

@@ -269,7 +269,7 @@ export default function PersonalRecords() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold">我的职场材料</h2>
+        <h2 className="text-base font-semibold">我的职场材料</h2>
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Offer、合同、工资条与原始附件在同一个人中心统一管理。</p>
       </div>
       <div className="flex gap-2 overflow-x-auto border-b border-[var(--color-border-light)] pb-2">
@@ -285,7 +285,7 @@ export default function PersonalRecords() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="truncate font-semibold">{item.name || "未命名薪资结果"}</p>
-                {item.source_context?.source_type === "offer" && <span className="rounded-full bg-[var(--color-primary-soft)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary-dark)]">来自 Offer 核算</span>}
+                {item.source_context?.source_type === "offer" && <span className="rounded-[6px] bg-[var(--color-primary-soft)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary-dark)]">来自 Offer 核算</span>}
               </div>
               <p className="mt-1 text-xs text-[var(--color-text-muted)]">{item.city || "城市未记录"} · 保存于 {formatDate(item.created_at)}</p>
             </div>
@@ -316,7 +316,7 @@ export default function PersonalRecords() {
       {offerToDelete && <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--color-primary)] sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !offerDeleteBusy) setOfferToDelete(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="material-offer-delete-title" className="w-full max-w-lg rounded-t-[10px] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-[10px] md:p-8">
           
-          <h3 id="material-offer-delete-title" className="mt-2 text-2xl font-semibold">删除“{offerToDelete.name || offerToDelete.company_name || "这份 Offer"}”？</h3>
+          <h3 id="material-offer-delete-title" className="text-[15px] mt-2 font-semibold">删除“{offerToDelete.name || offerToDelete.company_name || "这份 Offer"}”？</h3>
           <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">这会删除 Offer 档案、条件记录、事实版本和未形成正式决定的分析。删除成功后，它也会从决策守护中消失。</p>
           <div className="mt-5 rounded-[10px] bg-[var(--color-bg-warm)] p-4 text-sm leading-6 text-[var(--color-text-secondary)]">
             <p>简历不会被删除；已上传的 Offer 原件仍保留在“附件版本”中。</p>
@@ -333,7 +333,7 @@ export default function PersonalRecords() {
       {contractToDelete && <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--color-primary)] sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !contractDeleteBusy) setContractToDelete(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="material-contract-delete-title" className="w-full max-w-lg rounded-t-[10px] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-[10px] md:p-8">
           <p className="text-xs font-semibold text-[var(--color-danger)]">合同材料管理</p>
-          <h3 id="material-contract-delete-title" className="mt-2 text-2xl font-semibold">删除“{contractToDelete.display_name || "这份合同"}”？</h3>
+          <h3 id="material-contract-delete-title" className="text-[15px] mt-2 font-semibold">删除“{contractToDelete.display_name || "这份合同"}”？</h3>
           <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">这会删除当前合同档案、审查快照、由本合同产生的守护结论和待办，以及这份合同专属的私有原件。</p>
           <div className="mt-5 rounded-[10px] bg-[var(--color-bg-warm)] p-4 text-sm leading-6 text-[var(--color-text-secondary)]">
             <p>关联的 Offer 不会被删除；同一 Offer 下的其他合同材料也不受影响。</p>
@@ -350,16 +350,16 @@ export default function PersonalRecords() {
       {(salaryDetail || salaryDetailLoadingId !== null || salaryDetailError) && <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--color-primary)] sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && salaryDetailLoadingId === null) closeSalarySnapshot(); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="salary-snapshot-title" className="max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-t-[10px] bg-white sm:rounded-[10px]">
           {salaryDetailLoadingId !== null && <div className="flex min-h-80 items-center justify-center p-8 text-sm text-[var(--color-text-muted)]">正在读取保存时的计算结果…</div>}
-          {salaryDetailLoadingId === null && salaryDetailError && <div className="p-6 md:p-8"><h3 id="salary-snapshot-title" className="text-xl font-semibold">结果暂时没有读出来</h3><p className="mt-3 rounded-[10px] bg-[var(--color-danger-light)] p-4 text-sm text-[var(--color-danger)]" role="alert">{salaryDetailError}</p><button type="button" onClick={closeSalarySnapshot} className="btn-secondary mt-6">关闭</button></div>}
+          {salaryDetailLoadingId === null && salaryDetailError && <div className="p-6 md:p-8"><h3 id="salary-snapshot-title" className="text-[15px] font-semibold">结果暂时没有读出来</h3><p className="mt-3 rounded-[10px] bg-[var(--color-danger-light)] p-4 text-sm text-[var(--color-danger)]" role="alert">{salaryDetailError}</p><button type="button" onClick={closeSalarySnapshot} className="btn-secondary mt-6">关闭</button></div>}
           {salaryDetailLoadingId === null && salaryDetail && <>
             <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[var(--color-border-light)] bg-white px-6 py-4 md:px-8">
-              <div className="min-w-0"><p className="text-xs font-semibold text-[var(--color-primary-dark)]">已保存的薪资快照</p><h3 id="salary-snapshot-title" className="mt-1 truncate text-xl font-semibold">{salaryDetail.name || "未命名薪资结果"}</h3></div>
+              <div className="min-w-0"><p className="text-xs font-semibold text-[var(--color-primary-dark)]">已保存的薪资快照</p><h3 id="salary-snapshot-title" className="text-[15px] mt-1 truncate font-semibold">{salaryDetail.name || "未命名薪资结果"}</h3></div>
               <button type="button" onClick={closeSalarySnapshot} aria-label="关闭" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-2xl text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-warm)]">×</button>
             </div>
             <div className="px-6 pt-5 md:px-8">
               <div className="inline-flex rounded-full bg-[var(--color-bg-warm)] p-1">
-                <button type="button" onClick={() => setSalaryDialogMode("result")} className={`rounded-full px-4 py-2 text-sm font-medium ${salaryDialogMode === "result" ? "bg-white text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)]"}`}>计算结果</button>
-                <button type="button" onClick={() => setSalaryDialogMode("share")} className={`rounded-full px-4 py-2 text-sm font-medium ${salaryDialogMode === "share" ? "bg-white text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)]"}`}>分享卡片</button>
+                <button type="button" onClick={() => setSalaryDialogMode("result")} className={`rounded-[6px] px-4 py-2 text-sm font-medium ${salaryDialogMode === "result" ? "bg-white text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)]"}`}>计算结果</button>
+                <button type="button" onClick={() => setSalaryDialogMode("share")} className={`rounded-[6px] px-4 py-2 text-sm font-medium ${salaryDialogMode === "share" ? "bg-white text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)]"}`}>分享卡片</button>
               </div>
             </div>
             {salaryDialogMode === "result" ? <SalarySnapshotDetail detail={salaryDetail} /> : <div className="p-6 pt-5 md:p-8 md:pt-5">
@@ -399,7 +399,7 @@ function SalarySnapshotDetail({ detail }: { detail: SalaryCalcDetail }) {
   ];
   const costItems = costCandidates.filter((item): item is [string, number] => typeof item[1] === "number");
   return <div className="space-y-6 p-6 pt-5 md:p-8 md:pt-5">
-    <div className="flex flex-col justify-between gap-4 rounded-[10px] bg-[var(--color-primary-soft)] p-5 md:flex-row md:items-center md:p-6"><div><p className="text-sm text-[var(--color-primary-dark)]">{detail.city || "城市未记录"} · 保存于 {formatDate(detail.created_at)}</p><p className="mt-2 text-sm leading-6 text-[var(--color-primary-dark)]">这是当时保存下来的结果，不会因计算器参数或政策口径变化而自动改写。</p></div>{detail.source_context?.source_type === "offer" && <span className="w-fit rounded-full bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-primary-dark)]">来自 Offer 核算</span>}</div>
+    <div className="flex flex-col justify-between gap-4 rounded-[10px] bg-[var(--color-primary-soft)] p-5 md:flex-row md:items-center md:p-6"><div><p className="text-sm text-[var(--color-primary-dark)]">{detail.city || "城市未记录"} · 保存于 {formatDate(detail.created_at)}</p><p className="mt-2 text-sm leading-6 text-[var(--color-primary-dark)]">这是当时保存下来的结果，不会因计算器参数或政策口径变化而自动改写。</p></div>{detail.source_context?.source_type === "offer" && <span className="w-fit rounded-[6px] bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-primary-dark)]">来自 Offer 核算</span>}</div>
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4"><SalaryMetric label="月到手" value={money(detail.result_take_home)} strong /><SalaryMetric label="月结余" value={money(monthlySavings)} /><SalaryMetric label="年到手" value={money(detail.result_annual_take_home)} /><SalaryMetric label="储蓄率" value={percent(detail.result_savings_rate)} /></div>
     <div className="grid gap-4 md:grid-cols-2">
       <section className="rounded-[10px] border border-[var(--color-border-light)] p-5"><p className="text-xs font-semibold text-[var(--color-primary-dark)]">收入与扣款</p><dl className="mt-4 space-y-3 text-sm"><SalaryRow label="基本月薪" value={money(detail.monthly_salary)} /><SalaryRow label="绩效 / 浮动" value={money(detail.performance)} /><SalaryRow label="补贴合计" value={money(sumSubsidies(detail.subsidies))} /><SalaryRow label="五险一金" value={money(insurance?.total)} /><SalaryRow label="个人所得税" value={money(result?.income_tax)} /><SalaryRow label="税前总收入" value={money(result?.total_income)} strong /></dl></section>
