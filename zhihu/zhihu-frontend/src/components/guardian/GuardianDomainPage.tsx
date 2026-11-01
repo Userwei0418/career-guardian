@@ -83,7 +83,7 @@ export default function GuardianDomainPage({ domain }: { domain: GuardianDomain 
               <p className="text-sm font-medium text-[var(--color-primary-dark)]">{meta.label}</p>
             </div>
             <h1 className="text-2xl mt-7 max-w-2xl font-semibold leading-tight">{meta.problem}</h1>
-            <p className="mt-5 max-w-2xl leading-7 text-[var(--color-text-secondary)]">职护不只给一个结论，而是把事实、依据、差距和下一步行动连起来。</p>
+            <p className="mt-5 max-w-2xl leading-7 text-[var(--color-text-secondary)]">每项结论都附带依据和下一步操作。</p>
           </div>
           <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-6">
             

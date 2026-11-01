@@ -389,7 +389,7 @@ export default function ProfilePage() {
             <textarea value={skillsText} onChange={e => setSkillsText(e.target.value)} rows={3}
               placeholder="如：SQL、Excel、Python；只填写自己能够提供经历或作品证明的技能"
               className="w-full mt-1 px-3 py-2 rounded-[8px] border border-[var(--color-border)] text-sm" />
-            <p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">机会守护只会用这些已确认技能核对岗位要求，不会从简历之外猜测你的能力。</p>
+            <p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">机会只会用这些已确认技能核对岗位要求，不会从简历之外猜测你的能力。</p>
           </div>
         </div>
         <button onClick={handleSave} disabled={saving || !loaded} className="btn-primary mt-4 text-sm py-2 px-6 disabled:opacity-50">
@@ -401,7 +401,7 @@ export default function ProfilePage() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             
-            <h2 className="text-base mt-1 font-semibold">用于机会守护的简历</h2>
+            <h2 className="text-base mt-1 font-semibold">用于机会的简历</h2>
             <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">每次上传都保留独立版本、原文和原始文件；解析后的学历、经历、项目和技能会用于 JD 匹配，标签只作快速索引。</p>
           </div>
           <label className={`btn-primary cursor-pointer text-sm ${resumeBusy ? "pointer-events-none opacity-60" : ""}`}>
@@ -471,7 +471,7 @@ export default function ProfilePage() {
         <div className="space-y-3">
           <div className="py-3 border-b border-[var(--color-border-light)]">
             <div className="max-w-3xl">
-              <p className="font-medium text-sm">导出收支守护数据</p>
+              <p className="font-medium text-sm">导出收支数据</p>
               <p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">可按时间、收入/支出、分类和来源筛选结构化数据，也可按月份下载人可阅读的收支报告。均不包含原文件、OCR 原文或切片。</p>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-6" aria-label="收支数据导出条件">

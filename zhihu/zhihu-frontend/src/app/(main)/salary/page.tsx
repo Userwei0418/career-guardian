@@ -301,7 +301,7 @@ export default function SalaryPage() {
       setShowSaveDialog(false);
       setSaveName("");
       setSavedCalcs((items) => [saved, ...items.filter((item) => item.id !== saved.id)]);
-      setSaveFeedback(sourceOffer ? `已保存到“${sourceOffer.name || sourceOffer.company_name || "这份 Offer"}”的决策守护档案。` : "本次计算已保存到个人职场材料。"
+      setSaveFeedback(sourceOffer ? `已保存到“${sourceOffer.name || sourceOffer.company_name || "这份 Offer"}”的决策档案。` : "本次计算已保存到个人职场材料。"
       );
     } catch (reason) {
       setSaveError(reason instanceof Error ? reason.message : "计算结果没有保存成功，请重试");
@@ -370,7 +370,7 @@ export default function SalaryPage() {
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
         
-        <h1 className="text-2xl mt-2 font-semibold">{sourceOffer ? "核算这份 Offer 的真实到手" : "算算真实到手"}</h1>
+        <h1 className="text-2xl mt-2 font-semibold">{sourceOffer ? "这份 Offer 的到手收入" : "到手收入计算"}</h1>
         <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">调整参数后结果会实时更新；只有点击保存，输入与结果才会进入你的职场材料。</p>
       </div>
 
@@ -385,7 +385,7 @@ export default function SalaryPage() {
           </div>
           <div className="flex flex-wrap gap-3 text-sm">
             <Link href={`/offer/report?offerId=${sourceOffer.id}`} className="font-medium text-[var(--color-primary-dark)] hover:underline">回到 Offer 判断</Link>
-            <Link href={`/decision#offer-${sourceOffer.id}`} className="font-medium text-[var(--color-primary-dark)] hover:underline">查看决策守护</Link>
+            <Link href={`/decision#offer-${sourceOffer.id}`} className="font-medium text-[var(--color-primary-dark)] hover:underline">查看决策</Link>
           </div>
         </div>
         <div className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
@@ -735,7 +735,7 @@ export default function SalaryPage() {
           我的计算记录 {savedCalcs.length > 0 && `(${savedCalcs.length})`}
         </button>
       </div>
-      {saveFeedback && <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] px-5 py-4 text-sm text-[var(--color-primary-dark)]" role="status"><div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center"><span>{saveFeedback}</span>{sourceOffer && <Link href={`/decision#offer-${sourceOffer.id}`} className="shrink-0 font-semibold hover:underline">去决策守护查看 →</Link>}</div></div>}
+      {saveFeedback && <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] px-5 py-4 text-sm text-[var(--color-primary-dark)]" role="status"><div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center"><span>{saveFeedback}</span>{sourceOffer && <Link href={`/decision#offer-${sourceOffer.id}`} className="shrink-0 font-semibold hover:underline">去决策查看 →</Link>}</div></div>}
 
       {/* 保存对话框 */}
       {showSaveDialog && (
@@ -750,7 +750,7 @@ export default function SalaryPage() {
               className="w-full px-3 py-2.5 rounded-[10px] border border-[var(--color-border)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
               autoFocus
             />
-            {sourceOffer && <p className="mt-3 rounded-[10px] bg-[var(--color-primary-soft)] px-3 py-2 text-xs leading-5 text-[var(--color-primary-dark)]">将关联到 {sourceOffer.name || sourceOffer.company_name || "这份 Offer"}，之后可在决策守护中继续查看。</p>}
+            {sourceOffer && <p className="mt-3 rounded-[10px] bg-[var(--color-primary-soft)] px-3 py-2 text-xs leading-5 text-[var(--color-primary-dark)]">将关联到 {sourceOffer.name || sourceOffer.company_name || "这份 Offer"}，之后可在决策中继续查看。</p>}
             {saveError && <p className="mt-3 rounded-[10px] bg-[var(--color-danger-light)] px-3 py-2 text-sm text-[var(--color-danger)]" role="alert">{saveError}</p>}
             <div className="flex gap-3 mt-4">
               <button type="button" onClick={() => setShowSaveDialog(false)} disabled={saving} className="btn-secondary flex-1 disabled:opacity-50">取消</button>
@@ -779,7 +779,7 @@ export default function SalaryPage() {
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-3">
                     <button type="button" onClick={() => void loadCalc(c.id)} className="text-xs text-[var(--color-primary)] hover:underline">加载</button>
-                    {c.source_context?.offer_id && <Link href={`/decision#offer-${c.source_context.offer_id}`} className="text-xs text-[var(--color-primary)] hover:underline">决策守护</Link>}
+                    {c.source_context?.offer_id && <Link href={`/decision#offer-${c.source_context.offer_id}`} className="text-xs text-[var(--color-primary)] hover:underline">决策</Link>}
                     <button type="button" onClick={() => void deleteCalc(c.id)} className="text-xs text-[var(--color-danger)] hover:underline">删除</button>
                   </div>
                 </div>

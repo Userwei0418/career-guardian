@@ -133,8 +133,8 @@ export default function OfferConfirmPage() {
 
       <header className="grid gap-5 rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:grid-cols-[1fr_auto] md:items-end md:p-8">
         <div>
-          <p className="text-xs font-semibold text-[var(--color-primary-dark)]">{editingOfferId ? "事实版本" : "STEP 2 · 核对事实"}</p>
-          <h1 className="text-2xl mt-2 font-semibold">{editingOfferId ? "修正这份 Offer 的事实" : "把会影响决定的条件先核对清楚。"}</h1>
+          <p className="text-xs font-semibold text-[var(--color-primary-dark)]">{editingOfferId ? "事实版本" : "第 2 步 · 核对事实"}</p>
+          <h1 className="text-2xl mt-2 font-semibold">{editingOfferId ? "修正这份 Offer 的事实" : "核对 Offer 条件"}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--color-text-secondary)]">
             {editingOfferId ? "修改后会生成新的事实版本，旧版本仍保留。空着代表待确认，不会自动补成 12 薪、0 个月或 80%。" : "重点检查有颜色提示的字段；暂时不知道就留空。系统不会用默认值填满一份看起来完整、实际未经确认的 Offer。"}
           </p>

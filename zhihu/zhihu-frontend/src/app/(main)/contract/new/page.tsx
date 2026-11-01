@@ -168,8 +168,8 @@ export default function ContractNewPage() {
         <div className="grid gap-7 p-6 md:p-9 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
           <div>
             <p className="text-xs font-semibold text-[var(--color-primary-dark)]">劳动合同审查</p>
-            <h1 className="text-2xl mt-3 font-semibold leading-tight">先把合同放进来，我们从关键条款开始看。</h1>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--color-text-secondary)]">不用提前整理，也不用先懂法律术语。能从原文里找到的内容会标出位置；没有写清楚的地方，也会直接告诉你。</p>
+            <h1 className="text-2xl mt-3 font-semibold leading-tight">上传劳动合同</h1>
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--color-text-secondary)]">支持 PDF、Word、图片或粘贴文字。审查结果会标出原文位置，没写清的条款会单独列出。</p>
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--color-text-muted)]">
               <span>原件仅本人可见</span>
               <span>结果可以回来继续看</span>
@@ -199,7 +199,7 @@ export default function ContractNewPage() {
 
       {eventId && (
         <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-4">
-          <p className="font-medium text-[var(--color-primary-dark)]">这份合同会接回原来的权益守护记录</p>
+          <p className="font-medium text-[var(--color-primary-dark)]">这份合同会接回原来的权益记录</p>
           <p className="mt-1 text-sm leading-6 text-[var(--color-primary-dark)]">保存成功后，只会完成对应的“添加合同”待办；审查结论仍由你逐项查看。</p>
         </div>
       )}
@@ -314,7 +314,7 @@ export default function ContractNewPage() {
           {error && <p className="mt-5 rounded-[10px] bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]" role="alert">{error}</p>}
 
           <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <button type="button" onClick={() => router.push("/rights")} className="btn-secondary justify-center">返回权益守护</button>
+            <button type="button" onClick={() => router.push("/rights")} className="btn-secondary justify-center">返回权益</button>
             <button type="button" disabled={loading || (mode === "upload" ? !file : pasteText.trim().length < 50)} onClick={() => void (mode === "upload" ? submitUpload() : submitPaste())} className="btn-primary min-w-40 justify-center disabled:opacity-50">
               {loading ? "正在保存原件…" : "保存并进入审查"}
             </button>

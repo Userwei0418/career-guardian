@@ -63,7 +63,7 @@ interface LocalCommunicationDraft {
 const LOCAL_DRAFT_KEY = "growth-communication-local-draft-v1";
 const emptyForm: LocalCommunicationDraft = { audience: "", scene: "", goal: "", facts: "", tone: "专业、克制", sourceKey: "" };
 const targetLabels: Record<TargetDomain, string> = {
-  opportunity: "机会守护", decision: "决策守护", rights: "权益守护", income: "收支守护", resume: "简历候选区",
+  opportunity: "机会", decision: "决策", rights: "权益", income: "收支", resume: "简历候选区",
 };
 
 function requestId(prefix: string) {
@@ -204,7 +204,7 @@ export default function GrowthIntegrationWorkspace() {
   }
 
   return <div className="space-y-8 pb-12">
-    <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-9"><p className="text-sm font-semibold text-[var(--color-primary-dark)]">成长守护 · 整合体验</p><h1 className="text-2xl mt-3 font-semibold">先复核，再导出；先确认，再交接</h1><p className="mt-4 max-w-3xl leading-7 text-[var(--color-text-secondary)]">沟通只生成可编辑草稿，跨守护只共享你选定的已确认记录。系统不会代发消息，也不会自动改简历、账本、Offer 或权益结论。</p></section>
+    <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-9"><p className="text-sm font-semibold text-[var(--color-primary-dark)]">成长 · 导出</p><h1 className="text-2xl mt-3 font-semibold">成长记录导出</h1><p className="mt-4 max-w-3xl leading-7 text-[var(--color-text-secondary)]">沟通只生成可编辑草稿，跨守护只共享你选定的已确认记录。系统不会代发消息，也不会自动改简历、账本、Offer 或权益结论。</p></section>
     <div aria-live="polite">{error && <p role="alert" className="rounded-[10px] bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]">{error}</p>}{notice && !error && <p className="rounded-[10px] bg-[var(--color-primary-soft)] px-4 py-3 text-sm text-[var(--color-primary-dark)]">{notice}</p>}</div>
 
     <section className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">

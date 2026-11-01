@@ -67,7 +67,7 @@ export const PERSONAS: Persona[] = [
     subtitle: "投简历、比较 Offer、做选择",
     tools: [
       { label: "两份 Offer 比一比", href:"/offer/compare", icon: "", desc: "看清楚两份 Offer 的真实差异" },
-      { label: "算算真实到手", href:"/salary", icon: "", desc: "税前到税后，算清楚每一步" },
+      { label: "到手收入计算", href:"/salary", icon: "", desc: "税前到税后，算清楚每一步" },
       { label: "面试要问什么", href:"/knowledge", icon: "", desc: "面试反问环节的高价值问题" },
     ],
     articles: [

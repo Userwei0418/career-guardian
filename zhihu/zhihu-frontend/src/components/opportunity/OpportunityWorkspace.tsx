@@ -418,10 +418,10 @@ export default function OpportunityWorkspace() {
           <div>
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--color-primary-light)] font-semibold text-[var(--color-primary-dark)]">机</span>
-              <p className="text-sm font-medium text-[var(--color-primary-dark)]">机会守护</p>
+              <p className="text-sm font-medium text-[var(--color-primary-dark)]">机会</p>
             </div>
-            <h1 className="text-2xl mt-7 max-w-3xl font-semibold leading-tight">这个岗位真实吗、适合我吗、市场情况如何？</h1>
-            <p className="mt-4 max-w-3xl leading-7 text-[var(--color-text-secondary)]">先看整体市场、城市和岗位方向，再结合自己的专业与经历深入选择具体机会。</p>
+            <h1 className="text-2xl mt-7 max-w-3xl font-semibold leading-tight">岗位与市场</h1>
+            <p className="mt-4 max-w-3xl leading-7 text-[var(--color-text-secondary)]">按城市和岗位方向查看市场数据，再查看具体岗位。</p>
           </div>
           <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-6">
             <div className="flex flex-wrap items-center gap-3">

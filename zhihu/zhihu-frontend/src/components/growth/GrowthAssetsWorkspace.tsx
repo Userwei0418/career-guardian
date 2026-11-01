@@ -111,9 +111,9 @@ export default function GrowthAssetsWorkspace() {
       
       <div className="relative grid gap-7 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
         <div>
-          <p className="text-xs font-semibold text-[var(--color-primary-dark)]">过去的果 · 职业资产库</p>
-          <h1 className="text-2xl mt-3 max-w-3xl font-semibold leading-tight">把经历，变成带得走的职业资产</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--color-text-secondary)] md:text-base">先收下作品，再补可核对的证据，最后由你确认能力。AI 只整理候选，不替你给经历下结论。</p>
+          <p className="text-xs font-semibold text-[var(--color-primary-dark)]">成长 · 过去的果</p>
+          <h1 className="text-2xl mt-3 max-w-3xl font-semibold leading-tight">作品与能力证据</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--color-text-secondary)] md:text-base">录入作品，补充可核对的证据，确认后计入能力记录。</p>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
             <button type="button" onClick={() => setEntryPanel("portfolio")} className="btn-primary min-h-11 px-5">记录一项成果</button>
             <button type="button" onClick={() => setEntryPanel("evidence")} className="min-h-11 rounded-[10px] border border-[var(--color-border-light)] bg-white px-5 text-sm font-semibold text-[var(--color-primary-dark)] transition hover:border-[var(--color-primary)]">补充一条证据</button>

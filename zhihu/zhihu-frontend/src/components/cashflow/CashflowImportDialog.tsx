@@ -894,11 +894,11 @@ export default function CashflowImportDialog({ open, initialMode = "file", enabl
       try {
         const completionResult = await onCompleted();
         if (completionResult === false) {
-          setError("批次已删除，但收支守护的待处理提醒未能刷新；关闭后重新打开页面即可恢复显示。");
+          setError("批次已删除，但收支的待处理提醒未能刷新；关闭后重新打开页面即可恢复显示。");
         }
       } catch (refreshError) {
         const reason = refreshError instanceof Error ? refreshError.message : "待处理提醒刷新失败";
-        setError(`批次已删除，但收支守护的待处理提醒未能刷新：${reason}。关闭后重新打开页面即可恢复显示。`);
+        setError(`批次已删除，但收支的待处理提醒未能刷新：${reason}。关闭后重新打开页面即可恢复显示。`);
       }
     } catch (requestError) {
       const reason = requestError instanceof Error ? requestError.message : "识别批次删除失败";
@@ -1588,7 +1588,7 @@ function IntakeChooser({ mode, enabledModes, ocrCapabilityMessage, onMode, billF
     { key: "ocr", label: "票据 OCR", hint: "小票 / 截图 / 长图" },
   ];
   return <div>
-    <div className="grid grid-cols-3 gap-1 rounded-[10px] bg-[var(--color-bg-warm)] p-1.5">{modes.map((item) => <button key={item.key} type="button" aria-pressed={mode === item.key} onClick={() => onMode(item.key)} disabled={busy || !enabledModes[item.key]} title={!enabledModes[item.key] ? "该入口依赖尚未就绪，请返回收支守护重新检测" : undefined} className={`min-w-0 rounded-[10px] px-2 py-3 text-center disabled:cursor-not-allowed disabled:opacity-45 ${mode === item.key ? "bg-white text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)]"}`}><span className="block text-sm font-semibold">{item.label}</span><span className="mt-0.5 hidden truncate text-xs opacity-65 sm:block">{enabledModes[item.key] ? item.hint : "依赖待启用"}</span></button>)}</div>
+    <div className="grid grid-cols-3 gap-1 rounded-[10px] bg-[var(--color-bg-warm)] p-1.5">{modes.map((item) => <button key={item.key} type="button" aria-pressed={mode === item.key} onClick={() => onMode(item.key)} disabled={busy || !enabledModes[item.key]} title={!enabledModes[item.key] ? "该入口依赖尚未就绪，请返回收支重新检测" : undefined} className={`min-w-0 rounded-[10px] px-2 py-3 text-center disabled:cursor-not-allowed disabled:opacity-45 ${mode === item.key ? "bg-white text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)]"}`}><span className="block text-sm font-semibold">{item.label}</span><span className="mt-0.5 hidden truncate text-xs opacity-65 sm:block">{enabledModes[item.key] ? item.hint : "依赖待启用"}</span></button>)}</div>
 
     {mode === "file" && <div className="mt-6 grid gap-5 lg:grid-cols-[0.72fr_1.28fr]">
       <section className="rounded-[10px] bg-[var(--color-primary-soft)] p-5"><h3 className="font-semibold">账单来源</h3><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">优先自动识别；只有自动识别不准确时才手动指定。</p><label className="mt-5 block text-sm"><span className="font-medium">来源提示</span><select value={sourceHint} onChange={(event) => onSourceHint(event.target.value as CashflowImportSourceHint)} className="mt-2 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-3"><option value="auto">自动识别</option><option value="wechat">微信账单</option><option value="alipay">支付宝账单</option><option value="bank">银行账单</option><option value="generic">通用表格</option></select></label><p className="mt-4 text-xs leading-5 text-[var(--color-text-muted)]">整张原文件仅用于本次解析，不长期保存；会保存规范化行和内容指纹，以便续办与查重。</p></section>

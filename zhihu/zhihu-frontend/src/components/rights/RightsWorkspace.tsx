@@ -94,12 +94,12 @@ export default function RightsWorkspace() {
       <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
         <div className="grid gap-7 px-6 py-8 md:px-10 md:py-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
           <div>
-            <p className="text-sm font-medium text-[var(--color-primary-dark)]">权益守护 · 劳动合同</p>
+            <p className="text-sm font-medium text-[var(--color-primary-dark)]">权益 · 劳动合同</p>
             <h1 className="text-2xl mt-4 max-w-3xl font-semibold">
               劳动合同审查
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-[var(--color-text-secondary)]">
-              上传文件或粘贴文字，把试用期、工资、工时、调岗、竞业和解除条件一项项拎出来。原文和解释放在一起，方便你自己判断。
+              上传文件或粘贴文字，逐项查看试用期、工资、工时、调岗、竞业和解除条款，原文与解释并排显示。
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">

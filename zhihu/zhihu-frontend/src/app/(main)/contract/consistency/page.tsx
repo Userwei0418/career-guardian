@@ -85,8 +85,8 @@ export default function ConsistencyPage() {
         <p className="text-xs font-semibold text-[var(--color-primary-dark)]">OFFER × CONTRACT</p>
         <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold">把书面承诺一项项对上</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--color-text-secondary)]">模型只读取本地脱敏后的相关条款，并与已确认的 Offer 字段逐项比较。找不到原文证据就会标成缺失或待确认，不再用相邻长句猜值。</p>
+            <h1 className="text-2xl font-semibold">Offer 与合同一致性核对</h1>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--color-text-secondary)]">逐项比较合同条款与已确认的 Offer 字段。找不到原文依据的项目标为缺失或待确认。</p>
           </div>
           <div className="flex gap-3">
             <div className="rounded-[10px] bg-[var(--color-danger-light)] px-5 py-3"><strong className="block text-2xl text-[var(--color-danger)]">{issues.length}</strong><span className="text-xs text-[var(--color-danger)]">需要关注</span></div>
@@ -101,7 +101,7 @@ export default function ConsistencyPage() {
       </header>
 
       {result.model_status !== "success" && <p className="rounded-[10px] bg-[var(--color-bg-warm)] px-4 py-3 text-sm text-[var(--color-primary-dark)]">这次模型语义核对没有完成，下面展示的是本地规则结果；页面会明确标注来源，不会把规则截取冒充模型解读。</p>}
-      <p className="rounded-[10px] bg-[var(--color-primary-light)] px-4 py-3 text-xs text-[var(--color-primary-dark)]">差异已同步到权益守护：新增 {result.synced_finding_count} 条结论、{result.synced_action_count} 个待确认行动。</p>
+      <p className="rounded-[10px] bg-[var(--color-primary-light)] px-4 py-3 text-xs text-[var(--color-primary-dark)]">差异已同步到权益：新增 {result.synced_finding_count} 条结论、{result.synced_action_count} 个待确认行动。</p>
 
       <div className="space-y-3">
         {diffs.map((d, i) => {

@@ -1493,8 +1493,8 @@ export default function GrowthProjectTracker() {
       <form onSubmit={submitMaterial} className="p-5 sm:p-7 md:p-9">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">当下的事 · AI 工作台</p>
-            <h1 className="text-2xl mt-3 font-semibold leading-tight text-[var(--color-text-primary)]">记下这次进展，看它如何改变整个项目</h1>
+            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">成长 · 当下的事</p>
+            <h1 className="text-2xl mt-3 font-semibold leading-tight text-[var(--color-text-primary)]">项目进展记录</h1>
             <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)] sm:text-base">粘贴会议纪要、方案或零散记录。有已确认的项目目标时，Agent 会站在完整历史上判断这次是推进、退步、转向，还是只补充了信息；暂时不想整理归属和日期，也可以先保存。</p>
           </div>
           <div className="flex flex-wrap items-center gap-2"><button id="growth-manage-items" type="button" onClick={() => setManagerOpen(true)} className="rounded-[10px] border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm font-semibold text-[var(--color-text)] transition hover:border-[var(--color-border-strong)]">整理与清理</button><label className="cursor-pointer rounded-[10px] border border-[var(--color-primary-selected)] bg-white px-3.5 py-2.5 text-sm font-medium text-[var(--color-primary-dark)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]">读取文本文件<input type="file" accept=".txt,.md,text/plain,text/markdown" onChange={(event) => void readTextFile(event)} className="sr-only" /></label></div>

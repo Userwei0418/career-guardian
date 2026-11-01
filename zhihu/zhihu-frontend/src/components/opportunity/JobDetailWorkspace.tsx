@@ -166,7 +166,7 @@ export default function JobDetailWorkspace({ jobId, listScore = null }: { jobId:
       setGuardResult(result);
       window.setTimeout(() => document.getElementById("resume-analysis")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "无法创建机会守护事件");
+      setError(saveError instanceof Error ? saveError.message : "无法创建机会事件");
     } finally {
       setSaving(false);
       setGuardStartedAt(null);
@@ -228,7 +228,7 @@ export default function JobDetailWorkspace({ jobId, listScore = null }: { jobId:
           </div>
 
           <aside className="border-t border-[var(--color-border-light)] bg-[var(--color-bg-warm)] p-6 lg:border-l lg:border-t-0 lg:p-7">
-            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">机会守护</p>
+            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">机会</p>
             <h2 className="text-base mt-2 font-semibold">用简历核对这份 JD</h2>
             <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">得到能力证据、差距和需要向招聘方确认的问题。</p>
             {listScore != null && !guardResult && <div className="mt-4 rounded-[10px] bg-white px-3 py-2 text-xs text-[var(--color-text-secondary)]"><span className="font-semibold text-[var(--color-primary-dark)]">证据匹配度 {listScore}%</span><span className="ml-1">与详情分析采用相同评分口径。</span></div>}

@@ -317,7 +317,7 @@ export default function PersonalRecords() {
         <section role="dialog" aria-modal="true" aria-labelledby="material-offer-delete-title" className="w-full max-w-lg rounded-t-[10px] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-[10px] md:p-8">
           
           <h3 id="material-offer-delete-title" className="text-[15px] mt-2 font-semibold">删除“{offerToDelete.name || offerToDelete.company_name || "这份 Offer"}”？</h3>
-          <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">这会删除 Offer 档案、条件记录、事实版本和未形成正式决定的分析。删除成功后，它也会从决策守护中消失。</p>
+          <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">这会删除 Offer 档案、条件记录、事实版本和未形成正式决定的分析。删除成功后，它也会从决策中消失。</p>
           <div className="mt-5 rounded-[10px] bg-[var(--color-bg-warm)] p-4 text-sm leading-6 text-[var(--color-text-secondary)]">
             <p>简历不会被删除；已上传的 Offer 原件仍保留在“附件版本”中。</p>
             <p className="mt-2">如果已有决定历史、Offer 比较、合同、工资条或后续结果，系统会阻止删除并说明原因。</p>

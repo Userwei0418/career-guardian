@@ -534,7 +534,7 @@ const aiFeatureLabels: Record<string, string> = {
   target_plan_tts: "目标岗位·建议语音解说",
   resume_tailoring: "目标岗位·简历微调",
   resume_parsing: "简历解析",
-  major_direction_match: "机会守护·专业方向推荐",
+  major_direction_match: "机会·专业方向推荐",
   mock_interview_realtime: "目标岗位·模拟面试",
   mock_interview_review: "目标岗位·面试复盘",
   self_introduction_realtime: "专项练习·自我介绍",
@@ -547,16 +547,16 @@ const aiFeatureLabels: Record<string, string> = {
   career_image_submit_square: "职业形象·提交首页/个人中心方图",
   career_image_poll_landscape: "职业形象·查询兼容横图",
   career_image_poll_square: "职业形象·查询首页/个人中心方图",
-  labor_contract_review: "权益守护·劳动合同审查",
-  labor_contract_follow_up: "权益守护·合同条款追问",
-  offer_contract_consistency: "权益守护·Offer 与合同核对",
-  cashflow_confirmed_ledger_qa: "收支守护·可信账本问询",
-  cashflow_import_candidate_duplicate_reasoning: "收支守护·导入候选重复判断",
-  cashflow_relation_reasoning: "收支守护·经济事实关系判断",
-  cashflow_same_fact_reasoning: "收支守护·同一经济事实判断",
-  cashflow_tencent_ocr: "收支守护·腾讯云票据识别",
-  cashflow_text_parse: "收支守护·自然语言记账解析",
-  cashflow_vision_parse: "收支守护·OCR 疑难交易解析",
+  labor_contract_review: "权益·劳动合同审查",
+  labor_contract_follow_up: "权益·合同条款追问",
+  offer_contract_consistency: "权益·Offer 与合同核对",
+  cashflow_confirmed_ledger_qa: "收支·可信账本问询",
+  cashflow_import_candidate_duplicate_reasoning: "收支·导入候选重复判断",
+  cashflow_relation_reasoning: "收支·经济事实关系判断",
+  cashflow_same_fact_reasoning: "收支·同一经济事实判断",
+  cashflow_tencent_ocr: "收支·腾讯云票据识别",
+  cashflow_text_parse: "收支·自然语言记账解析",
+  cashflow_vision_parse: "收支·OCR 疑难交易解析",
 };
 
 const aiModalityLabels: Record<string, string> = {
@@ -2211,7 +2211,7 @@ function MarketDataTab({ initialSourceMode = "company", schoolOnly = false, onOp
       </div>}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
         <div><h2 className="text-base mt-2 font-semibold">{sourceMode === "company" ? "大公司招聘渠道采集" : schoolOnly ? "学校与就业公告来源管理" : "学校就业公告采集"}</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--color-text-secondary)]">{sourceMode === "company" ? "每家公司可以维护校招、实习、社招等多个招聘渠道。平台模板负责共用抓取逻辑，公司的渠道配置只描述入口和差异；所有新数据先进入 Raw，再统一标准化、去重并经过质量门。" : "学校就业网公告按独立来源管理，但公告中识别出的岗位与企业渠道使用同一套 Raw、标准化、去重和质量门；通过后进入同一岗位主库，并在岗位详情保留学校渠道来源。待复核规则保持可见但不可运行。"}</p></div>
-        <div className="flex shrink-0 flex-wrap gap-2">{schoolOnly && onOpenCollection && <button type="button" onClick={onOpenCollection} className="btn-secondary text-sm">前往统一采集控制</button>}<Link href="/opportunity" className="btn-secondary text-sm">查看用户侧机会守护</Link></div>
+        <div className="flex shrink-0 flex-wrap gap-2">{schoolOnly && onOpenCollection && <button type="button" onClick={onOpenCollection} className="btn-secondary text-sm">前往统一采集控制</button>}<Link href="/opportunity" className="btn-secondary text-sm">查看用户侧机会</Link></div>
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">{flowMetrics.map((metric, index) => <div key={metric.label} className="rounded-[10px] bg-[var(--color-bg-warm)] p-4"><div className="flex items-center justify-between"><span className="text-xs font-semibold text-[var(--color-primary-dark)]">0{index + 1}</span><span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" /></div><p className="mt-3 text-xs text-[var(--color-text-muted)]">{metric.label}</p><p className="mt-1 text-2xl font-semibold font-num tabular-nums">{metric.value.toLocaleString("zh-CN")}</p><p className="mt-2 text-xs leading-4 text-[var(--color-text-muted)]">{metric.note}</p></div>)}</div>
       <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-[var(--color-text-muted)]"><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1.5">{sourceMode === "company" ? "公司渠道" : "学校公告"}</span><span>→</span><span className="rounded-[6px] bg-[var(--color-bg-subtle)] px-3 py-1.5 text-[var(--color-text-secondary)]">Raw 留痕</span><span>→</span><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1.5 text-[var(--color-primary-dark)]">标准化与去重</span><span>→</span><span className="rounded-[6px] bg-[var(--color-bg-subtle)] px-3 py-1.5 text-[var(--color-text-secondary)]">质量门</span><span>→</span><span className="rounded-[6px] bg-[var(--color-primary-soft)] px-3 py-1.5 text-[var(--color-primary)]">岗位主库</span>{activeTaskCount > 0 && <span className="ml-auto rounded-[6px] bg-[var(--color-bg-subtle)] px-3 py-1.5 text-[var(--color-text-secondary)]">{activeTaskCount} 个渠道正在采集</span>}</div>
@@ -2499,10 +2499,10 @@ function LegacyMarketDataTab() {
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
           <div>
             
-            <h2 className="text-base mt-2 font-semibold">机会守护数据采集</h2>
+            <h2 className="text-base mt-2 font-semibold">机会数据采集</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--color-text-secondary)]">这里管理数据源和采集任务。抓取结果只进入 Raw 数据域，仍需经过标准化、去重和质量门后才能进入用户岗位库。</p>
           </div>
-          <Link href="/opportunity" className="btn-secondary shrink-0 text-sm">查看用户侧机会守护</Link>
+          <Link href="/opportunity" className="btn-secondary shrink-0 text-sm">查看用户侧机会</Link>
         </div>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">{flowMetrics.map((metric) => <div key={metric.step} className="rounded-[10px] border border-[var(--color-border-light)] bg-[var(--color-bg-warm)] p-4"><div className="flex items-center justify-between"><span className="text-xs font-semibold text-[var(--color-primary-dark)]">STEP {metric.step}</span><span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" /></div><p className="mt-4 text-xs text-[var(--color-text-secondary)]">{metric.label}</p><p className="mt-1 text-2xl font-semibold">{metric.value}</p><p className="mt-2 text-xs leading-4 text-[var(--color-text-muted)]">{metric.note}</p></div>)}</div>
       </div>

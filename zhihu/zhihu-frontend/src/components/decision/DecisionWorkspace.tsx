@@ -822,8 +822,8 @@ export default function DecisionWorkspace() {
     <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
       <div className="grid gap-6 p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)] lg:p-8">
         <div className="flex flex-col justify-center py-1 lg:py-3">
-          <p className="text-sm font-medium text-[var(--color-primary-dark)]">决策守护 · Offer 决策档案</p>
-          <h1 className="text-2xl mt-4 max-w-3xl font-semibold leading-tight">{loading ? "拿到 Offer 后，不必立刻回答。" : activeOffers.length > 0 ? `你有 ${activeOffers.length} 份 Offer 正在考虑。先从最影响选择的事实开始。` : "拿到 Offer 后，不必立刻回答。先把条件看清楚。"}</h1>
+          <p className="text-sm font-medium text-[var(--color-primary-dark)]">决策 · Offer</p>
+          <h1 className="text-2xl mt-4 max-w-3xl font-semibold leading-tight">{loading ? "Offer 决策" : activeOffers.length > 0 ? `你有 ${activeOffers.length} 份 Offer 正在考虑。先从最影响选择的事实开始。` : "还没有录入 Offer"}</h1>
           <p className="mt-4 max-w-2xl leading-7 text-[var(--color-text-secondary)]">{activeOffers.length > 0 ? "不用现在决定去不去。我们先把原文、口头承诺和未知分开，再帮你算收入、对照底线、准备向 HR 确认的问题。" : "文件、聊天记录或电话里的口头条件都能先记下来。信息不全没关系，记录不等于接受。"}</p>
           {!loading && <div className="mt-6 flex flex-wrap items-center gap-3">{focusOffer ? <><Link href={`/offer/report?offerId=${focusOffer.id}`} className="btn-primary">开始 3 分钟核对</Link><Link href="/offer/new" className="rounded-[10px] px-4 py-3 text-sm font-medium text-[var(--color-primary-dark)] transition hover:bg-[var(--color-bg-warm)]">录入另一份</Link>{offers.length >= 2 && <Link href="/offer/compare" className="rounded-[10px] px-4 py-3 text-sm font-medium text-[var(--color-primary-dark)] transition hover:bg-[var(--color-bg-warm)]">比较已有 Offer</Link>}</> : <Link href="/offer/new" className="btn-primary">放入第一份 Offer</Link>}</div>}
           {!loading && focusOffer && <p className="mt-4 text-xs leading-5 text-[var(--color-text-muted)]">开始前可以准备：Offer 原文、HR 聊天记录或电话里记下的条件。手边没有完整材料也能继续。</p>}
@@ -843,8 +843,8 @@ export default function DecisionWorkspace() {
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             
-            <h2 id="decision-capabilities-title" className="text-base mt-1 font-semibold">这次选择，可以从这五件事入手</h2>
-            <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">功能不会因为资料不全而消失；暂时不能计算时，也会告诉你还差什么。</p>
+            <h2 id="decision-capabilities-title" className="text-base mt-1 font-semibold">决策工具</h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">资料不全时也能使用，缺少的信息会单独列出。</p>
           </div>
           <Link href="/offer/new" className="text-sm font-medium text-[var(--color-primary-dark)] hover:underline">＋ 放入一份新 Offer</Link>
         </div>
@@ -908,7 +908,7 @@ export default function DecisionWorkspace() {
           <div className="sticky bottom-0 z-10 -mx-6 mt-7 flex justify-end gap-3 border-t border-[var(--color-border-light)] bg-white px-6 pb-[calc(0.25rem+env(safe-area-inset-bottom))] pt-4 md:-mx-8 md:px-8"><button type="button" onClick={closeDecision} disabled={decisionSaving} className="btn-secondary">先不决定</button><button type="button" onClick={() => void saveDecision()} disabled={decisionSaving || !decisionChoice || preflightLoading || !preflight} className="btn-primary disabled:cursor-not-allowed disabled:opacity-50">{decisionSaving ? "正在保存…" : "保存这次决定"}</button></div>
         </>}
 
-        {decisionResult && <div className="mt-7"><div className="rounded-[10px] bg-[var(--color-primary-soft)] p-5"><p className="font-semibold text-[var(--color-primary-dark)]">决定已保存：{decisionChoiceMeta[decisionResult.decision_status].label}</p><p className="mt-2 text-sm leading-6 text-[var(--color-primary-dark)]">当下理由和事实版本已经保留；以后改变决定会新增历史，不覆盖这一次。</p></div>{decisionResult.handoffs.length > 0 && <div className="mt-6"><h3 className="font-semibold">接下来由三个守护领域接住</h3><div className="mt-3 grid gap-3 sm:grid-cols-3">{decisionResult.handoffs.map((handoff) => <Link key={handoff.event_id} href={handoff.href} onClick={closeDecision} className="rounded-[10px] border border-[var(--color-border-light)] p-4 transition hover:border-[var(--color-primary)]"><span className="text-xs text-[var(--color-text-muted)]">{handoff.event_type === "rights" ? "权益守护" : handoff.event_type === "income" ? "收支守护" : "成长守护"}</span><p className="mt-2 text-sm font-medium leading-6 text-[var(--color-primary-dark)]">{handoff.action_title} →</p></Link>)}</div></div>}<div className="mt-7 flex justify-end"><button type="button" onClick={closeDecision} className="btn-primary">完成</button></div></div>}
+        {decisionResult && <div className="mt-7"><div className="rounded-[10px] bg-[var(--color-primary-soft)] p-5"><p className="font-semibold text-[var(--color-primary-dark)]">决定已保存：{decisionChoiceMeta[decisionResult.decision_status].label}</p><p className="mt-2 text-sm leading-6 text-[var(--color-primary-dark)]">当下理由和事实版本已经保留；以后改变决定会新增历史，不覆盖这一次。</p></div>{decisionResult.handoffs.length > 0 && <div className="mt-6"><h3 className="font-semibold">接下来由三个守护领域接住</h3><div className="mt-3 grid gap-3 sm:grid-cols-3">{decisionResult.handoffs.map((handoff) => <Link key={handoff.event_id} href={handoff.href} onClick={closeDecision} className="rounded-[10px] border border-[var(--color-border-light)] p-4 transition hover:border-[var(--color-primary)]"><span className="text-xs text-[var(--color-text-muted)]">{handoff.event_type === "rights" ? "权益" : handoff.event_type === "income" ? "收支" : "成长"}</span><p className="mt-2 text-sm font-medium leading-6 text-[var(--color-primary-dark)]">{handoff.action_title} →</p></Link>)}</div></div>}<div className="mt-7 flex justify-end"><button type="button" onClick={closeDecision} className="btn-primary">完成</button></div></div>}
       </section>
     </div>}
 

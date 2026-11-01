@@ -605,7 +605,7 @@ export default function ContractReviewPage() {
       <div className="mx-auto max-w-2xl rounded-[10px] border border-[var(--color-border-light)] bg-white p-8 text-center">
         <h1 className="text-2xl font-semibold">这份合同暂时没有打开</h1>
         <p className="mt-3 text-sm text-[var(--color-text-secondary)]">{!contractId ? "没有找到要审查的合同" : error || "合同记录不存在"}</p>
-        <Link href="/rights" className="btn-primary mt-6">返回权益守护</Link>
+        <Link href="/rights" className="btn-primary mt-6">返回权益</Link>
       </div>
     );
   }
