@@ -163,37 +163,14 @@ export default function ContractNewPage() {
   }
 
   return (
-    <div className="w-full max-w-[1120px] space-y-5 pb-12">
-      <header className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
-        <div className="grid gap-7 p-6 md:p-9 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
-          <div>
-            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">劳动合同审查</p>
-            <h1 className="text-2xl mt-1 font-bold leading-[34px]">上传劳动合同</h1>
-            <p className="mt-2 max-w-2xl text-sm text-[var(--color-text-secondary)]">支持 PDF、Word、图片或粘贴文字。审查结果会标出原文位置，没写清的条款会单独列出。</p>
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--color-text-muted)]">
-              <span>原件仅本人可见</span>
-              <span>结果可以回来继续看</span>
-              <span>不替你判断是否签署</span>
-            </div>
-          </div>
-          <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-5 md:p-6">
-            <p className="text-sm font-semibold">审查后，你会看到</p>
-            <div className="mt-4 space-y-4">
-              {[
-                ["01", "关键条件", "工资、试用期、工时、岗位和解除条件"],
-                ["02", "对应原文", "每个提醒都能回到合同里的那句话"],
-                ["03", "关注顺序", "先看影响更大的，再处理需要核对的"],
-              ].map(([index, title, description]) => (
-                <div key={index} className="grid grid-cols-[2rem_1fr] gap-3 border-t border-[var(--color-border-light)] pt-4 first:border-0 first:pt-0">
-                  <span className="text-xs font-semibold text-[var(--color-primary-dark)]">{index}</span>
-                  <div>
-                    <p className="text-sm font-medium">{title}</p>
-                    <p className="mt-1 text-xs leading-5 text-[var(--color-text-secondary)]">{description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+    <div className="w-full space-y-4 pb-6">
+      <header className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold leading-[34px]">上传劳动合同</h1>
+          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">支持 PDF、Word、图片或粘贴文字。每条提醒都能回到原文；原件仅本人可见，不替你判断是否签署。</p>
+        </div>
+        <div className="flex flex-wrap gap-1.5" aria-label="审查角度">
+          {reviewAngles.map(([title, description]) => <span key={title} title={description} className="rounded-[6px] bg-[var(--color-bg-warm)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)]">{title}</span>)}
         </div>
       </header>
 
@@ -322,24 +299,6 @@ export default function ContractNewPage() {
         </div>
       </section>
 
-      <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8" aria-labelledby="review-angles-title">
-        <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">重点检查</p>
-            <h2 id="review-angles-title" className="text-base mt-2 font-semibold">这次会从 6 个角度看合同</h2>
-          </div>
-          <p className="max-w-md text-sm leading-6 text-[var(--color-text-secondary)]">只根据你提供的原文提示问题，不用风险分替你下结论。</p>
-        </div>
-        <div className="mt-6 grid gap-px overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-[var(--color-border-light)] sm:grid-cols-2 lg:grid-cols-3">
-          {reviewAngles.map(([title, description], index) => (
-            <div key={title} className="bg-white p-5">
-              <span className="text-xs font-semibold text-[var(--color-primary-dark)]">{String(index + 1).padStart(2, "0")}</span>
-              <h3 className="mt-3 font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">{description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

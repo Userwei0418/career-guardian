@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useContractStore } from "@/stores/contract";
 import { useRouteEntityId } from "@/hooks/useRouteEntityId";
+import { DataTable } from "@/components/ui/DataTable";
 
 interface Diff {
   field: string;
@@ -63,7 +64,13 @@ export default function ConsistencyPage() {
       .finally(() => setLoadedContractId(contractId));
   }, [contractId, contractIdReady]);
 
-  if (loading) return <div className="text-center py-20 text-[var(--color-text-muted)]">正在对比...</div>;
+  if (loading) return (
+    <div className="w-full space-y-4" aria-busy="true">
+      <h1 className="text-2xl font-bold leading-[34px]">Offer 与合同一致性核对</h1>
+      <p className="text-sm text-[var(--color-text-secondary)]">正在逐项比较合同条款与 Offer：首次核对需要调用模型，约 20–40 秒；同一份合同和 Offer 再次打开会直接显示上次结果。</p>
+      <div className="space-y-2">{[0, 1, 2, 3].map((i) => <div key={i} className="h-12 animate-pulse rounded-[8px] bg-[var(--color-bg-warm)]" />)}</div>
+    </div>
+  );
 
   if (error || !result) {
     return (
@@ -80,64 +87,38 @@ export default function ConsistencyPage() {
   const issues = diffs.filter(d => d.status !== "consistent");
 
   return (
-    <div className="w-full space-y-6 pb-12">
-      <header className="">
-        <p className="text-xs font-semibold text-[var(--color-primary-dark)]">OFFER × CONTRACT</p>
-        <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold leading-[34px]">Offer 与合同一致性核对</h1>
-            <p className="mt-2 max-w-2xl text-sm text-[var(--color-text-secondary)]">逐项比较合同条款与已确认的 Offer 字段。找不到原文依据的项目标为缺失或待确认。</p>
-          </div>
-          <div className="flex gap-3">
-            <div className="rounded-[10px] bg-[var(--color-danger-light)] px-5 py-3"><strong className="block text-2xl text-[var(--color-danger)]">{issues.length}</strong><span className="text-xs text-[var(--color-danger)]">需要关注</span></div>
-            <div className="rounded-[10px] bg-[var(--color-primary-soft)] px-5 py-3"><strong className="block text-2xl text-[var(--color-primary-dark)]">{result.consistent_count}</strong><span className="text-xs text-[var(--color-primary-dark)]">原文一致</span></div>
-          </div>
+    <div className="w-full space-y-4 pb-6">
+      <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold leading-[34px]">Offer 与合同一致性核对</h1>
+          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">逐项比较合同条款与 Offer 记录，找不到原文依据的标为缺失或待确认。{result.review_mode === "ai_assisted_with_rules" ? `模型语义核对（${result.provider_name || "已配置服务"} · ${result.model_name || "模型"}）+ 本地规则兜底` : "本地规则核对"}；不发送合同原件或完整正文。</p>
         </div>
-        <div className="mt-5 grid gap-3 border-t border-[var(--color-border-light)] pt-5 sm:grid-cols-3">
-          <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-4"><p className="text-xs text-[var(--color-text-muted)]">核对方式</p><p className="mt-1 text-sm font-medium">{result.review_mode === "ai_assisted_with_rules" ? "模型语义核对 + 本地规则兜底" : "本地规则兜底"}</p></div>
-          <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-4"><p className="text-xs text-[var(--color-text-muted)]">本次模型</p><p className="mt-1 truncate text-sm font-medium">{result.model_status === "success" ? `${result.provider_name || "已配置服务"} · ${result.model_name || "模型已记录"}` : "模型未完成，当前没有伪装成 AI 结果"}</p></div>
-          <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-4"><p className="text-xs text-[var(--color-text-muted)]">隐私边界</p><p className="mt-1 text-sm font-medium">不发送合同原件或完整正文</p></div>
+        <div className="flex shrink-0 items-center gap-3 text-sm">
+          <span className="rounded-[8px] bg-[var(--color-danger-light)] px-3 py-1.5 text-[var(--color-danger)]"><strong>{issues.length}</strong> 需要关注</span>
+          <span className="rounded-[8px] bg-[var(--color-primary-soft)] px-3 py-1.5 text-[var(--color-primary-dark)]"><strong>{result.consistent_count}</strong> 原文一致</span>
         </div>
       </header>
 
-      {result.model_status !== "success" && <p className="rounded-[10px] bg-[var(--color-bg-warm)] px-4 py-3 text-sm text-[var(--color-primary-dark)]">这次模型语义核对没有完成，下面展示的是本地规则结果；页面会明确标注来源，不会把规则截取冒充模型解读。</p>}
-      <p className="rounded-[10px] bg-[var(--color-primary-light)] px-4 py-3 text-xs text-[var(--color-primary-dark)]">差异已同步到权益：新增 {result.synced_finding_count} 条结论、{result.synced_action_count} 个待确认行动。</p>
+      {result.model_status !== "success" && <p className="rounded-[10px] bg-[var(--color-bg-warm)] px-4 py-3 text-sm text-[var(--color-primary-dark)]">这次模型语义核对没有完成，下面展示的是本地规则结果。</p>}
+      {(result.synced_finding_count > 0 || result.synced_action_count > 0) && <p className="rounded-[10px] bg-[var(--color-primary-light)] px-4 py-2 text-xs text-[var(--color-primary-dark)]">差异已同步到权益：新增 {result.synced_finding_count} 条结论、{result.synced_action_count} 个待确认行动。</p>}
 
-      <div className="space-y-3">
-        {diffs.map((d, i) => {
-          const config = statusConfig[d.status] || statusConfig.mismatch;
-          return (
-            <div key={`${d.field}-${i}`} className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-6">
-              <div className="flex items-center justify-between mb-2">
-                <div><span className="font-semibold">{d.field}</span><span className="ml-2 text-xs text-[var(--color-text-muted)]">{d.source === "ai_model" ? "模型语义核对" : "本地规则"}</span></div>
-                <span className={`tag ${config.tag}`}>{config.icon} {config.label}</span>
-              </div>
-              <div className="grid gap-3 text-sm sm:grid-cols-2">
-                <div className="card-inner">
-                  <p className="text-xs text-[var(--color-text-muted)] mb-1">Offer</p>
-                  <p className="font-medium">{d.offer_value}</p>
-                </div>
-                <div className="card-inner">
-                  <p className="text-xs text-[var(--color-text-muted)] mb-1">合同</p>
-                  <p className="font-medium">{d.contract_value}</p>
-                </div>
-              </div>
-              {d.suggestion && (
-                <p className="mt-4 text-sm leading-7 text-[var(--color-primary-dark)]">{d.suggestion}</p>
-              )}
-              {d.evidence_quote && <blockquote className="mt-3 border-l-2 border-[var(--color-primary)] pl-3 text-xs leading-6 text-[var(--color-text-muted)]">合同依据：{d.evidence_quote}</blockquote>}
-            </div>
-          );
-        })}
-      </div>
+      <DataTable
+        rows={diffs}
+        rowKey={(d, i) => `${d.field}-${i}`}
+        minWidth={900}
+        maxHeight="calc(100vh - 300px)"
+        columns={[
+          { key: "field", header: "项目", width: "110px", render: (d) => <span><span className="font-medium">{d.field}</span><span className="block text-xs text-[var(--color-text-muted)]">{d.source === "ai_model" ? "模型核对" : "本地规则"}</span></span> },
+          { key: "status", header: "结果", width: "100px", render: (d) => { const c = statusConfig[d.status] || statusConfig.mismatch; return <span className={`tag ${c.tag}`}>{c.icon} {c.label}</span>; } },
+          { key: "offer", header: "Offer", width: "160px", render: (d) => <span>{d.offer_value}</span> },
+          { key: "contract", header: "合同", width: "220px", render: (d) => <span title={d.evidence_quote ? `合同依据：${d.evidence_quote}` : undefined}>{d.contract_value}</span> },
+          { key: "suggestion", header: "说明与下一步", render: (d) => <span className="text-[var(--color-primary-dark)]">{d.suggestion}</span> },
+        ]}
+      />
 
       <div className="flex gap-3">
-        <button onClick={() => router.push(`/checklist?contractId=${contractId}`)} className="btn-primary">
-          生成签约前清单
-        </button>
-        <button onClick={() => router.push(`/contract/review?contractId=${contractId}`)} className="btn-secondary">
-          ← 返回合同审查
-        </button>
+        <button onClick={() => router.push(`/checklist?contractId=${contractId}`)} className="btn-primary">生成签约前清单</button>
+        <button onClick={() => router.push(`/contract/review?contractId=${contractId}`)} className="btn-secondary">← 返回合同审查</button>
       </div>
     </div>
   );

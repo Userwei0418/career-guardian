@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from market_data.errors import QualityGateError
+from market_data.fingerprints import posting_key
 from market_data.models.core import (
     City,
     Company,
@@ -36,6 +37,35 @@ def _resolve_city_row(session: Session, gate) -> City | None:
         session.add(city)
         session.flush()
     return city
+
+
+def _find_cross_channel_duplicate(session: Session, gate) -> Job | None:
+    """Same posting listed by another channel (or imported earlier as legacy).
+
+    Conservative: requires the same posting key (host + path + posting id) *and*
+    the same normalized title, so two different jobs sharing a list URL never merge.
+    """
+
+    key = posting_key(gate.source_url)
+    if not key:
+        return None
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(gate.source_url)
+    prefix = f"{parts.scheme}://{parts.netloc}{parts.path}"
+    rows = session.execute(
+        select(JobSource.job_id, JobSource.source_url)
+        .where(JobSource.source_url.like(prefix.replace("%", r"\%").replace("_", r"\_") + "%"))
+        .order_by(JobSource.id.desc())
+        .limit(500)
+    ).all()
+    for job_id, url in rows:
+        if posting_key(url) != key:
+            continue
+        job = session.get(Job, job_id)
+        if job is not None and job.normalized_title == gate.normalized_title:
+            return job
+    return None
 
 
 def _refresh_reseen_job(session: Session, job: Job, gate, payload: CorePromotionInput) -> None:
@@ -142,6 +172,8 @@ def promote_validated_job(session: Session, payload: CorePromotionInput) -> Job:
         )
         if prior_source is not None:
             existing = session.get(Job, prior_source.job_id)
+    if existing is None:
+        existing = _find_cross_channel_duplicate(session, gate)
     if existing is not None:
         _refresh_reseen_job(session, existing, gate, payload)
         lineage = session.scalar(

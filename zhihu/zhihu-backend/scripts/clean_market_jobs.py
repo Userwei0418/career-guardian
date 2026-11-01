@@ -394,6 +394,69 @@ def company_key(name):
     return n2 or n
 
 
+POSTING_ID_PARAMS = ("postid", "jobid", "positionid", "job_id", "position_id", "jid", "pid")
+
+
+def posting_key(url):
+    """Stable identity of one posting across channels: host + path + posting-id param.
+
+    The same hotjob posting is listed by several campus/project channels with
+    different list URLs and extra query params (postType, columnId...). postId is
+    only unique inside one tenant path, so the path is part of the key. Mirrors
+    market_data.fingerprints.posting_key.
+    """
+    if not url:
+        return None
+    from urllib.parse import parse_qsl, urlsplit
+
+    parts = urlsplit(url.strip())
+    if not parts.netloc:
+        return None
+    base = f"{parts.netloc.lower()}{parts.path.rstrip('/')}"
+    params = {k.lower(): v for k, v in parse_qsl(parts.query) if v}
+    for name in POSTING_ID_PARAMS:
+        if name in params:
+            return f"{base}#{name}={params[name]}"
+    kept = sorted((k, v) for k, v in params.items() if not k.startswith("utm_"))
+    return base + ("?" + "&".join(f"{k}={v}" for k, v in kept) if kept else "")
+
+
+class _UnionFind:
+    def __init__(self):
+        self.parent = {}
+
+    def find(self, x):
+        self.parent.setdefault(x, x)
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra != rb:
+            self.parent[max(ra, rb)] = min(ra, rb)
+
+
+def dedupe_groups(rows, posting_keys):
+    """rows: dicts with id, _key, _title_key. posting_keys: job_id -> set of posting keys.
+
+    Two rows are the same job when they share the (company, title, city) key, or
+    when they share a posting key *and* the same title key (cross-channel copies
+    whose city parse differs). Returns id -> group root.
+    """
+    uf = _UnionFind()
+    first_by_key, first_by_posting = {}, {}
+    for r in rows:
+        uf.find(r["id"])
+        other = first_by_key.setdefault(r["_key"], r["id"])
+        uf.union(other, r["id"])
+        for pk in posting_keys.get(r["id"], ()):
+            other = first_by_posting.setdefault((pk, r["_title_key"]), r["id"])
+            uf.union(other, r["id"])
+    return {r["id"]: uf.find(r["id"]) for r in rows}
+
+
 # ---------------------------------------------------------------- main
 def db_connect():
     url = os.getenv("DATABASE_URL")
@@ -498,14 +561,23 @@ def main():
             norm_category=cat, norm_direction=direction, norm_category_path=f"{cat}-{direction}",
             norm_recruit_type=rt, is_announcement=int(ann), is_stale=int(stale), effective_status=eff,
             freshness_at=fresh, stale_days=age, canonical_company_id=ccid,
-            _key=(ccid, title_key(r["title"]), city or ""), _rank=(richness, fresh or datetime.min, r["last_seen_at"], r["id"]),
+            _key=(ccid, title_key(r["title"]), city or ""), _title_key=title_key(r["title"]), _rank=(richness, fresh or datetime.min, r["last_seen_at"], r["id"]),
         ))
     cur.close()
 
     # dedupe ----------------------------------------------------------------
+    posting_keys = defaultdict(set)
+    c3 = conn.cursor()
+    c3.execute("select job_id, source_url from market_job_sources where source_url is not null and source_url<>''")
+    for job_id, url in c3.fetchall():
+        pk = posting_key(url)
+        if pk:
+            posting_keys[job_id].add(pk)
+    c3.close()
+    roots = dedupe_groups(out, posting_keys)
     by_key = defaultdict(list)
     for o in out:
-        by_key[o["_key"]].append(o)
+        by_key[roots[o["id"]]].append(o)
     for members in by_key.values():
         gid = min(m["id"] for m in members)
         best = max(members, key=lambda m: m["_rank"])

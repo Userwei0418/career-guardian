@@ -353,7 +353,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
             <article
               key={finding.code}
               ref={(node) => { if (node) findingRefs.current.set(finding.code, node); else findingRefs.current.delete(finding.code); }}
-              className={`rounded-[10px] border bg-white p-5 transition ${selected ? `${meta.border}` : "border-[var(--color-border-light)]"}`}
+              className={`rounded-[10px] border bg-white transition ${selected ? `p-5 ${meta.border}` : "border-[var(--color-border-light)] px-5 py-3 hover:border-[var(--color-border)]"}`}
             >
               <button type="button" onClick={() => setSelectedCode(finding.code)} className="w-full text-left" aria-pressed={selected}>
                 <div className="flex flex-wrap items-center gap-2">
@@ -361,8 +361,9 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
                   <span className="text-xs text-[var(--color-text-muted)]">{finding.category}</span>
                   <span className="ml-auto text-xs text-[var(--color-text-muted)]">{sourceLabel(finding.source)}</span>
                 </div>
-                <h3 className="text-[15px] mt-3 font-semibold leading-7">{finding.title}</h3>
+                <h3 className={`text-[15px] font-semibold leading-7 ${selected ? "mt-3" : "mt-1"}`}>{finding.title}</h3>
               </button>
+              {selected && <>
               <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">{finding.explanation}</p>
               <div className="mt-4 border-t border-[var(--color-border-light)] pt-4">
                 <p className="text-xs font-semibold text-[var(--color-primary-dark)]">你接下来可以核对</p>
@@ -374,6 +375,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
                   <button type="button" onClick={() => openQuestion(finding, segment)} className="btn-secondary px-4 py-2 text-sm">{finding.source.includes("ai_model") ? "继续追问" : "让模型解释"}</button>
                 </div>
               )}
+              </>}
             </article>
           );
         })}
@@ -662,7 +664,8 @@ export default function ContractReviewPage() {
           </div>
         </div>
 
-        <div className="mt-6 grid min-w-0 gap-3 border-t border-[var(--color-border-light)] pt-5 md:grid-cols-2 xl:grid-cols-4">
+        <details className="mt-4 border-t border-[var(--color-border-light)] pt-3"><summary className="cursor-pointer text-xs text-[var(--color-text-muted)]">审查方式、发送边界与版本</summary>
+        <div className="mt-3 grid min-w-0 gap-3 md:grid-cols-2 xl:grid-cols-4">
           <div className="min-w-0 rounded-[10px] bg-[var(--color-bg-warm)] p-4">
             <p className="text-xs font-semibold text-[var(--color-text-muted)]">本地读取质量</p>
             <p className="mt-1 text-sm font-medium">已读出 {contract.text_page_count ?? 0}{contract.ocr_page_count ?` + OCR ${contract.ocr_page_count}` : ""} / {contract.page_count ?? "?"} 页</p>
@@ -684,6 +687,7 @@ export default function ContractReviewPage() {
             <p className="mt-1 truncate text-xs leading-5 text-[var(--color-text-muted)]">规则 {review?.rule_version || "未记录"} · 脱敏 {review?.redaction_version || "未记录"}</p>
           </div>
         </div>
+        </details>
 
         {knownFields.length > 0 && (
           <div className="mt-4 flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1">

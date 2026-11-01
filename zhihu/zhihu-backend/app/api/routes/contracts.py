@@ -855,8 +855,25 @@ def delete_contract(contract_id: int, user: User = Depends(get_current_user), db
     return {"ok": True, "message": "合同记录和对应私有原件已删除"}
 
 
+# Same contract text + same Offer facts + same model => same comparison. Avoids a
+# 20-40s model call (and cost) on every page visit; ?refresh=1 forces a re-run.
+_CONSISTENCY_CACHE: dict[str, object] = {}
+
+
+def _consistency_cache_key(contract_id: int, raw_text: str, offer_data: dict, db: Session) -> str:
+    import hashlib
+    import json
+
+    from app.services.ai_configuration_service import effective_ai_configuration
+
+    configuration = effective_ai_configuration(db)
+    model = getattr(configuration, "model", None) or getattr(configuration, "text_model", None) or ""
+    payload = json.dumps([contract_id, raw_text, offer_data, str(model)], ensure_ascii=False, sort_keys=True, default=str)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
 @router.post("/{contract_id}/consistency", response_model=ConsistencyResponse)
-def check_consistency_endpoint(contract_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def check_consistency_endpoint(contract_id: int, refresh: bool = False, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     contract = get_owned_contract(db, contract_id, user)
 
     if not contract.linked_offer_id:
@@ -867,7 +884,8 @@ def check_consistency_endpoint(contract_id: int, user: User = Depends(get_curren
     offer_data = {
         "monthly_salary": str(offer.monthly_salary) if offer.monthly_salary else None,
         "city": offer.city,
-        "probation_months": str(offer.probation_months) if offer.probation_months else None,
+        "probation_months": f"{offer.probation_months} 个月" if offer.probation_months else None,
+        "probation_salary_rate": f"{round(float(offer.probation_salary_rate) * 100)}%" if offer.probation_salary_rate else None,
         "bonus": offer.bonus,
     }
     contract_data = {
@@ -879,14 +897,21 @@ def check_consistency_endpoint(contract_id: int, user: User = Depends(get_curren
     fallback_diffs = check_consistency(offer_data, contract_data)
     latest_review = _latest_review(db, contract.id)
     clause_segments = list(latest_review.clause_segments or []) if latest_review is not None else segment_contract_text(contract.raw_text or "")
-    ai_result = compare_offer_contract_with_ai(
-        db,
-        raw_text=contract.raw_text or "",
-        clause_segments=clause_segments,
-        offer_data=offer_data,
-        fallback_diffs=fallback_diffs,
-        user_id=user.id,
-    )
+    cache_key = _consistency_cache_key(contract.id, contract.raw_text or "", offer_data, db)
+    ai_result = None if refresh else _CONSISTENCY_CACHE.get(cache_key)
+    if ai_result is None:
+        ai_result = compare_offer_contract_with_ai(
+            db,
+            raw_text=contract.raw_text or "",
+            clause_segments=clause_segments,
+            offer_data=offer_data,
+            fallback_diffs=fallback_diffs,
+            user_id=user.id,
+        )
+        if ai_result.model_status == "success":
+            _CONSISTENCY_CACHE[cache_key] = ai_result
+            while len(_CONSISTENCY_CACHE) > 256:
+                _CONSISTENCY_CACHE.pop(next(iter(_CONSISTENCY_CACHE)))
     diffs = ai_result.diffs
     synced_findings, synced_actions = _sync_consistency_diffs(db, contract, diffs)
     db.commit()

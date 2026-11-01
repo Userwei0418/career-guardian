@@ -42,6 +42,7 @@ from market_data.services.gate_policy import (
 from market_data.services.registry import definition_from_model, load_source_registry, upsert_sources
 from market_data.services.raw_promotion import map_raw_record, promote_task_records
 from market_data.services.raw_processing import BackendSemanticNormalizer, SemanticNormalizer
+from market_data.services.closure import MISS_THRESHOLD, apply_closure
 from market_data.services.resilience import (
     format_beijing_time,
     classify_failure,
@@ -1695,6 +1696,7 @@ class MarketAdminRuntime:
             if task.status == "running":
                 task.status = terminal_success_status(task)
                 task.completed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+                self._apply_taken_down_closure(session, source, task, raw_only)
                 ingestion.advance_checkpoint(task.id)
                 record_collection_outcome(session, source, task)
                 ingestion.update_progress(
@@ -1824,6 +1826,7 @@ class MarketAdminRuntime:
             if task.status == "running":
                 task.status = terminal_success_status(task)
                 task.completed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+                self._apply_taken_down_closure(session, source, task, raw_only)
                 IngestionService(session).advance_checkpoint(task.id)
                 record_collection_outcome(session, source, task)
                 ingestion.update_progress(
@@ -1866,6 +1869,37 @@ class MarketAdminRuntime:
                     else:
                         batch.status = "running"
                     session.commit()
+
+    def _apply_taken_down_closure(self, session, source, task, raw_only: bool) -> None:
+        """Close jobs missing from repeated complete listings; never fails the crawl."""
+
+        if raw_only or task.status != "succeeded" or self.core_session_factory is None:
+            return
+        try:
+            with self.core_session_factory() as core_session:
+                closure = apply_closure(session, core_session, source, task)
+            if closure.get("complete"):
+                session.add(
+                    CrawlLogEntry(
+                        crawl_task_id=task.id,
+                        level="info",
+                        event_code="taken_down_jobs_closed",
+                        message=(
+                            f"complete listing; closed {closure.get('closed', 0)} jobs missing "
+                            f"from >= {MISS_THRESHOLD} complete crawls"
+                        ),
+                        context=closure,
+                    )
+                )
+        except Exception as exc:  # best effort; keep the task's success status
+            session.add(
+                CrawlLogEntry(
+                    crawl_task_id=task.id,
+                    level="warning",
+                    event_code="taken_down_closure_failed",
+                    message=f"closure skipped: {type(exc).__name__}",
+                )
+            )
 
     def list_strategy_repair_candidates(
         self, source_code: str | None = None, limit: int = 50

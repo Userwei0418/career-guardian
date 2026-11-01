@@ -837,7 +837,7 @@ def compare_offer_contract_with_ai(
         },
         "offer_facts": {key: value for key, value in offer_data.items() if value not in (None, "")},
         "contract_clauses": relevant[:12],
-        "fields": ["月薪", "工作地点", "试用期", "年终奖"],
+        "fields": ["月薪", "工作地点", "试用期", "试用期工资", "年终奖"],
         "rules": [
             "只比较 Offer 已提供的字段；合同没有证据时标 missing 或 uncertain，不得从邻近文字猜值",
             "不得把“[……已脱敏]”判定为合同缺失；脱敏值导致无法比较时使用 uncertain，并说明具体值未发送",
@@ -873,9 +873,9 @@ def compare_offer_contract_with_ai(
             raise ValueError("InvalidConsistencyPayload")
         clause_map = {item["clause_id"]: re.sub(r"\s+", " ", item["text"]) for item in relevant}
         model_diffs: list[dict[str, Any]] = []
-        allowed_fields = {"月薪", "工作地点", "试用期", "年终奖"}
+        allowed_fields = {"月薪", "工作地点", "试用期", "试用期工资", "年终奖"}
         allowed_statuses = {"consistent", "mismatch", "missing", "vague", "uncertain"}
-        field_keys = {"月薪": "monthly_salary", "工作地点": "city", "试用期": "probation_months", "年终奖": "bonus"}
+        field_keys = {"月薪": "monthly_salary", "工作地点": "city", "试用期": "probation_months", "试用期工资": "probation_salary_rate", "年终奖": "bonus"}
         for item in raw_diffs[:8]:
             if not isinstance(item, dict):
                 continue

@@ -39,3 +39,30 @@ def business_payload_hash(payload: Any) -> str:
         default=str,
     ).encode("utf-8")
     return hashlib.sha256(content).hexdigest()
+
+
+POSTING_ID_PARAMS = ("postid", "jobid", "positionid", "job_id", "position_id", "jid", "pid")
+
+
+def posting_key(url: str | None) -> str | None:
+    """Stable identity of one posting across channels: host + path + posting-id param.
+
+    Several channels (e.g. 一汽 campus projects) list the same ATS posting with
+    different extra query params; the posting id is only unique inside one
+    tenant path, so the path is part of the key.
+    """
+
+    if not url:
+        return None
+    from urllib.parse import parse_qsl, urlsplit
+
+    parts = urlsplit(url.strip())
+    if not parts.netloc:
+        return None
+    base = f"{parts.netloc.lower()}{parts.path.rstrip('/')}"
+    params = {key.lower(): value for key, value in parse_qsl(parts.query) if value}
+    for name in POSTING_ID_PARAMS:
+        if name in params:
+            return f"{base}#{name}={params[name]}"
+    kept = sorted((key, value) for key, value in params.items() if not key.startswith("utm_"))
+    return base + ("?" + "&".join(f"{key}={value}" for key, value in kept) if kept else "")

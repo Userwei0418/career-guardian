@@ -20,7 +20,7 @@ from app.services.contract_ai_review_service import (
 )
 
 
-RULE_VERSION = "labor-contract-v4"
+RULE_VERSION = "labor-contract-v5"
 
 CATEGORY_KEYWORDS = (
     ("试用期", ("试用", "转正")),
@@ -148,6 +148,7 @@ FIELD_SPECS = (
         (
             r"(?:固定期限|无固定期限)\s*[：:]?\s*([^。；;\n]{2,180})",
             r"(?:劳动合同期限|合同期限)\s*[：:]?\s*(?:为\s*)?([^。；;\n]{2,160})",
+            r"(?:劳动合同期|合同期)(?!限)\s*[：:为]?\s*([一二三四五六七八九十两\d]+\s*(?:年|个月))",
         ),
     ),
     ("probation", "试用期", (r"(?:试用期)\s*[：:]?\s*([^。；;\n]{1,100})",)),
@@ -155,14 +156,14 @@ FIELD_SPECS = (
         "salary_terms",
         "工资与薪酬",
         (
-            r"(?:劳动报酬|固定月薪|基本工资|月工资|薪酬)\s*[：:]?\s*(?:为\s*)?([^。；;\n]{2,220})",
+            r"(?:劳动报酬|固定月薪|固定工资|基本工资|月工资|月薪|薪酬)\s*[：:]?\s*(?:为\s*)?([^。；;\n]{2,220})",
             r"(?:工资)\s*[：:]\s*([^。；;\n]{2,220})",
         ),
     ),
     ("work_location", "工作地点", (r"(?:工作城市|工作地点|工作地)\s*[：:]?\s*(?:为|是|位于)?\s*([^。；;\n]{2,160})",)),
     ("working_hours", "工时制度", (r"(?:工时制度|工作时间)\s*[：:]?\s*([^。；;\n]{2,180})",)),
-    ("non_compete", "竞业限制", (r"([^\n]{0,40}(?:竞业限制|竞业禁止)[^\n]{0,180})",)),
-    ("termination_terms", "解除与终止", (r"([^\n]{0,40}(?:解除合同|合同解除|终止合同|合同终止)[^\n]{0,180})",)),
+    ("non_compete", "竞业限制", (r"([^\n。；;]{0,40}(?:竞业限制|竞业禁止)[^\n]{0,180})",)),
+    ("termination_terms", "解除与终止", (r"([^\n。；;]{0,40}(?:解除合同|合同解除|终止合同|合同终止)[^\n]{0,180})",)),
 )
 
 
@@ -537,9 +538,87 @@ def review_contract(raw_text: str, db: Session | None = None, clause_segments: l
         })
         seen_codes.add(rule.code)
 
+    findings.extend(_statutory_probation_findings(raw_text, clause_segments))
+
     order = {"important": 0, "review": 1, "note": 2}
     findings.sort(key=lambda item: (order.get(item["attention"], 9), item["category"], item["code"]))
     return findings
+
+
+_CN_NUM = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10, "十一": 11, "十二": 12}
+
+
+def _cn_int(token: str) -> int | None:
+    token = token.strip()
+    if token.isdigit():
+        return int(token)
+    return _CN_NUM.get(token)
+
+
+def _contract_term_months(text: str) -> int | None:
+    if re.search(r"无固定期限", text):
+        return 10_000
+    m = re.search(r"(?:劳动合同期限|合同期限|合同期)\s*[：:为]?\s*(?:为\s*)?(\d+|[一二两三四五六七八九十]{1,2})\s*(年|个月)", text)
+    if not m:
+        return None
+    n = _cn_int(m.group(1))
+    if n is None:
+        return None
+    return n * 12 if m.group(2) == "年" else n
+
+
+def _statutory_probation_limit(term_months: int) -> int:
+    """劳动合同法第十九条：<3个月不得约定试用期；3个月-1年≤1个月；1-3年≤2个月；≥3年或无固定期限≤6个月。"""
+    if term_months < 3:
+        return 0
+    if term_months < 12:
+        return 1
+    if term_months < 36:
+        return 2
+    return 6
+
+
+def _statutory_probation_findings(raw_text: str, clause_segments: list[dict]) -> list[dict]:
+    out: list[dict] = []
+    term = _contract_term_months(raw_text)
+    pm = re.search(r"试用期\s*[：:为]?\s*(?:为\s*)?(\d+|[一二两三四五六七八九十]{1,2})\s*个?月", raw_text)
+
+    def finding(code: str, match: re.Match, title: str, explanation: str, next_step: str) -> dict:
+        cs, ce = _clause_bounds(raw_text, match.start(), match.end())
+        evidence = _excerpt(raw_text, cs, ce, padding=40)
+        segment = _segment_for_range(clause_segments, evidence["start"], evidence["end"])
+        return {"code": code, "clause_id": segment["id"] if segment else None, "category": "试用期", "title": title,
+                "attention": "important", "explanation": explanation, "next_step": next_step, "evidence": evidence,
+                "source": "built_in_rule", "confidence": 1.0}
+
+    if pm and term is not None:
+        months = _cn_int(pm.group(1))
+        limit = _statutory_probation_limit(term)
+        if months is not None and months > limit:
+            term_label = "无固定期限" if term >= 10_000 else f"{term} 个月"
+            out.append(finding(
+                "probation_exceeds_statutory_limit", pm,
+                f"试用期 {months} 个月超过法定上限 {limit} 个月",
+                f"合同期限约 {term_label}；按《劳动合同法》第十九条，这类合同试用期最长 {limit} 个月。"
+                "超出部分按规定应视为已转正期间（以当地实践为准）。",
+                "请单位按法定上限修改试用期，或书面说明合同期限的准确写法。",
+            ))
+    rate = re.search(r"试用期[^。；;\n]{0,20}?(?:工资|薪资|薪酬)[^。；;\n]{0,12}?(?:百分之([一二三四五六七八九十]+)|(\d{1,3})\s*[%％])", raw_text)
+    if rate:
+        if rate.group(2):
+            pct = int(rate.group(2))
+        else:
+            cn = rate.group(1)
+            tens = _cn_int(cn[0]) if cn.endswith("十") or len(cn) == 3 else None
+            pct = (tens or 0) * 10 + (_cn_int(cn[-1]) or 0) if len(cn) == 3 else (tens or 0) * 10 if cn.endswith("十") else (_cn_int(cn) or 0)
+        if 0 < pct < 80:
+            out.append(finding(
+                "probation_pay_below_statutory", rate,
+                f"试用期工资 {pct}% 低于法定的 80%",
+                "按《劳动合同法》第二十条，试用期工资不得低于同岗位最低档工资或约定工资的 80%，且不得低于当地最低工资。",
+                "请单位把试用期工资改为不低于约定工资的 80%，并写明计算基数。",
+            ))
+    return out
 
 
 def build_review_summary(findings: list[dict], extracted_fields: dict[str, dict]) -> str:
@@ -575,14 +654,24 @@ def _attach_ai_evidence(raw_text: str, clause_segments: list[dict], findings: li
     return attached
 
 
+# Rule categories use older labels; map them onto the AI taxonomy so the same
+# clause/topic is not shown twice (rule + model).
+RULE_TO_AI_CATEGORY = {"竞业限制": "保密与竞业", "社保公积金": "工资与社保"}
+
+
+def _merge_key(item: dict) -> tuple:
+    category = item.get("category")
+    return (item.get("clause_id"), RULE_TO_AI_CATEGORY.get(category, category))
+
+
 def _merge_findings(rule_findings: list[dict], ai_findings: list[dict]) -> list[dict]:
     result = list(ai_findings)
-    seen = {(item.get("clause_id"), item.get("category")) for item in ai_findings}
+    seen = {_merge_key(item) for item in ai_findings}
     for item in rule_findings:
-        key = (item.get("clause_id"), item.get("category"))
+        key = _merge_key(item)
         if key in seen:
             for existing in result:
-                if (existing.get("clause_id"), existing.get("category")) == key:
+                if _merge_key(existing) == key:
                     existing["source"] = "ai_model_and_rule"
                     existing["rule_code"] = item.get("code")
                     if item.get("attention") == "important":

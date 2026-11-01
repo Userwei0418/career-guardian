@@ -35,6 +35,7 @@ const MODULES: Record<string, { label: string; items: Item[] }> = {
       { key: "/contract/new", label: "新建合同审查" },
       { key: "/contract/review", label: "审查结果", carry: "id", alt: "contractId" },
       { key: "/contract/consistency", label: "Offer 与合同对照", carry: "contractId", alt: "id" },
+      { key: "/checklist", label: "签约前清单", carry: "contractId", alt: "id" },
     ],
   },
 };
