@@ -821,7 +821,7 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
   const [ledgerExportError, setLedgerExportError] = useState("");
   const [knowledgeQuestionContext, setKnowledgeQuestionContext] = useState<CashflowKnowledgeContext | null>(null);
   const [toolView, setToolView] = useState<CashflowToolView>("patterns");
-  const [overviewView, setOverviewView] = useState<"summary" | "analysis">("summary");
+  const [overviewView, setOverviewView] = useState<"summary" | "analysis" | "review" | "ask">("summary");
   const [analysisTarget, setAnalysisTarget] = useState<AnalysisDrilldownTarget | null>(null);
   const [analysisTransactions, setAnalysisTransactions] = useState<FinancialTransaction[]>([]);
   const [analysisTotal, setAnalysisTotal] = useState(0);
@@ -2060,7 +2060,7 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
       <header>
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-8">
           <div>
-            {mode !== "overview" && <Link href="/income" className="mb-4 inline-flex text-sm font-semibold text-[var(--color-primary-dark)]">← 返回收支</Link>}
+            
             
             <p className="mb-2 text-xs text-[var(--color-text-muted)]">收支 · {month.replace("-", "年")}月</p><h1 className="text-2xl font-bold leading-[34px]">{mode === "ledger" ? "全部已确认流水" : mode === "tools" ? "收支工具" : "收支"}</h1>
             <p className="mt-2 max-w-3xl text-sm text-[var(--color-text-secondary)]">{mode === "ledger" ? "查询、编辑和导出已确认的经济事实；导入候选不会在确认前出现在这里。" : mode === "tools" ? "预算、周期支出、订阅续费、月报和账本历史按需打开，不再堆在主页。" : "先把工资条核对清楚，再看花在哪儿。只有你确认过的流水，才算进月度结余。"}</p>
@@ -2076,7 +2076,7 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
       {!loading && !error && summary && (
         <>
           {mode === "overview" && <IncomeStats data={{ income: summary.income, expense: summary.expense, net: summary.net, confirmedCount: summary.confirmed_count, incomeCount: incomeEntryCount, expenseCount: expenseEntryCount, pendingCount: summary.pending_count, previousNet: previousSummary?.net ?? null }} />}
-          {mode === "overview" && <div role="tablist" className="inline-flex self-start rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-0.5"><button type="button" role="tab" aria-selected={overviewView === "summary"} onClick={() => setOverviewView("summary")} className={`rounded-[6px] px-3 py-1 text-sm transition-colors ${overviewView === "summary" ? "bg-white font-medium text-[var(--color-primary)] shadow-[0_0_0_1px_var(--color-border)]" : "text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>工资条与最近流水</button><button type="button" role="tab" aria-selected={overviewView === "analysis"} onClick={() => setOverviewView("analysis")} className={`rounded-[6px] px-3 py-1 text-sm transition-colors ${overviewView === "analysis" ? "bg-white font-medium text-[var(--color-primary)] shadow-[0_0_0_1px_var(--color-border)]" : "text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>收支分析</button></div>}
+          {mode === "overview" && <div role="tablist" className="inline-flex self-start rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-0.5"><button type="button" role="tab" aria-selected={overviewView === "summary"} onClick={() => setOverviewView("summary")} className={`rounded-[6px] px-3 py-1 text-sm transition-colors ${overviewView === "summary" ? "bg-white font-medium text-[var(--color-primary)] shadow-[0_0_0_1px_var(--color-border)]" : "text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>工资条与最近流水</button><button type="button" role="tab" aria-selected={overviewView === "analysis"} onClick={() => setOverviewView("analysis")} className={`rounded-[6px] px-3 py-1 text-sm transition-colors ${overviewView === "analysis" ? "bg-white font-medium text-[var(--color-primary)] shadow-[0_0_0_1px_var(--color-border)]" : "text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>收支分析</button><button type="button" role="tab" aria-selected={overviewView === "review"} onClick={() => setOverviewView("review")} className={`rounded-[6px] px-3 py-1 text-sm transition-colors ${overviewView === "review" ? "bg-white font-medium text-[var(--color-primary)] shadow-[0_0_0_1px_var(--color-border)]" : "text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>{`待确认${pendingTransactions.length + unfinishedImports.length ? ` · ${pendingTransactions.length + unfinishedImports.length}` : ""}`}</button><button type="button" role="tab" aria-selected={overviewView === "ask"} onClick={() => setOverviewView("ask")} className={`rounded-[6px] px-3 py-1 text-sm transition-colors ${overviewView === "ask" ? "bg-white font-medium text-[var(--color-primary)] shadow-[0_0_0_1px_var(--color-border)]" : "text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>问一问与知识</button></div>}
           {mode === "overview" && overviewView === "summary" && <div className="grid grid-cols-1 gap-9 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"><PayslipCheckSection payslip={selectedMonthPayslip || activePayslips[0] || null} checks={payslipGuardian?.checks || []} attentionCount={payslipGuardian?.attention_count || 0} unverifiedCount={payslipGuardian?.unverified_count || 0} loading={payslipGuardianLoading} error={payslipGuardianError} />
 <RecentLedgerTable transactions={filteredTransactions} total={ledgerTotal} loading={ledgerLoading} month={month} onOpen={(item) => drillIntoLedger({ label: `最近明细 · ${item.merchant || item.category_name || directionMeta[item.direction].label}`, transactionId: item.id, tab: item.direction, date: item.transaction_date })} /></div>}
 
@@ -2207,9 +2207,10 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
           </section>}
 
 
-          {mode === "overview" && (pendingTransactions.length > 0 || unfinishedImports.length > 0) && <ReviewInbox formalPending={pendingTransactions} importBatches={unfinishedImports.length} importReviewCount={importReviewCount} onOpenImports={() => openImport("file")} onEdit={openEdit} />}
+          {mode === "overview" && overviewView === "review" && pendingTransactions.length === 0 && unfinishedImports.length === 0 && <p className="rounded-[10px] border border-[var(--color-border-light)] bg-white px-5 py-4 text-sm text-[var(--color-text-secondary)]">没有待确认的流水或导入批次。</p>}
+          {mode === "overview" && overviewView === "review" && (pendingTransactions.length > 0 || unfinishedImports.length > 0) && <ReviewInbox formalPending={pendingTransactions} importBatches={unfinishedImports.length} importReviewCount={importReviewCount} onOpenImports={() => openImport("file")} onEdit={openEdit} />}
 
-          {mode === "overview" && <details className="group rounded-[10px] border border-[var(--color-border)] bg-white"><summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-base font-medium">问一问本月收支与工资<span className="text-[13px] font-normal text-[var(--color-primary)] group-open:hidden">展开</span><span className="hidden text-[13px] font-normal text-[var(--color-primary)] group-open:inline">收起</span></summary><div className="border-t border-[var(--color-border-light)] p-4"><CashflowConversation
+          {mode === "overview" && overviewView === "ask" && <details open className="group rounded-[10px] border border-[var(--color-border)] bg-white"><summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-base font-medium">问一问本月收支与工资<span className="text-[13px] font-normal text-[var(--color-primary)] group-open:hidden">展开</span><span className="hidden text-[13px] font-normal text-[var(--color-primary)] group-open:inline">收起</span></summary><div className="border-t border-[var(--color-border-light)] p-4"><CashflowConversation
             key={month}
             month={month}
             currentLedgerRevision={monthlyReport?.ledger_revision || 0}
@@ -2217,7 +2218,7 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
             onContextChange={handleCashflowQuestionContext}
           /></div></details>}
 
-          {mode === "overview" && <KnowledgePreview
+          {mode === "overview" && overviewView === "ask" && <KnowledgePreview
             categories={["新手必知", "看懂薪资", "入职阶段", "理财阶段"]}
             keywords={cashflowKnowledgeKeywords}
             contextLabel={knowledgeQuestionContext?.month === month ? knowledgeQuestionContext.label : undefined}
@@ -2271,8 +2272,8 @@ function CashflowToolPicker({ active, onChange, recurring, recurringLoadError, d
     { id: "history", eyebrow: "LEDGER HISTORY", title: "可信账本变更记录", description: "查看确认、修正、删除和恢复留下的版本轨迹。" },
   ];
   return <section aria-labelledby="cashflow-tool-picker-title">
-    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h2 id="cashflow-tool-picker-title" className="text-base mt-1 font-semibold">选择要处理的事情</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">一次只打开一组工具，不再把低频功能全部展开。</p></div><Link href="/payslip" className="text-sm font-semibold text-[var(--color-primary)]">工资条与收入 →</Link></div>
-    <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{tools.map((tool) => <button key={tool.id} type="button" onClick={() => onChange(tool.id)} aria-pressed={active === tool.id} className={`group rounded-[10px] border p-4 text-left transition ${active === tool.id ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)]" : "border-[var(--color-border-light)] bg-white hover:border-[var(--color-primary-selected)]"}`}><span className="flex items-center justify-between gap-3"><span className={`rounded-[6px] px-2.5 py-1 text-xs font-semibold ${status[tool.id] === "读取失败" ? "bg-[var(--color-danger-light)] text-[var(--color-danger)]" : active === tool.id ? "bg-white text-[var(--color-primary-dark)]" : "bg-[var(--color-bg-warm)] text-[var(--color-text-secondary)]"}`}>{status[tool.id]}</span></span><strong className="mt-2 block">{tool.title}</strong><span className="mt-1.5 block min-h-10 text-xs leading-5 text-[var(--color-text-muted)]">{tool.description}</span><span className={`mt-3 block text-xs font-semibold ${active === tool.id ? "text-[var(--color-primary-dark)]" : "text-[var(--color-primary-dark)]"}`}>{active === tool.id ? "正在查看 ↓" : "打开工具 →"}</span></button>)}</div>
+    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h2 id="cashflow-tool-picker-title" className="text-base mt-1 font-semibold">选择要处理的事情</h2></div><Link href="/payslip" className="text-sm font-semibold text-[var(--color-primary)]">工资条与收入 →</Link></div>
+    <div className="mt-3 grid gap-2 sm:grid-cols-3 xl:grid-cols-6">{tools.map((tool) => <button key={tool.id} type="button" onClick={() => onChange(tool.id)} aria-pressed={active === tool.id} title={tool.description} className={`rounded-[10px] border px-3 py-2.5 text-left transition ${active === tool.id ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)]" : "border-[var(--color-border-light)] bg-white hover:border-[var(--color-border)]"}`}><span className="block text-sm font-medium text-[var(--color-text)]">{tool.title}</span><span className="mt-1 block text-xs text-[var(--color-text-muted)]">{status[tool.id]}</span></button>)}</div>
   </section>;
 }
 

@@ -761,13 +761,12 @@ export default function DecisionWorkspace() {
 
   return <div className="space-y-4 pb-6">
     <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
-      <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)] lg:p-6">
+      <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)]">
         <div className="flex flex-col justify-center">
           <p className="text-sm font-medium text-[var(--color-primary-dark)]">决策 · Offer</p>
           <h1 className="text-2xl mt-1 max-w-3xl font-bold leading-[34px]">{loading ? "Offer 决策" : activeOffers.length > 0 ? `你有 ${activeOffers.length} 份 Offer 正在考虑。先从最影响选择的事实开始。` : "还没有录入 Offer"}</h1>
           <p className="mt-2 max-w-2xl text-[var(--color-text-secondary)] text-sm">{activeOffers.length > 0 ? "不用现在决定去不去。先把原文、口头承诺和未知分开，再算收入、对照底线、准备向 HR 确认的问题。" : "文件、聊天记录或电话里的口头条件都能先记下来。信息不全没关系，记录不等于接受。"}</p>
           {!loading && <div className="mt-4 flex flex-wrap items-center gap-4">{focusOffer ? <Link href={focusActionHref} className="btn-primary">{focusTimeCritical ? "先处理时间边界" : focusTasks.length > 0 ? `开始核对 ${focusTasks.length} 个关键问题` : "查看我的判断依据"}</Link> : <Link href="/offer/new" className="btn-primary">放入第一份 Offer</Link>}{focusOffer && <Link href="/offer/new" className="text-sm font-medium text-[var(--color-primary-dark)] hover:underline">录入另一份</Link>}{offers.length >= 2 && <Link href="/offer/compare" className="text-sm font-medium text-[var(--color-primary-dark)] hover:underline">比较已有 Offer</Link>}</div>}
-          {!loading && focusOffer && <p className="mt-3 text-xs leading-5 text-[var(--color-text-muted)]">不会自动联系 HR，也不会替你作决定；已保存的 Offer 档案不会丢失。</p>}
         </div>
         <div className="rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg-warm)] p-4 text-[var(--color-text)]">
           {loading ? <div className="space-y-2" aria-label="正在读取决策路径"><div className="h-9 animate-pulse rounded-[10px] bg-white" /><div className="h-9 animate-pulse rounded-[10px] bg-white" /><div className="h-9 animate-pulse rounded-[10px] bg-white" /></div> : offers.length === 0 ? <div><p className="text-base font-semibold">先把收到的条件放进来</p><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">可以上传书面 Offer，也可以粘贴聊天内容或手动记录口头条件。系统会保留来源，不会把空白当成已确认。</p></div> : focusOffer && focusTasks.length > 0 ? <>
