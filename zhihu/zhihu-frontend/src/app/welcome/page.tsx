@@ -52,7 +52,7 @@ export default function WelcomePage() {
       <div className="w-full max-w-md px-6">
         {/* 品牌 */}
         <div className="text-center mb-8">
-                    <h1 className="text-2xl font-bold text-[var(--color-primary)] mt-2">职护</h1>
+                    <h1 className="text-2xl font-bold text-[var(--color-primary)] mt-2 leading-[34px]">职护</h1>
           <p className="text-sm text-[var(--color-text-secondary)] mt-1">求职、合同与工资记录</p>
         </div>
 

@@ -1147,10 +1147,10 @@ export default function PayslipPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <section className="border border-[var(--color-border)] rounded-[10px] bg-[var(--color-bg-warm)] p-7 text-[var(--color-text)] md:p-9">
+      <section className="text-[var(--color-text)]">
         
-        <h1 className="text-2xl mt-3 font-semibold">工资条录入与核对</h1>
-        <p className="mt-4 max-w-2xl leading-7 text-[var(--color-text-secondary)]">按工资条原样填写，空白表示未记录。先核对“应发 − 扣除 = 实发”，再与 Offer 约定比较。</p>
+        <h1 className="text-2xl mt-1 font-bold leading-[34px]">工资条录入与核对</h1>
+        <p className="mt-2 max-w-2xl text-[var(--color-text-secondary)] text-sm">按工资条原样填写，空白表示未记录。先核对“应发 − 扣除 = 实发”，再与 Offer 约定比较。</p>
       </section>
 
       {eventId && <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-4"><p className="font-medium text-[var(--color-primary-dark)]">正在继续接受 Offer 后的首薪待办</p><p className="mt-1 text-sm leading-6 text-[var(--color-primary-dark)]">这份工资条会回写到同一条收支事件；成功保存后，“核对首份工资”待办才会完成。</p></div>}

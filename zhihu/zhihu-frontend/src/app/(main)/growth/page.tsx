@@ -9,10 +9,10 @@ export default function GrowthPage() {
     { href:"/growth/direction", index: "03", eyebrow: "职业仪表盘", title: "未来的路", description: "从市场信号与本人目标形成方向假设，人确认后再转为行动。", action: "看清未来的路" },
   ];
   return <div className="space-y-8 pb-12">
-    <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-10">
+    <section className="overflow-hidden">
       <p className="text-sm font-semibold text-[var(--color-primary-dark)]">成长</p>
       <div className="mt-4 grid gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-        <div><h1 className="text-2xl font-semibold leading-tight">成长记录</h1><p className="mt-5 max-w-3xl leading-7 text-[var(--color-text-secondary)]">分三部分管理：当下的事、过去的果、未来的路。系统整理的内容需要你确认后才会保存。</p></div>
+        <div><h1 className="text-2xl font-bold leading-[34px]">成长记录</h1><p className="mt-2 max-w-3xl text-[var(--color-text-secondary)] text-sm">分三部分管理：当下的事、过去的果、未来的路。系统整理的内容需要你确认后才会保存。</p></div>
         <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-5 text-sm leading-6 text-[var(--color-text-secondary)]"><p className="font-semibold text-[var(--color-text-primary)]">可信边界</p><p className="mt-2">工作原文默认不保存；能力只来自本人确认或证据确认；私人反思不进入导出；任何外部行动都不会自动发生。</p></div>
       </div>
     </section>

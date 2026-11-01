@@ -122,8 +122,8 @@ export default function OfferNewPage() {
           <header className="flex flex-col justify-between bg-[var(--color-primary-soft)] p-6 md:p-8 lg:p-9">
             <div>
               <p className="text-xs font-semibold text-[var(--color-primary-dark)]">第 1 步，共 3 步</p>
-              <h1 className="text-2xl mt-3 font-semibold">录入 Offer</h1>
-              <p className="mt-4 text-sm leading-7 text-[var(--color-text-secondary)]">可以上传文件、粘贴聊天记录或手动填写口头条件。识别结果需要你确认后才算数。</p>
+              <h1 className="text-2xl mt-1 font-bold leading-[34px]">录入 Offer</h1>
+              <p className="mt-2 text-sm text-[var(--color-text-secondary)]">可以上传文件、粘贴聊天记录或手动填写口头条件。识别结果需要你确认后才算数。</p>
             </div>
             <div className="mt-8 rounded-[10px] bg-white p-4 text-xs leading-5 text-[var(--color-text-secondary)]">
               <p className="font-semibold text-[var(--color-text)]">私有材料</p>

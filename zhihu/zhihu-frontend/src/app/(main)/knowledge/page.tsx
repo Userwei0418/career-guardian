@@ -97,8 +97,8 @@ export default function KnowledgePage() {
     <div className="space-y-8">
       {/* 头部 */}
       <div>
-        <h1 className="text-2xl font-semibold mb-2">知识学堂</h1>
-        <p className="text-[var(--color-text-secondary)]">
+        <h1 className="text-2xl font-bold mb-2 leading-[34px]">知识学堂</h1>
+        <p className="text-[var(--color-text-secondary)] text-sm">
           职场里的那些事，我们帮你一篇篇讲清楚
         </p>
       </div>

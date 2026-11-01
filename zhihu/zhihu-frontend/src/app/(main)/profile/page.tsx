@@ -336,7 +336,7 @@ export default function ProfilePage() {
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
         
-        <h1 className="text-2xl mt-1 font-semibold">个人中心</h1>
+        <h1 className="text-2xl mt-1 font-bold leading-[34px]">个人中心</h1>
         <p className="mt-2 text-sm text-[var(--color-text-secondary)]">统一管理你的职场档案、简历版本和求职材料。</p>
       </div>
 

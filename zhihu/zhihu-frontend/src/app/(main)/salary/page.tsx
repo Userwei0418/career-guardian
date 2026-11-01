@@ -370,8 +370,8 @@ export default function SalaryPage() {
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
         
-        <h1 className="text-2xl mt-2 font-semibold">{sourceOffer ? "这份 Offer 的到手收入" : "到手收入计算"}</h1>
-        <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">调整参数后结果会实时更新；只有点击保存，输入与结果才会进入你的职场材料。</p>
+        <h1 className="text-2xl mt-2 font-bold leading-[34px]">{sourceOffer ? "这份 Offer 的到手收入" : "到手收入计算"}</h1>
+        <p className="mt-2 text-sm text-[var(--color-text-secondary)]">调整参数后结果会实时更新；只有点击保存，输入与结果才会进入你的职场材料。</p>
       </div>
 
       {sourceLoading && <section className="h-28 animate-pulse rounded-[10px] bg-white" aria-label="正在读取 Offer 记录" />}

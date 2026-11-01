@@ -125,13 +125,13 @@ export default function GrowthDirectionWorkspace() {
   const hasConfirmedMilestone = currentMilestones.some((item) => item.status === "confirmed" || item.status === "in_progress" || item.status === "completed");
 
   return <div className="space-y-5 pb-14">
-    <section className="relative overflow-hidden rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-bg-subtle)] px-5 py-6 sm:px-7 sm:py-7 lg:px-9">
+    <section className="relative overflow-hidden">
       
       <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)] lg:items-end">
         <div>
           <p className="flex items-center gap-2 text-xs font-semibold text-[var(--color-primary-dark)]"><span className="h-px w-7 bg-[var(--color-primary)]" />职业仪表盘</p>
-          <h1 className="text-2xl mt-3 max-w-2xl font-semibold">目标与差距</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--color-text-secondary)] sm:text-base sm:leading-7">列出目标岗位的市场要求、你已有的证据和尚未覆盖的差距。</p>
+          <h1 className="text-2xl mt-1 max-w-2xl font-bold leading-[34px]">目标与差距</h1>
+          <p className="mt-2 max-w-2xl text-sm text-[var(--color-text-secondary)]">列出目标岗位的市场要求、你已有的证据和尚未覆盖的差距。</p>
         </div>
         <div className={`rounded-[10px] border p-5  ${currentTarget ? "border-[var(--color-primary-selected)] bg-white" : "border-dashed border-[var(--color-border-strong)] bg-white"}`}>
           <div className="flex items-center justify-between gap-3">

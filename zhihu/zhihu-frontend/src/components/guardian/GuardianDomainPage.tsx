@@ -82,8 +82,8 @@ export default function GuardianDomainPage({ domain }: { domain: GuardianDomain 
               <span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--color-primary-light)] font-semibold text-[var(--color-primary-dark)]">{meta.shortLabel}</span>
               <p className="text-sm font-medium text-[var(--color-primary-dark)]">{meta.label}</p>
             </div>
-            <h1 className="text-2xl mt-7 max-w-2xl font-semibold leading-tight">{meta.problem}</h1>
-            <p className="mt-5 max-w-2xl leading-7 text-[var(--color-text-secondary)]">每项结论都附带依据和下一步操作。</p>
+            <h1 className="text-2xl mt-1 max-w-2xl font-bold leading-[34px]">{meta.problem}</h1>
+            <p className="mt-2 max-w-2xl text-[var(--color-text-secondary)] text-sm">每项结论都附带依据和下一步操作。</p>
           </div>
           <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-6">
             

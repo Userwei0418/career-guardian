@@ -168,8 +168,8 @@ export default function ContractNewPage() {
         <div className="grid gap-7 p-6 md:p-9 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
           <div>
             <p className="text-xs font-semibold text-[var(--color-primary-dark)]">劳动合同审查</p>
-            <h1 className="text-2xl mt-3 font-semibold leading-tight">上传劳动合同</h1>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--color-text-secondary)]">支持 PDF、Word、图片或粘贴文字。审查结果会标出原文位置，没写清的条款会单独列出。</p>
+            <h1 className="text-2xl mt-1 font-bold leading-[34px]">上传劳动合同</h1>
+            <p className="mt-2 max-w-2xl text-sm text-[var(--color-text-secondary)]">支持 PDF、Word、图片或粘贴文字。审查结果会标出原文位置，没写清的条款会单独列出。</p>
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--color-text-muted)]">
               <span>原件仅本人可见</span>
               <span>结果可以回来继续看</span>

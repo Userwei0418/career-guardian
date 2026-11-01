@@ -21,8 +21,8 @@ export default function PersonaPage() {
               {persona.title}
             </span>
           </div>
-          <h1 className="text-2xl font-semibold text-[var(--color-text)] mb-2">{persona.hero}</h1>
-          <p className="text-[var(--color-text-secondary)]">{persona.subtitle}</p>
+          <h1 className="text-2xl font-bold text-[var(--color-text)] mb-2 leading-[34px]">{persona.hero}</h1>
+          <p className="text-[var(--color-text-secondary)] text-sm">{persona.subtitle}</p>
         </div>
       </section>
 

@@ -413,15 +413,15 @@ export default function OpportunityWorkspace() {
 
   return (
     <div className="space-y-10 pb-10">
-      <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white p-7 md:p-10">
+      <section className="overflow-hidden">
         <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
           <div>
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--color-primary-light)] font-semibold text-[var(--color-primary-dark)]">机</span>
               <p className="text-sm font-medium text-[var(--color-primary-dark)]">机会</p>
             </div>
-            <h1 className="text-2xl mt-7 max-w-3xl font-semibold leading-tight">岗位与市场</h1>
-            <p className="mt-4 max-w-3xl leading-7 text-[var(--color-text-secondary)]">按城市和岗位方向查看市场数据，再查看具体岗位。</p>
+            <h1 className="text-2xl mt-1 max-w-3xl font-bold leading-[34px]">岗位与市场</h1>
+            <p className="mt-2 max-w-3xl text-[var(--color-text-secondary)] text-sm">按城市和岗位方向查看市场数据，再查看具体岗位。</p>
           </div>
           <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-6">
             <div className="flex flex-wrap items-center gap-3">

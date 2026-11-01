@@ -823,8 +823,8 @@ export default function DecisionWorkspace() {
       <div className="grid gap-6 p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)] lg:p-8">
         <div className="flex flex-col justify-center py-1 lg:py-3">
           <p className="text-sm font-medium text-[var(--color-primary-dark)]">决策 · Offer</p>
-          <h1 className="text-2xl mt-4 max-w-3xl font-semibold leading-tight">{loading ? "Offer 决策" : activeOffers.length > 0 ? `你有 ${activeOffers.length} 份 Offer 正在考虑。先从最影响选择的事实开始。` : "还没有录入 Offer"}</h1>
-          <p className="mt-4 max-w-2xl leading-7 text-[var(--color-text-secondary)]">{activeOffers.length > 0 ? "不用现在决定去不去。我们先把原文、口头承诺和未知分开，再帮你算收入、对照底线、准备向 HR 确认的问题。" : "文件、聊天记录或电话里的口头条件都能先记下来。信息不全没关系，记录不等于接受。"}</p>
+          <h1 className="text-2xl mt-1 max-w-3xl font-bold leading-[34px]">{loading ? "Offer 决策" : activeOffers.length > 0 ? `你有 ${activeOffers.length} 份 Offer 正在考虑。先从最影响选择的事实开始。` : "还没有录入 Offer"}</h1>
+          <p className="mt-2 max-w-2xl text-[var(--color-text-secondary)] text-sm">{activeOffers.length > 0 ? "不用现在决定去不去。我们先把原文、口头承诺和未知分开，再帮你算收入、对照底线、准备向 HR 确认的问题。" : "文件、聊天记录或电话里的口头条件都能先记下来。信息不全没关系，记录不等于接受。"}</p>
           {!loading && <div className="mt-6 flex flex-wrap items-center gap-3">{focusOffer ? <><Link href={`/offer/report?offerId=${focusOffer.id}`} className="btn-primary">开始 3 分钟核对</Link><Link href="/offer/new" className="rounded-[10px] px-4 py-3 text-sm font-medium text-[var(--color-primary-dark)] transition hover:bg-[var(--color-bg-warm)]">录入另一份</Link>{offers.length >= 2 && <Link href="/offer/compare" className="rounded-[10px] px-4 py-3 text-sm font-medium text-[var(--color-primary-dark)] transition hover:bg-[var(--color-bg-warm)]">比较已有 Offer</Link>}</> : <Link href="/offer/new" className="btn-primary">放入第一份 Offer</Link>}</div>}
           {!loading && focusOffer && <p className="mt-4 text-xs leading-5 text-[var(--color-text-muted)]">开始前可以准备：Offer 原文、HR 聊天记录或电话里记下的条件。手边没有完整材料也能继续。</p>}
         </div>

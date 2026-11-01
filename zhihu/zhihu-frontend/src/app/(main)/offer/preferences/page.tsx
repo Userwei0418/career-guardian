@@ -188,18 +188,18 @@ export default function OfferPreferencesPage() {
     return <div className="py-20 text-center text-[var(--color-text-muted)]">正在读取你已经保存的现实偏好…</div>;
   }
   if (!offerId) {
-    return <div className="mx-auto max-w-2xl"><section className="card py-10 text-center"><h1 className="text-2xl font-semibold">还没有可分析的 Offer</h1><p className="mt-2 text-sm text-[var(--color-text-secondary)]">先保存 Offer 事实，再补充你的现实底线。</p><Link href="/offer/new" className="btn-primary mt-5 inline-flex">录入 Offer</Link></section></div>;
+    return <div className="mx-auto max-w-2xl"><section className="card py-10 text-center"><h1 className="text-2xl font-bold leading-[34px]">还没有可分析的 Offer</h1><p className="mt-2 text-sm text-[var(--color-text-secondary)]">先保存 Offer 事实，再补充你的现实底线。</p><Link href="/offer/new" className="btn-primary mt-5 inline-flex">录入 Offer</Link></section></div>;
   }
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 pb-12">
       <StepProgress current={3} total={3} labels={["放入 Offer", "核对事实", "说清底线"]} />
 
-      <header className="grid gap-5 rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:grid-cols-[1fr_18rem] md:items-center md:p-8">
+      <header className="grid gap-5 md:grid-cols-[1fr_18rem] md:items-center">
         <div>
           <p className="text-xs font-semibold text-[var(--color-primary-dark)]">第 3 步，共 3 步</p>
-          <h1 className="text-2xl mt-2 font-semibold">选择偏好与底线</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--color-text-secondary)]">只填会影响选择的条件，其余可以留空，之后再补充。</p>
+          <h1 className="text-2xl mt-2 font-bold leading-[34px]">选择偏好与底线</h1>
+          <p className="mt-2 max-w-2xl text-sm text-[var(--color-text-secondary)]">只填会影响选择的条件，其余可以留空，之后再补充。</p>
         </div>
         <aside className="rounded-[10px] bg-[var(--color-primary-soft)] p-4 text-sm leading-6 text-[var(--color-primary-dark)]"><p className="font-semibold text-[var(--color-primary-dark)]">决定始终由你做</p><p className="mt-1">这些内容只用于组织情景分析，不会生成一个替你选择的总分。</p></aside>
       </header>

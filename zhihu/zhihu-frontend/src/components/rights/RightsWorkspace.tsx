@@ -95,10 +95,10 @@ export default function RightsWorkspace() {
         <div className="grid gap-7 px-6 py-8 md:px-10 md:py-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
           <div>
             <p className="text-sm font-medium text-[var(--color-primary-dark)]">权益 · 劳动合同</p>
-            <h1 className="text-2xl mt-4 max-w-3xl font-semibold">
+            <h1 className="text-2xl mt-1 max-w-3xl font-bold leading-[34px]">
               劳动合同审查
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-[var(--color-text-secondary)]">
+            <p className="mt-2 max-w-2xl text-[var(--color-text-secondary)] text-sm">
               上传文件或粘贴文字，逐项查看试用期、工资、工时、调岗、竞业和解除条款，原文与解释并排显示。
             </p>
           </div>

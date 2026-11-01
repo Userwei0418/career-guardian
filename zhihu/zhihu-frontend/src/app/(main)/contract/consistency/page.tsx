@@ -81,12 +81,12 @@ export default function ConsistencyPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-12">
-      <header className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
+      <header className="">
         <p className="text-xs font-semibold text-[var(--color-primary-dark)]">OFFER × CONTRACT</p>
         <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold">Offer 与合同一致性核对</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--color-text-secondary)]">逐项比较合同条款与已确认的 Offer 字段。找不到原文依据的项目标为缺失或待确认。</p>
+            <h1 className="text-2xl font-bold leading-[34px]">Offer 与合同一致性核对</h1>
+            <p className="mt-2 max-w-2xl text-sm text-[var(--color-text-secondary)]">逐项比较合同条款与已确认的 Offer 字段。找不到原文依据的项目标为缺失或待确认。</p>
           </div>
           <div className="flex gap-3">
             <div className="rounded-[10px] bg-[var(--color-danger-light)] px-5 py-3"><strong className="block text-2xl text-[var(--color-danger)]">{issues.length}</strong><span className="text-xs text-[var(--color-danger)]">需要关注</span></div>
