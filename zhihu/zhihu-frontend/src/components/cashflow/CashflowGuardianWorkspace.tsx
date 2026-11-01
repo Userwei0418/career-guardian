@@ -2207,13 +2207,13 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
 
           {mode === "overview" && (pendingTransactions.length > 0 || unfinishedImports.length > 0) && <ReviewInbox formalPending={pendingTransactions} importBatches={unfinishedImports.length} importReviewCount={importReviewCount} onOpenImports={() => openImport("file")} onEdit={openEdit} />}
 
-          {mode === "overview" && <CashflowConversation
+          {mode === "overview" && <details className="group rounded-[10px] border border-[var(--color-border)] bg-white"><summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-base font-medium">问一问本月收支与工资<span className="text-[13px] font-normal text-[var(--color-primary)] group-open:hidden">展开</span><span className="hidden text-[13px] font-normal text-[var(--color-primary)] group-open:inline">收起</span></summary><div className="border-t border-[var(--color-border-light)] p-4"><CashflowConversation
             key={month}
             month={month}
             currentLedgerRevision={monthlyReport?.ledger_revision || 0}
             onOpenTransactionReference={openCashflowAnswerReference}
             onContextChange={handleCashflowQuestionContext}
-          />}
+          /></div></details>}
 
           {mode === "overview" && <KnowledgePreview
             categories={["新手必知", "看懂薪资", "入职阶段", "理财阶段"]}

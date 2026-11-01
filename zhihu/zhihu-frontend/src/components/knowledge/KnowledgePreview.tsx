@@ -110,32 +110,32 @@ export default function KnowledgePreview({ categories, title = "和当前问题�
   }, [articles, categories, fallbackToCategory, keywords, limit]);
 
   if (loading) {
-    return <div className="h-36 animate-pulse rounded-[10px] bg-[var(--color-bg-warm)]" aria-label="正在加载知识内容" />;
+    return <div className="h-24 animate-pulse rounded-[10px] bg-[var(--color-bg-warm)]" aria-label="正在加载知识内容" />;
   }
   if (visibleArticles.length === 0) return null;
 
   return (
     <section aria-labelledby="domain-knowledge-title">
-      <div className="mb-4 flex items-end justify-between gap-4">
+      <div className="flex items-center justify-between gap-4 pb-2.5">
         <div>
           
-          <h2 id="domain-knowledge-title" className="text-base mt-1 font-semibold">{title}</h2>
+          <h2 id="domain-knowledge-title" className="text-base font-medium">{title}</h2>
           {contextLabel && <p className="mt-2 line-clamp-2 max-w-3xl text-xs leading-5 text-[var(--color-text-muted)]">当前问询：{contextLabel}</p>}
         </div>
         {showAllLink && <Link href="/knowledge" className="shrink-0 text-sm font-medium text-[var(--color-primary-dark)] hover:underline">查看全部知识 →</Link>}
       </div>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="overflow-hidden rounded-[10px] border border-[var(--color-border)] bg-white">
         {visibleArticles.map(({ article, matchedSignals }) => (
           <button
             key={article.slug}
             type="button"
             onClick={() => openArticle(article.slug)}
-            className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 text-left transition-all  hover:border-[var(--color-primary)]/30"
+            className="flex w-full items-baseline gap-3 border-b border-[var(--color-border-light)] px-4 py-2.5 text-left last:border-b-0 hover:bg-[var(--color-bg-subtle)]"
           >
-            <p className="text-xs text-[var(--color-text-muted)]">{article.category}</p>
-            <h3 className="mt-2 font-medium text-[var(--color-text)]">{article.title}</h3>
-            <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--color-text-secondary)]">{article.summary}</p>
-            {explainRelevance && <div className="mt-4 space-y-1 border-t border-[var(--color-border-light)] pt-3"><p className="text-xs font-medium text-[var(--color-primary-dark)]">推荐依据：{matchedSignals.length > 0 ? `与你当前数据或问询中的“${matchedSignals.slice(0, 3).join("、")}”相关` : "收支通用核对知识"}</p><p className="text-xs text-[var(--color-text-muted)]">适用问题：{(article.applicable_issues?.length ? article.applicable_issues : article.keywords).slice(0, 3).join("、") || "待补充"}</p><p className="text-xs text-[var(--color-text-muted)]">适用地区：{article.applicable_regions?.join("、") || "待补充"} · {validityLabel(article.validity_status)}</p><p className="text-xs text-[var(--color-text-muted)]">来源：{article.source_title || "待补充"}{article.content_version ?` · v${article.content_version}` : ""}</p><p className={`text-xs font-medium ${article.ai_citation_status === "verified" ? "text-[var(--color-primary)]" : "text-[var(--color-primary-dark)]"}`}>{article.ai_citation_status === "verified" ? "来源已复核，可作为 AI 通用知识依据" : "待核验参考，不会作为 AI 判断依据"}</p>{(article.effective_from || article.effective_to) && <p className="text-xs text-[var(--color-text-muted)]">效力范围：{article.effective_from || "未注明"} 至 {article.effective_to || "持续有效"}</p>}{article.updated_at && <p className="text-xs text-[var(--color-text-muted)]">内容更新：{new Date(article.updated_at).toLocaleDateString("zh-CN")}</p>}</div>}
+            <span className="shrink-0 text-sm font-medium text-[var(--color-text)]">{article.title}</span>
+            <span className="min-w-0 flex-1 truncate text-xs text-[var(--color-text-muted)]">{article.summary}</span>
+            <span className="hidden shrink-0 text-xs text-[var(--color-text-muted)] sm:inline">{article.category}</span>
+            {explainRelevance && <div className="hidden mt-4 space-y-1 border-t border-[var(--color-border-light)] pt-3"><p className="text-xs font-medium text-[var(--color-primary-dark)]">推荐依据：{matchedSignals.length > 0 ? `与你当前数据或问询中的“${matchedSignals.slice(0, 3).join("、")}”相关` : "收支通用核对知识"}</p><p className="text-xs text-[var(--color-text-muted)]">适用问题：{(article.applicable_issues?.length ? article.applicable_issues : article.keywords).slice(0, 3).join("、") || "待补充"}</p><p className="text-xs text-[var(--color-text-muted)]">适用地区：{article.applicable_regions?.join("、") || "待补充"} · {validityLabel(article.validity_status)}</p><p className="text-xs text-[var(--color-text-muted)]">来源：{article.source_title || "待补充"}{article.content_version ?` · v${article.content_version}` : ""}</p><p className={`text-xs font-medium ${article.ai_citation_status === "verified" ? "text-[var(--color-primary)]" : "text-[var(--color-primary-dark)]"}`}>{article.ai_citation_status === "verified" ? "来源已复核，可作为 AI 通用知识依据" : "待核验参考，不会作为 AI 判断依据"}</p>{(article.effective_from || article.effective_to) && <p className="text-xs text-[var(--color-text-muted)]">效力范围：{article.effective_from || "未注明"} 至 {article.effective_to || "持续有效"}</p>}{article.updated_at && <p className="text-xs text-[var(--color-text-muted)]">内容更新：{new Date(article.updated_at).toLocaleDateString("zh-CN")}</p>}</div>}
           </button>
         ))}
       </div>
