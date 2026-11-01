@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import CashflowAnalysisDrawer, { type AnalysisDrilldownTarget } from "@/components/cashflow/CashflowAnalysisDrawer";
+import { DataTable } from "@/components/ui";
 import { IncomeStats, PayslipCheckSection, RecentLedgerTable } from "@/components/cashflow/IncomeOverview";
 import CashflowImportDialog from "@/components/cashflow/CashflowImportDialog";
 import KnowledgePreview from "@/components/knowledge/KnowledgePreview";
@@ -934,7 +935,8 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
     }
   }, [mode, month]);
 
-  const ledgerPageSize = mode === "overview" ? 10 : 20;
+  const [ledgerSizeChoice, setLedgerSizeChoice] = useState(20);
+  const ledgerPageSize = mode === "overview" ? 10 : ledgerSizeChoice;
 
   const loadTrustedLedger = useCallback(async () => {
     const requestId = ++ledgerRequestSequence.current;
@@ -2184,8 +2186,22 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
               <label className="text-xs text-[var(--color-text-muted)]">开始日期<input type="date" value={ledgerStartDate} onChange={(event) => { setLedgerPage(0); setLedgerTransactionId(null); setLedgerStartDate(event.target.value); setLedgerDrilldownLabel(""); }} className="mt-1.5 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm text-[var(--color-text)]" /></label>
               <label className="text-xs text-[var(--color-text-muted)]">结束日期<input type="date" value={ledgerEndDate} onChange={(event) => { setLedgerPage(0); setLedgerTransactionId(null); setLedgerEndDate(event.target.value); setLedgerDrilldownLabel(""); }} className="mt-1.5 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm text-[var(--color-text)]" /></label>
             </div>}
-            {filteredTransactions.length === 0 ? <div className="mt-5 rounded-[10px] border border-dashed border-[var(--color-border)] p-8 text-center"><p className="text-[var(--color-text-secondary)]">{ledgerLoading ? "正在读取可信账本…" : ledgerHasFilters ? "没有匹配当前查询条件的已确认流水。" : "这个月还没有已确认流水。"}</p>{!ledgerLoading && (ledgerHasFilters ? <button type="button" onClick={clearLedgerFilters} className="mt-3 text-sm font-semibold text-[var(--color-primary-dark)]">清除筛选 →</button> : <button type="button" onClick={() => openCreate("expense")} className="mt-3 text-sm font-semibold text-[var(--color-primary-dark)]">记录第一笔 →</button>)}</div> : <div className={`mt-5 divide-y divide-[var(--color-border-light)] transition-opacity ${ledgerLoading ? "opacity-50" : ""}`}>{filteredTransactions.map((item) => <TransactionRow key={item.id} item={item} onCheckRelation={() => openRelationWorkspace(item)} onEdit={() => openEdit(item)} onDelete={() => setPendingDelete(item)} />)}</div>}
-            {ledgerPageCount > 1 && <nav aria-label="可信账本分页" className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--color-border-light)] pt-4"><button type="button" onClick={() => setLedgerPage((current) => Math.max(0, current - 1))} disabled={ledgerPage === 0 || ledgerLoading} className="btn-secondary py-2 text-sm disabled:opacity-40">上一页</button><span className="text-xs text-[var(--color-text-muted)]">第 {ledgerPage + 1} / {ledgerPageCount} 页</span><button type="button" onClick={() => setLedgerPage((current) => Math.min(ledgerPageCount - 1, current + 1))} disabled={ledgerPage >= ledgerPageCount - 1 || ledgerLoading} className="btn-secondary py-2 text-sm disabled:opacity-40">下一页</button></nav>}
+            <div className="mt-5"><DataTable
+              rows={filteredTransactions}
+              rowKey={(item) => item.id}
+              loading={ledgerLoading && filteredTransactions.length === 0}
+              minWidth={760}
+              maxHeight="calc(100vh - 200px)"
+              empty={<span>{ledgerHasFilters ? "没有匹配当前查询条件的已确认流水。" : "这个月还没有已确认流水。"} {ledgerHasFilters ? <button type="button" onClick={clearLedgerFilters} className="font-medium text-[var(--color-primary)]">清除筛选</button> : <button type="button" onClick={() => openCreate("expense")} className="font-medium text-[var(--color-primary)]">记录第一笔</button>}</span>}
+              server={{ page: ledgerPage + 1, pageSize: ledgerPageSize, total: ledgerTotal, onChange: (page, size) => { if (size !== ledgerPageSize) setLedgerSizeChoice(size); setLedgerPage(page - 1); } }}
+              columns={[
+                { key: "date", header: "日期", width: "100px", render: (item) => <span className="font-num text-[var(--color-text-muted)]">{item.transaction_date.slice(5)}</span> },
+                { key: "desc", header: "说明", render: (item) => <span className="block max-w-[360px] truncate">{[item.merchant, item.description].filter(Boolean).join(" · ") || item.category_name || "未命名流水"}</span> },
+                { key: "cat", header: "分类", width: "110px", render: (item) => <span className="text-[var(--color-text-secondary)]">{item.direction === "transfer" ? "转账" : item.category_name || "未分类"}</span> },
+                { key: "amount", header: "金额", width: "140px", align: "right", numeric: true, render: (item) => <span className={item.direction === "income" ? "text-[var(--color-positive)]" : ""}>{directionMeta[item.direction].symbol}{formatCny(item.amount).replace(/^[-−+]?¥?/, "")}</span> },
+                { key: "ops", header: "操作", width: "160px", align: "right", render: (item) => <span className="inline-flex gap-3 text-[13px]"><button type="button" onClick={() => openRelationWorkspace(item)} className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">关联</button><button type="button" onClick={() => openEdit(item)} className="text-[var(--color-primary)]">编辑</button><button type="button" onClick={() => setPendingDelete(item)} className="text-[var(--color-danger)]">删除</button></span> },
+              ]}
+            /></div>
           </section>}
 
 

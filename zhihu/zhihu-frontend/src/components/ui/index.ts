@@ -6,3 +6,4 @@ export * from "./Table";
 export * from "./Input";
 export { default as TopNav } from "./TopNav";
 export { default as MobileTabBar } from "./MobileTabBar";
+export * from "./DataTable";

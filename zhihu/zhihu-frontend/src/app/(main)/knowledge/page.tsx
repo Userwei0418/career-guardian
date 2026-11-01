@@ -1,5 +1,6 @@
 "use client";
 
+import { DataTable } from "@/components/ui";
 import { useState, useEffect } from "react";
 import { api } from "@/lib/api";
 import { useArticleDrawer } from "@/context/ArticleContext";
@@ -23,16 +24,6 @@ const categoryOrder = [
   "跳槽成长",
 ];
 
-const categoryIcons: Record<string, string> = {
-  "新手必知": "",
-  "看懂薪资": "",
-  "在校阶段": "",
-  "求职阶段": "",
-  "签约阶段": "",
-  "入职阶段": "",
-  "理财阶段": "",
-  "跳槽成长": "",
-};
 
 export default function KnowledgePage() {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -97,21 +88,21 @@ export default function KnowledgePage() {
     <div className="space-y-8">
       {/* 头部 */}
       <div>
-        <h1 className="text-2xl font-bold mb-2 leading-[34px]">知识学堂</h1>
+        <h1 className="text-2xl font-bold mb-2 leading-[34px]">知识库</h1>
         <p className="text-[var(--color-text-secondary)] text-sm">
-          职场里的那些事，我们帮你一篇篇讲清楚
+          试用期、社保公积金、合同、个税等常见问题的说明文章。
         </p>
       </div>
 
       {/* 搜索 */}
-      <div className="card">
+      <div>
         <div className="flex gap-3">
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => { setSearchQuery(e.target.value); }}
             placeholder="搜索你想知道的，比如：试用期、公积金"
-            className="flex-1 px-4 py-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors"
+            className="flex-1 h-9 px-3 rounded-[8px] border border-[var(--color-border-strong)] bg-white text-sm focus:outline-none focus:border-[var(--color-primary)] transition-colors"
           />
           {searching && (
             <span className="flex items-center text-sm text-[var(--color-text-muted)]">搜索中...</span>
@@ -122,8 +113,8 @@ export default function KnowledgePage() {
       {/* 分类筛选 */}
       <div className="flex flex-wrap gap-2">
         <button
-          onClick={() => setActiveCategory(null)}
-          className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+          onClick={() => { setActiveCategory(null); }}
+          className={`px-3 py-1.5 rounded-[6px] text-sm transition-colors ${
             !activeCategory
               ? "bg-[var(--color-primary)] text-white"
               : "bg-[var(--color-bg-warm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-light)]"
@@ -134,8 +125,8 @@ export default function KnowledgePage() {
         {allCategories.map((cat) => (
           <button
             key={cat}
-            onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+            onClick={() => { setActiveCategory(activeCategory === cat ? null : cat); }}
+            className={`px-3 py-1.5 rounded-[6px] text-sm transition-colors ${
               activeCategory === cat
                 ? "bg-[var(--color-primary)] text-white"
                 : "bg-[var(--color-bg-warm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-light)]"
@@ -155,49 +146,20 @@ export default function KnowledgePage() {
         </div>
       )}
 
-      {/* 文章列表 */}
-      {sortedCategories.map((category) => (
-        <div key={category}>
-          <h2 className="text-base font-semibold mb-4 flex items-center gap-2">
-            
-            {category}
-            <span className="text-sm font-normal text-[var(--color-text-muted)]">({grouped[category].length})</span>
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {grouped[category].map((article) => (
-              <button
-                key={article.slug}
-                onClick={() => openArticle(article.slug)}
-                className="card-inner text-left hover:border-[var(--color-primary)]/30 transition-all duration-300 group"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-[var(--color-text)] group-hover:text-[var(--color-primary)] transition-colors mb-1.5 truncate">
-                      {article.title}
-                    </h3>
-                    <p className="text-sm text-[var(--color-text-secondary)] line-clamp-2 leading-relaxed">
-                      {article.summary}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5 mt-3">
-                      {article.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="text-xs px-2 py-0.5 rounded-full bg-[var(--color-bg-warm)] text-[var(--color-text-muted)]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <span className="text-[var(--color-text-muted)] group-hover:text-[var(--color-primary)] group-hover:translate-x-1 transition-all mt-1">
-                    →
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
+      {/* 文章列表：统一 DataTable */}
+      {sortedCategories.length > 0 && (
+        <DataTable
+          rows={sortedCategories.flatMap((category) => grouped[category].map((article) => ({ article, category })))}
+          rowKey={(row) => row.article.slug}
+          onRowClick={(row) => openArticle(row.article.slug)}
+          defaultPageSize={20}
+          minWidth={560}
+          columns={[
+            { key: "title", header: "文章", render: (row) => <span className="block min-w-0"><span className="block truncate font-medium">{row.article.title}</span><span className="mt-0.5 block truncate text-xs text-[var(--color-text-muted)]">{row.article.summary}</span></span> },
+            { key: "cat", header: "分类", width: "120px", render: (row) => <span className="text-xs text-[var(--color-text-secondary)]">{row.category}</span> },
+          ]}
+        />
+      )}
 
       {/* 空状态 */}
       {sortedCategories.length === 0 && !loading && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { DataTable, PagedTable } from "@/components/ui";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/stores/auth";
 import { api } from "@/lib/api";
@@ -1850,7 +1851,6 @@ function MarketDataTab({ initialSourceMode = "company", schoolOnly = false, onOp
   const [tasks, setTasks] = useState<MarketCrawlTask[]>([]);
   const [taskTotal, setTaskTotal] = useState(0);
   const [marketView, setMarketView] = useState<"channels" | "tasks">("channels");
-  const [taskPage, setTaskPage] = useState(1);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [schoolPage, setSchoolPage] = useState(1);
@@ -1887,7 +1887,7 @@ function MarketDataTab({ initialSourceMode = "company", schoolOnly = false, onOp
     const [companyResponse, sourceResponse, taskResponse] = await Promise.all([
       api.get<MarketCollectionCompanyList>(`/admin/market/collection/companies${params}`),
       api.get<{ sources: MarketDataSource[]; core_job_count: number }>("/admin/market/sources"),
-      api.get<{ tasks: MarketCrawlTask[]; total: number }>("/admin/market/tasks?limit=30"),
+      api.get<{ tasks: MarketCrawlTask[]; total: number }>("/admin/market/tasks?limit=200"),
     ]);
     setOverview(companyResponse);
     setAllSources(sourceResponse.sources);
@@ -1901,7 +1901,7 @@ function MarketDataTab({ initialSourceMode = "company", schoolOnly = false, onOp
     Promise.all([
       api.get<MarketCollectionCompanyList>("/admin/market/collection/companies"),
       api.get<{ sources: MarketDataSource[]; core_job_count: number }>("/admin/market/sources"),
-      api.get<{ tasks: MarketCrawlTask[]; total: number }>("/admin/market/tasks?limit=30"),
+      api.get<{ tasks: MarketCrawlTask[]; total: number }>("/admin/market/tasks?limit=200"),
     ])
       .then(([companyResponse, sourceResponse, taskResponse]) => {
         if (!active) return;
@@ -2338,22 +2338,14 @@ function MarketDataTab({ initialSourceMode = "company", schoolOnly = false, onOp
 
     {marketView === "tasks" && <section>
       <div className="mb-3 flex items-end justify-between"><div><h3 className="text-[15px] mt-1 font-semibold">最近采集与清洗过程</h3></div><div className="flex items-center gap-3"><button type="button" onClick={() => void refresh()} className="text-sm text-[var(--color-primary-dark)] hover:underline">刷新</button><span className="text-sm text-[var(--color-text-muted)]">共 {taskTotal} 个</span></div></div>
-      <div className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
-        <table className="w-full table-fixed text-sm">
-          <colgroup><col className="w-[24%]" /><col className="w-[22%]" /><col className="w-[15%]" /><col className="w-[20%]" /><col className="w-[10%]" /><col className="w-[9%]" /></colgroup>
-          <thead><tr className="border-b border-[var(--color-border-light)] bg-[var(--color-bg-warm)]"><th className="px-3 py-3 text-left font-medium">公司 / 渠道</th><th className="px-3 py-3 text-left font-medium">状态</th><th className="px-3 py-3 text-left font-medium">执行方式</th><th className="px-3 py-3 text-left font-medium">处理结果</th><th className="px-3 py-3 text-left font-medium">时间</th><th className="px-2 py-3 text-right font-medium">详情</th></tr></thead>
-          <tbody>{tasks.slice((taskPage - 1) * 10, taskPage * 10).map((task) => { const status = taskStatusMeta(task.status); return <tr key={task.id} onClick={() => void openTaskDetail(task)} onKeyDown={(event) => { if (event.key === "Enter" || event.key ===" ") { event.preventDefault(); void openTaskDetail(task); } }} tabIndex={0} className="cursor-pointer border-b border-[var(--color-border-light)] outline-none transition-colors last:border-0 hover:bg-[var(--color-bg-warm)] focus-visible:bg-[var(--color-bg-warm)]">
-            <td className="px-3 py-3 align-top"><p className="font-medium">{task.source_name}</p><p className="mt-1 break-all text-xs leading-4 text-[var(--color-text-muted)]">{task.source_code} · {task.collection_mode === "incremental" ? "增量" : "全量"} · 边界 v{task.checkpoint_version ?? "未建立"}</p></td>
-            <td className="px-3 py-3 align-top"><span className={`rounded-[6px] px-2.5 py-1 text-xs ${status.className}`}>{status.label}</span><TaskProgressBar task={task} />{task.error_message && <p className="mt-2 line-clamp-3 break-words text-xs leading-5 text-[var(--color-danger)]">{taskErrorSummary(task)}</p>}</td>
-            <td className="px-3 py-3 align-top text-xs text-[var(--color-text-secondary)]"><p>任务要求：{task.browser_mode === "visible" ? "可见" : "无头"}</p><p className="mt-1 text-xs leading-4 text-[var(--color-text-muted)]">{task.browser_mode_source === "run_override" ? "本次覆盖" : "渠道默认"}<br />{strategyLabel(task)}</p></td>
-            <td className="px-3 py-3 align-top"><div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs font-num tabular-nums"><span>读取 {task.records_seen}</span><span>Raw {task.records_stored}</span><span>重复 {task.duplicate_records}</span><span className="text-[var(--color-primary)]">晋级 {task.promoted_records}</span><span className="text-[var(--color-primary-dark)]">隔离 {task.quarantined_records}</span><span className="text-[var(--color-danger)]">失败 {task.failed_records}</span></div></td>
-            <td className="px-3 py-3 align-top text-xs leading-5 text-[var(--color-text-muted)]">{formatDateTime(task.completed_at || task.started_at)}</td>
-            <td className="px-2 py-3 text-right align-top"><div className="flex flex-col items-end gap-2"><button type="button" aria-label={`查看${task.source_name}详情`} onClick={(event) => { event.stopPropagation(); void openTaskDetail(task); }} className="text-sm font-medium text-[var(--color-primary-dark)] hover:underline">查看</button>{["pending", "running", "cancelling"].includes(task.status) && <button type="button" onClick={(event) => { event.stopPropagation(); setPendingCancelTask(task); }} disabled={cancellingTask === task.id || task.status === "cancelling"} className="text-xs text-[var(--color-danger)] hover:underline disabled:opacity-40">{task.status === "cancelling" || cancellingTask === task.id ? "终止中" : "终止"}</button>}</div></td>
-          </tr>; })}</tbody>
-        </table>
-        {tasks.length === 0 && <div className="py-10 text-center text-sm text-[var(--color-text-muted)]">还没有采集任务。审核并启用一家公司后即可按公司启动。</div>}
-      </div>
-      {tasks.length > 10 && <div className="mt-3 flex items-center justify-end gap-2 text-sm"><span className="mr-auto text-[var(--color-text-muted)]">第 {taskPage} / {Math.ceil(tasks.length / 10)} 页 · 显示最近 {tasks.length} 条</span><button type="button" className="btn-secondary h-8 py-0" disabled={taskPage === 1} onClick={() => setTaskPage((v) => v - 1)}>上一页</button><button type="button" className="btn-secondary h-8 py-0" disabled={taskPage * 10 >= tasks.length} onClick={() => setTaskPage((v) => v + 1)}>下一页</button></div>}
+      <DataTable rows={tasks} rowKey={(task) => task.id} onRowClick={(task) => void openTaskDetail(task)} minWidth={960} defaultPageSize={10} maxHeight="calc(100vh - 260px)" empty="还没有采集任务。审核并启用一家公司后即可按公司启动。" columns={[
+        { key: "c0", header: "公司 / 渠道", width: "24%", render: (task: MarketCrawlTask) => { const status = taskStatusMeta(task.status); void status; return <><p className="font-medium">{task.source_name}</p><p className="mt-1 break-all text-xs leading-4 text-[var(--color-text-muted)]">{task.source_code} · {task.collection_mode === "incremental" ? "增量" : "全量"} · 边界 v{task.checkpoint_version ?? "未建立"}</p></>; } },
+        { key: "c1", header: "状态", width: "22%", render: (task: MarketCrawlTask) => { const status = taskStatusMeta(task.status); void status; return <><span className={`rounded-[6px] px-2.5 py-1 text-xs ${status.className}`}>{status.label}</span><TaskProgressBar task={task} />{task.error_message && <p className="mt-2 line-clamp-3 break-words text-xs leading-5 text-[var(--color-danger)]">{taskErrorSummary(task)}</p>}</>; } },
+        { key: "c2", header: "执行方式", width: "15%", render: (task: MarketCrawlTask) => { const status = taskStatusMeta(task.status); void status; return <><div className="text-xs text-[var(--color-text-secondary)]"><p>任务要求：{task.browser_mode === "visible" ? "可见" : "无头"}</p><p className="mt-1 text-xs leading-4 text-[var(--color-text-muted)]">{task.browser_mode_source === "run_override" ? "本次覆盖" : "渠道默认"}<br />{strategyLabel(task)}</p></div></>; } },
+        { key: "c3", header: "处理结果", width: "20%", render: (task: MarketCrawlTask) => { const status = taskStatusMeta(task.status); void status; return <><div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs font-num tabular-nums"><span>读取 {task.records_seen}</span><span>Raw {task.records_stored}</span><span>重复 {task.duplicate_records}</span><span className="text-[var(--color-primary)]">晋级 {task.promoted_records}</span><span className="text-[var(--color-primary-dark)]">隔离 {task.quarantined_records}</span><span className="text-[var(--color-danger)]">失败 {task.failed_records}</span></div></>; } },
+        { key: "c4", header: "时间", width: "10%", render: (task: MarketCrawlTask) => { const status = taskStatusMeta(task.status); void status; return <><span className="text-xs leading-5 text-[var(--color-text-muted)]">{formatDateTime(task.completed_at || task.started_at)}</span></>; } },
+        { key: "c5", header: "详情", width: "9%", align: "right" as const, render: (task: MarketCrawlTask) => { const status = taskStatusMeta(task.status); void status; return <><div className="flex flex-col items-end gap-2"><button type="button" aria-label={`查看${task.source_name}详情`} onClick={(event) => { event.stopPropagation(); void openTaskDetail(task); }} className="text-sm font-medium text-[var(--color-primary-dark)] hover:underline">查看</button>{["pending", "running", "cancelling"].includes(task.status) && <button type="button" onClick={(event) => { event.stopPropagation(); setPendingCancelTask(task); }} disabled={cancellingTask === task.id || task.status === "cancelling"} className="text-xs text-[var(--color-danger)] hover:underline disabled:opacity-40">{task.status === "cancelling" || cancellingTask === task.id ? "终止中" : "终止"}</button>}</div></>; } }
+      ]} />
     </section>}
   </div>;
 }
@@ -2382,7 +2374,7 @@ function LegacyMarketDataTab() {
   const refresh = useCallback(async () => {
     const [sourceResponse, taskResponse] = await Promise.all([
       api.get<{ sources: MarketDataSource[]; core_job_count: number }>("/admin/market/sources"),
-      api.get<{ tasks: MarketCrawlTask[]; total: number }>("/admin/market/tasks?limit=30"),
+      api.get<{ tasks: MarketCrawlTask[]; total: number }>("/admin/market/tasks?limit=200"),
     ]);
     setSources(sourceResponse.sources);
     setCoreJobCount(sourceResponse.core_job_count);
@@ -2395,7 +2387,7 @@ function LegacyMarketDataTab() {
     let active = true;
     Promise.all([
       api.get<{ sources: MarketDataSource[]; core_job_count: number }>("/admin/market/sources"),
-      api.get<{ tasks: MarketCrawlTask[]; total: number }>("/admin/market/tasks?limit=30"),
+      api.get<{ tasks: MarketCrawlTask[]; total: number }>("/admin/market/tasks?limit=200"),
     ])
       .then(([sourceResponse, taskResponse]) => {
         if (!active) return;
@@ -2534,10 +2526,7 @@ function LegacyMarketDataTab() {
       <section>
         <div className="mb-3 flex items-end justify-between"><div><h3 className="text-[15px] mt-1 font-semibold">最近采集任务</h3></div><span className="text-sm text-[var(--color-text-muted)]">共 {taskTotal} 个</span></div>
         <div className="overflow-x-auto rounded-[10px] border border-[var(--color-border-light)] bg-white">
-          <table className="min-w-[1080px] w-full text-sm">
-            <thead><tr className="border-b border-[var(--color-border-light)] bg-[var(--color-bg-warm)]"><th className="px-4 py-3 text-left font-medium">来源</th><th className="px-4 py-3 text-left font-medium">状态</th><th className="px-4 py-3 text-right font-medium">读取</th><th className="px-4 py-3 text-right font-medium">Raw 新增</th><th className="px-4 py-3 text-right font-medium">重复</th><th className="px-4 py-3 text-right font-medium">晋级主库</th><th className="px-4 py-3 text-right font-medium">隔离</th><th className="px-4 py-3 text-right font-medium">失败记录</th><th className="px-4 py-3 text-left font-medium">时间</th></tr></thead>
-            <tbody>{tasks.map((task) => { const status = taskStatusMeta(task.status); return <tr key={task.id} className="border-b border-[var(--color-border-light)] last:border-0"><td className="px-4 py-3"><p className="font-medium">{task.source_name}</p><p className="text-xs text-[var(--color-text-muted)]">{task.adapter_type} · {task.collection_mode === "incremental" ? "增量采集" : "全量回扫"}</p></td><td className="px-4 py-3"><span className={`rounded-[6px] px-2.5 py-1 text-xs ${status.className}`}>{status.label}</span>{task.error_type && <p className="mt-1 text-xs text-[var(--color-danger)]">失败阶段：{task.error_type}</p>}{task.error_message && <p className="mt-1 max-w-xs text-xs text-[var(--color-danger)]">{taskErrorSummary(task)}</p>}</td><td className="px-4 py-3 text-right">{task.records_seen}</td><td className="px-4 py-3 text-right">{task.records_stored}</td><td className="px-4 py-3 text-right">{task.duplicate_records}</td><td className="px-4 py-3 text-right text-[var(--color-primary)]">{task.promoted_records}</td><td className="px-4 py-3 text-right text-[var(--color-primary-dark)]">{task.quarantined_records}</td><td className="px-4 py-3 text-right text-[var(--color-danger)]">{task.failed_records}</td><td className="px-4 py-3 text-[var(--color-text-muted)]">{formatDateTime(task.completed_at || task.started_at)}</td></tr>; })}</tbody>
-          </table>
+          <PagedTable className="min-w-[1080px] w-full text-sm" head={<><tr className="border-b border-[var(--color-border-light)] bg-[var(--color-bg-warm)]"><th className="px-4 py-3 text-left font-medium">来源</th><th className="px-4 py-3 text-left font-medium">状态</th><th className="px-4 py-3 text-right font-medium">读取</th><th className="px-4 py-3 text-right font-medium">Raw 新增</th><th className="px-4 py-3 text-right font-medium">重复</th><th className="px-4 py-3 text-right font-medium">晋级主库</th><th className="px-4 py-3 text-right font-medium">隔离</th><th className="px-4 py-3 text-right font-medium">失败记录</th><th className="px-4 py-3 text-left font-medium">时间</th></tr></>} rows={tasks.map((task) => { const status = taskStatusMeta(task.status); return <tr key={task.id} className="border-b border-[var(--color-border-light)] last:border-0"><td className="px-4 py-3"><p className="font-medium">{task.source_name}</p><p className="text-xs text-[var(--color-text-muted)]">{task.adapter_type} · {task.collection_mode === "incremental" ? "增量采集" : "全量回扫"}</p></td><td className="px-4 py-3"><span className={`rounded-[6px] px-2.5 py-1 text-xs ${status.className}`}>{status.label}</span>{task.error_type && <p className="mt-1 text-xs text-[var(--color-danger)]">失败阶段：{task.error_type}</p>}{task.error_message && <p className="mt-1 max-w-xs text-xs text-[var(--color-danger)]">{taskErrorSummary(task)}</p>}</td><td className="px-4 py-3 text-right">{task.records_seen}</td><td className="px-4 py-3 text-right">{task.records_stored}</td><td className="px-4 py-3 text-right">{task.duplicate_records}</td><td className="px-4 py-3 text-right text-[var(--color-primary)]">{task.promoted_records}</td><td className="px-4 py-3 text-right text-[var(--color-primary-dark)]">{task.quarantined_records}</td><td className="px-4 py-3 text-right text-[var(--color-danger)]">{task.failed_records}</td><td className="px-4 py-3 text-[var(--color-text-muted)]">{formatDateTime(task.completed_at || task.started_at)}</td></tr>; })} />
           {tasks.length === 0 && <div className="py-8 text-center text-sm text-[var(--color-text-muted)]">还没有采集任务。只有已审批并启用的数据源可以启动。</div>}
         </div>
       </section>
