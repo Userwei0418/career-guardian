@@ -579,7 +579,12 @@ class CoreMarketProvider:
             elif sort_by == "observed_asc":
                 ordering = (Job.last_seen_at.asc(), Job.id.asc())
             elif sort_by == "published_desc":
-                ordering = (Job.freshness_at.desc(), Job.id.desc()) if "freshness_at" in self._job_columns() else (
+                # 有发布日期的排前面；无发布日期的按首次抓取时间排在其后，不再借抓取时间“浮”到顶部。
+                ordering = (
+                    case((Job.published_at.is_(None), 1), else_=0).asc(),
+                    Job.freshness_at.desc(),
+                    Job.id.desc(),
+                ) if "freshness_at" in self._job_columns() else (
                     case((Job.published_at.is_(None), 1), else_=0).asc(),
                     Job.published_at.desc(),
                     Job.last_seen_at.desc(),

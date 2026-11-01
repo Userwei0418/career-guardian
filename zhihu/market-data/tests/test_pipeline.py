@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from datetime import timedelta
+from unittest.mock import patch
 from datetime import datetime
 from pathlib import Path
 
@@ -315,7 +317,10 @@ class PipelineIsolationTests(unittest.TestCase):
             last_seen_at=raw_record.last_seen_at,
         )
         with Session(self.raw_engine) as raw_session, Session(self.core_engine) as core_session:
-            job = promote_raw_candidate(raw_session, core_session, payload)
+            # “open”取决于最后观察时间是否在新鲜度窗口内；固定夹具时间，避免随真实日期推移而变成 unknown。
+            frozen_now = FETCHED_AT.replace(tzinfo=None) + timedelta(days=1)
+            with patch("market_data.quality_gate.utc_now_naive", return_value=frozen_now):
+                job = promote_raw_candidate(raw_session, core_session, payload)
             lineage = core_session.scalar(select(JobSource).where(JobSource.job_id == job.id))
             raw_status = raw_session.get(RawRecord, raw_record.id).validation_status
             self.assertIsNotNone(lineage)

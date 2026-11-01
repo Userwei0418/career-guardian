@@ -352,21 +352,18 @@ class CashflowVisionAIIntakeTest(unittest.TestCase):
         raw_formatted_phone = "138 0013 8000"
         captured_path: list[Path] = []
 
-        def fake_tesseract(arguments, **_kwargs):
-            temporary_path = Path(arguments[1])
+        ocr_text = f"昨天午饭 36.50 元 卡号 {raw_card} 手机 {raw_formatted_phone}"
+
+        def fake_rapidocr(path):
+            temporary_path = Path(path)
             captured_path.append(temporary_path)
             self.assertTrue(temporary_path.exists())
             self.assertEqual(image, temporary_path.read_bytes())
-            return subprocess.CompletedProcess(
-                arguments,
-                returncode=0,
-                stdout=f"昨天午饭 36.50 元 卡号 {raw_card} 手机 {raw_formatted_phone}",
-                stderr="",
-            )
+            return [[[[0, 0], [100, 0], [100, 20], [0, 20]], ocr_text, 0.99]], 0.01
 
         response = _model_response([_valid_expense()])
         with (
-            patch.object(intake.subprocess, "run", side_effect=fake_tesseract) as run,
+            patch.object(intake, "_rapidocr_engine", return_value=fake_rapidocr) as run,
             patch.object(intake, "effective_ai_configuration", return_value=_configuration()),
             patch.object(intake.httpx, "post", return_value=response) as post,
             patch.object(intake, "_audit") as audit,
@@ -378,7 +375,6 @@ class CashflowVisionAIIntakeTest(unittest.TestCase):
             )
 
         run.assert_called_once()
-        self.assertEqual("tesseract", run.call_args.args[0][0])
         self.assertEqual(1, len(captured_path))
         self.assertFalse(captured_path[0].exists())
 

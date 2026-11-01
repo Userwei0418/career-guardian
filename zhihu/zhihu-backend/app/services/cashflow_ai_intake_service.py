@@ -1529,7 +1529,10 @@ def _local_ocr(
         engine = _rapidocr_engine()
         if engine is None:
             raise RuntimeError("LocalOCRUnavailable")
-        ocr_result, _elapsed = engine(str(temporary_path))
+        try:
+            ocr_result, _elapsed = engine(str(temporary_path))
+        except Exception as engine_error:  # 损坏/非图片内容：按“识别不到文字”处理，而不是 500
+            raise ValueError("LocalOCRUnreadableImage") from engine_error
         lines = []
         for item in ocr_result or []:
             box, line_text = item[0], item[1]

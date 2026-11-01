@@ -622,7 +622,7 @@ export default function OpportunityWorkspace() {
                     <div>
                       <div className="flex items-center gap-2"><p className="line-clamp-1 font-medium">{job.title}</p>{listMode === "recommended" && job.match_score != null && <span title="与岗位详情使用相同的方向、背景门槛和技能证据评分；用于缩小范围，不代表录用概率。" className="shrink-0 rounded-[6px] bg-[var(--color-primary-light)] px-2 py-1 text-xs font-semibold text-[var(--color-primary-dark)]">证据匹配度 {job.match_score}%</span>}</div>
                       <p className="mt-1 line-clamp-1 text-xs text-[var(--color-text-muted)]">{job.company_name} · {recruitmentLabel(job.recruitment_type)}{job.skills.length > 0 ?` · ${job.skills.slice(0, 3).join("、")}` : ""}</p>
-                      {listMode === "all" && <p className="mt-1 text-xs text-[var(--color-text-muted)]">抓取 {calendarDate(latestObservedAt(job))} · 发布 {calendarDate(job.published_at)}</p>}
+                      {listMode === "all" && <p className="mt-1 text-xs text-[var(--color-text-muted)]">{job.published_at ? <>发布 {calendarDate(job.published_at)} · 最近抓取 {calendarDate(latestObservedAt(job))}</> : <><span className="rounded-[4px] bg-[var(--color-bg-warm)] px-1.5 py-0.5 text-[var(--color-primary-dark)]">发布日期未知</span> · 最近抓取 {calendarDate(latestObservedAt(job))}</>}</p>}
                       {listMode === "recommended" && job.match_reasons.length > 0 && <p className="mt-1 line-clamp-1 text-xs text-[var(--color-primary-dark)]">{job.match_reasons.join(" · ")}</p>}
                     </div>
                     <span className="text-sm text-[var(--color-text-secondary)]">{job.city || "城市待确认"}</span>
