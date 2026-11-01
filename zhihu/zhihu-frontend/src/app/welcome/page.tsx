@@ -128,7 +128,7 @@ export default function WelcomePage() {
         </div>
 
         <p className="text-center text-xs text-[var(--color-text-muted)] mt-6">
-          别人给你信息碎片，职护陪你把碎片拼成一个能行动的决定。
+          把 Offer、合同、工资条和流水放在一处核对。
         </p>
       </div>
     </div>

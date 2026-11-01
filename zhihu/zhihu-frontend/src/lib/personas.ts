@@ -66,7 +66,7 @@ export const PERSONAS: Persona[] = [
     title: "找工作专场",
     icon: "",
     hero: "找工作不慌，一步一步来",
-    subtitle: "从投简历到选 Offer，陪你做决定",
+    subtitle: "投简历、比较 Offer、做选择",
     gradient:"  ",
     tools: [
       { label: "两份 Offer 比一比", href:"/offer/compare", icon: "", desc: "看清楚两份 Offer 的真实差异" },

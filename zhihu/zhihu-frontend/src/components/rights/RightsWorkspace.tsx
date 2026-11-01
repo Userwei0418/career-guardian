@@ -96,7 +96,7 @@ export default function RightsWorkspace() {
           <div>
             <p className="text-sm font-medium text-[var(--color-primary-dark)]">权益守护 · 劳动合同</p>
             <h1 className="mt-4 max-w-3xl text-[28px] font-semibold leading-[1.18] tracking-tight md:text-[28px]">
-              签字前，把合同里的关键条款看明白。
+              劳动合同审查
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-[var(--color-text-secondary)]">
               上传文件或粘贴文字，把试用期、工资、工时、调岗、竞业和解除条件一项项拎出来。原文和解释放在一起，方便你自己判断。
