@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import CashflowAnalysisDrawer, { type AnalysisDrilldownTarget } from "@/components/cashflow/CashflowAnalysisDrawer";
+import { IncomeStats, PayslipCheckSection, RecentLedgerTable } from "@/components/cashflow/IncomeOverview";
 import CashflowImportDialog from "@/components/cashflow/CashflowImportDialog";
 import KnowledgePreview from "@/components/knowledge/KnowledgePreview";
 import SafeMarkdown from "@/components/ui/SafeMarkdown";
@@ -1126,8 +1127,9 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
     [selectedMonthPayslips],
   );
 
+  const latestActivePayslipId = activePayslips[0]?.id;
   useEffect(() => {
-    const payslipId = mode === "overview" ? selectedMonthPayslip?.id : undefined;
+    const payslipId = mode === "overview" ? (selectedMonthPayslip?.id ?? latestActivePayslipId) : undefined;
     if (!payslipId) {
       payslipGuardianRequestSequence.current += 1;
       const emptyFrame = window.requestAnimationFrame(() => {
@@ -1156,7 +1158,7 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
       window.cancelAnimationFrame(frame);
       payslipGuardianRequestSequence.current += 1;
     };
-  }, [mode, selectedMonthPayslip?.id]);
+  }, [mode, selectedMonthPayslip?.id, latestActivePayslipId]);
 
   const trustedTransactions = useMemo(
     () => ledgerTransactions.filter((item) => item.status === "confirmed"),
@@ -2051,42 +2053,28 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
   }
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-9 pb-12">
       <header>
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-8">
           <div>
             {mode !== "overview" && <Link href="/income" className="mb-4 inline-flex text-sm font-semibold text-[var(--color-primary-dark)]">← 返回收支</Link>}
             
             <p className="mb-2 text-xs text-[var(--color-text-muted)]">收支 · {month.replace("-", "年")}月</p><h1 className="text-2xl sm:text-[28px] font-semibold">{mode === "ledger" ? "全部已确认流水" : mode === "tools" ? "收支工具" : "收支"}</h1>
-            <p className="mt-2 max-w-3xl text-sm text-[var(--color-text-secondary)]">{mode === "ledger" ? "查询、编辑和导出已确认的经济事实；导入候选不会在确认前出现在这里。" : mode === "tools" ? "预算、周期支出、订阅续费、月报和账本历史按需打开，不再堆在主页。" : "先看清本月收支，再按需录入、问 AI 或进入完整账本。"}</p>
+            <p className="mt-2 max-w-3xl text-sm text-[var(--color-text-secondary)]">{mode === "ledger" ? "查询、编辑和导出已确认的经济事实；导入候选不会在确认前出现在这里。" : mode === "tools" ? "预算、周期支出、订阅续费、月报和账本历史按需打开，不再堆在主页。" : "先把工资条核对清楚，再看花在哪儿。只有你确认过的流水，才算进月度结余。"}</p>
           </div>
-          <div className="flex flex-wrap items-end gap-3 "><label className="text-xs text-[var(--color-text-muted)]">查看月份<input aria-label="选择月份" type="month" value={month} onChange={(event) => { setMonth(event.target.value); setLedgerPage(0); setLedgerStartDate(""); setLedgerEndDate(""); setLedgerDrilldownLabel(""); setAnalysisTarget(null); }} className="mt-1 block rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-2 text-sm text-[var(--color-text)]" /></label><div className="max-w-xs"><p className="text-xs text-[var(--color-text-muted)]">当前状态</p><p className="mt-1 font-semibold">{state.label}</p><p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">{state.detail}</p></div></div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-nowrap"><input aria-label="选择月份" type="month" value={month} onChange={(event) => { setMonth(event.target.value); setLedgerPage(0); setLedgerStartDate(""); setLedgerEndDate(""); setLedgerDrilldownLabel(""); setAnalysisTarget(null); }} className="h-9 rounded-[8px] border border-[var(--color-border-strong)] bg-white px-2.5 text-sm text-[var(--color-text)]" />{mode === "overview" && <><button type="button" onClick={() => openCreate()} disabled={loading} className="btn-secondary h-9 py-0 text-sm">记一笔</button><Link href="/payslip" className="btn-secondary h-9 py-0 text-sm">录入工资条</Link><button type="button" onClick={() => openImport("file")} disabled={!importCapabilities.file.enabled} title={importCapabilities.file.message} className="btn-primary h-9 py-0 text-sm">导入微信 / 支付宝账单</button></>}</div>
         </div>
       </header>
 
-      {mode === "overview" && <section className="grid gap-5 lg:grid-cols-2" aria-label="收支守护两个入口">
-        <GuardianEntryPortal tone="income" eyebrow="INCOME GUARDIAN" title="收入：工资条核对" description="从工资条开始理解收入。先完成录入与核对，关联 Offer 或合同时继续守护少发、多扣、迟发与构成变化。" highlights={["工资条录入与核对", "Offer / 合同多材料核对", "确认后计入所属月份"]}>
-          <Link href="/payslip" className="rounded-[10px] bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white">录入 / 核对工资条</Link><button type="button" onClick={() => openCreate("income")} disabled={loading} className="rounded-[10px] border border-[var(--color-primary-selected)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-primary-dark)] disabled:opacity-50">手工记录其他收入</button>
-        </GuardianEntryPortal>
-        <GuardianEntryPortal tone="expense" eyebrow="EXPENSE GUARDIAN" title="支出：导入账单" description="上传微信、支付宝或银行长截图，系统自动重叠切片、逐片识别和去重，再按绿、黄、红三档让你确认。" highlights={["长截图强识别", "文件账单批量导入", "手工记录一笔小账"]}>
-          <button type="button" onClick={() => openImport("ocr")} disabled={!importCapabilities.ocr.enabled} title={importCapabilities.ocr.message} className="rounded-[10px] bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45">{importCapabilities.ocr.state === "checking" ? "检测识别能力…" : "识别长截图"}</button><button type="button" onClick={() => openImport("file")} disabled={!importCapabilities.file.enabled} title={importCapabilities.file.message} className="rounded-[10px] border border-[var(--color-border-strong)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-primary-dark)] disabled:cursor-not-allowed disabled:opacity-45">导入账单文件</button><button type="button" onClick={() => openCreate("expense")} disabled={loading} className="rounded-[10px] border border-[var(--color-border-strong)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-primary-dark)] disabled:opacity-50">手工记一笔</button>
-        </GuardianEntryPortal>
-      </section>}
 
       {loading && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="正在读取收支数据">{Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-32 animate-pulse rounded-[10px] bg-white" />)}</div>}
       {!loading && error && <section className="rounded-[10px] border border-[var(--color-danger)]/30 bg-[var(--color-danger-light)] p-6"><h2 className="font-semibold text-[var(--color-danger)]">收支数据读取失败</h2><p className="mt-2 text-sm text-[var(--color-danger)]">{error}</p><button type="button" onClick={() => void refresh()} className="mt-4 text-sm font-semibold text-[var(--color-danger)] underline underline-offset-4">重新读取</button></section>}
 
       {!loading && !error && summary && (
         <>
-          {mode === "overview" && <IncomeGuardianSnapshot
-            month={month}
-            payslip={selectedMonthPayslip}
-            latestPayslip={activePayslips[0] || null}
-            guardian={payslipGuardian}
-            loading={payslipGuardianLoading}
-            error={payslipGuardianError}
-          />}
-          {mode === "overview" && activePayslips.length > 0 && <IncomePayslipAnalysis month={month} payslips={activePayslips} />}
+          {mode === "overview" && <IncomeStats data={{ income: summary.income, expense: summary.expense, net: summary.net, confirmedCount: summary.confirmed_count, incomeCount: incomeEntryCount, expenseCount: expenseEntryCount, pendingCount: summary.pending_count, previousNet: previousSummary?.net ?? null }} />}
+          {mode === "overview" && <PayslipCheckSection payslip={selectedMonthPayslip || activePayslips[0] || null} checks={payslipGuardian?.checks || []} attentionCount={payslipGuardian?.attention_count || 0} unverifiedCount={payslipGuardian?.unverified_count || 0} loading={payslipGuardianLoading} error={payslipGuardianError} />}
+          {mode === "overview" && <RecentLedgerTable transactions={filteredTransactions} total={ledgerTotal} loading={ledgerLoading} month={month} onOpen={(item) => drillIntoLedger({ label: `最近明细 · ${item.merchant || item.category_name || directionMeta[item.direction].label}`, transactionId: item.id, tab: item.direction, date: item.transaction_date })} />}
 
           {mode === "overview" && <CashflowAnalysis
             summary={summary}
@@ -2200,7 +2188,6 @@ export default function CashflowGuardianWorkspace({ mode = "overview" }: { mode?
             {ledgerPageCount > 1 && <nav aria-label="可信账本分页" className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--color-border-light)] pt-4"><button type="button" onClick={() => setLedgerPage((current) => Math.max(0, current - 1))} disabled={ledgerPage === 0 || ledgerLoading} className="btn-secondary py-2 text-sm disabled:opacity-40">上一页</button><span className="text-xs text-[var(--color-text-muted)]">第 {ledgerPage + 1} / {ledgerPageCount} 页</span><button type="button" onClick={() => setLedgerPage((current) => Math.min(ledgerPageCount - 1, current + 1))} disabled={ledgerPage >= ledgerPageCount - 1 || ledgerLoading} className="btn-secondary py-2 text-sm disabled:opacity-40">下一页</button></nav>}
           </section>}
 
-          {mode === "overview" && <RecentLedger transactions={filteredTransactions} loading={ledgerLoading} month={month} onOpenTransaction={(item) => drillIntoLedger({ label: `最近明细 · ${item.merchant || item.category_name || directionMeta[item.direction].label}`, transactionId: item.id, tab: item.direction, date: item.transaction_date })} />}
 
           {mode === "overview" && (pendingTransactions.length > 0 || unfinishedImports.length > 0) && <ReviewInbox formalPending={pendingTransactions} importBatches={unfinishedImports.length} importReviewCount={importReviewCount} onOpenImports={() => openImport("file")} onEdit={openEdit} />}
 
@@ -2238,97 +2225,11 @@ function MetricCard({ label, value, detail, tone }: { label: string; value: stri
   return <article className="rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-4"><p className="text-xs text-[var(--color-text-muted)]">{label}</p><p className={`mt-1 font-num text-2xl leading-tight ${color}`}>{value}</p><p className="mt-2 text-xs text-[var(--color-text-muted)]">{detail}</p></article>;
 }
 
-function GuardianEntryPortal({ tone, eyebrow, title, description, highlights, children }: { tone: "income" | "expense"; eyebrow: string; title: string; description: string; highlights: string[]; children: React.ReactNode }) {
-  const income = tone === "income";
-  void income; void eyebrow;
-  return <article className="rounded-[10px] border border-[var(--color-border)] bg-white p-5">
-    
-    <div><h2 className="text-base font-semibold">{title}</h2><p className="mt-1.5 max-w-xl text-[13px] leading-6 text-[var(--color-text-secondary)]">{description}</p><p className="mt-2 text-xs text-[var(--color-text-muted)]">{highlights.join(" · ")}</p><div className="mt-4 flex flex-wrap gap-2">{children}</div></div>
-  </article>;
-}
-
-function IncomeGuardianSnapshot({ month, payslip, latestPayslip, guardian, loading, error }: { month: string; payslip: PayslipSummary | null; latestPayslip: PayslipSummary | null; guardian: PayslipGuardianSummary | null; loading: boolean; error: string }) {
-  const statusTone = {
-    confirmed: { label: "已核清", badge: "bg-[var(--color-primary-selected)] text-[var(--color-primary-dark)]", dot: "bg-[var(--color-primary)]" },
-    attention: { label: "需处理", badge: "bg-[var(--color-danger-light)] text-[var(--color-danger)]", dot: "bg-[var(--color-danger)]" },
-    unverified: { label: "待补证据", badge: "bg-[var(--color-primary-selected)] text-[var(--color-primary-dark)]", dot: "bg-[var(--color-primary)]" },
-  } satisfies Record<PayslipGuardianCheck["status"], { label: string; badge: string; dot: string }>;
-  const latestIsDifferent = latestPayslip && latestPayslip.id !== payslip?.id;
-
-  if (!payslip) {
-    return <section aria-labelledby="income-guardian-snapshot-title" className="overflow-hidden rounded-[10px] border border-[var(--color-primary-selected)] p-6 md:p-8">
-      <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center"><div className="max-w-3xl"><div className="mt-2 flex flex-wrap items-center gap-3"><h2 id="income-guardian-snapshot-title" className="text-base font-semibold">{month} 工资尚未核对</h2><span className="rounded-[6px] bg-[var(--color-primary-selected)] px-3 py-1 text-xs font-semibold text-[var(--color-primary-dark)]">守护未开始</span></div><p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">收入流水只能说明钱进了账，不能代替工资条。录入工资条后，系统才能核对应发、扣款、实发、到账和约定材料。</p>{latestPayslip && <p className="mt-3 rounded-[10px] border border-[var(--color-primary-selected)] bg-white px-4 py-3 text-xs text-[var(--color-primary-dark)]">最近工资条：{latestPayslip.pay_month || "月份待确认"} · {latestPayslip.employer_name || "发薪单位待确认"}{latestPayslip.net_salary == null ? "" :` · 实发 ${formatCny(latestPayslip.net_salary)}`}</p>}</div><Link href="/payslip" className="btn-primary shrink-0 py-3 text-sm">录入并核对工资条 →</Link></div>
-    </section>;
-  }
-
-  const focusKeys = ["arithmetic", "material_consistency", "arrival_amount", "month_change"];
-  const focusChecks = focusKeys.map((key) => guardian?.checks.find((check) => check.key === key)).filter((check): check is PayslipGuardianCheck => Boolean(check));
-  const overall = guardian?.attention_count
-    ? { label: `${guardian.attention_count} 项需要处理`, tone: "bg-[var(--color-danger-light)] text-[var(--color-danger)]" }
-    : guardian?.unverified_count
-      ? { label: `${guardian.unverified_count} 项尚未核清`, tone: "bg-[var(--color-primary-selected)] text-[var(--color-primary-dark)]" }
-      : guardian
-        ? { label: "关键项已核清", tone: "bg-[var(--color-primary-selected)] text-[var(--color-primary-dark)]" }
-        : { label: loading ? "正在读取守护状态" : "守护状态暂不可用", tone: "bg-[var(--color-bg-warm)] text-[var(--color-text-secondary)]" };
-  const actionChecks = guardian?.checks.filter((check) => check.status !== "confirmed").slice(0, 2) || [];
-
-  return <section aria-labelledby="income-guardian-snapshot-title" className="overflow-hidden rounded-[10px] border border-[var(--color-primary-selected)]">
-    <div className="grid gap-0 lg:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.75fr)]"><div className="p-6 md:p-8"><div className="flex flex-wrap items-start justify-between gap-4"><div><h2 id="income-guardian-snapshot-title" className="text-base mt-2 font-semibold">{payslip.pay_month || month} 工资守护</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">{payslip.employer_name || "发薪单位待确认"} · 工资条 #{payslip.id}</p></div><span className={`rounded-[6px] px-3 py-1.5 text-xs font-semibold ${overall.tone}`}>{overall.label}</span></div><div className="mt-6 flex flex-wrap gap-x-8 gap-y-3"><div><p className="text-xs text-[var(--color-text-muted)]">应发工资</p><strong className="mt-1 block text-xl">{payslip.gross_salary == null ? "未知" : formatCny(payslip.gross_salary)}</strong></div><div><p className="text-xs text-[var(--color-text-muted)]">工资条实发</p><strong className="mt-1 block text-xl text-[var(--color-primary-dark)]">{payslip.net_salary == null ? "未知" : formatCny(payslip.net_salary)}</strong></div></div>{error && <p role="alert" className="mt-5 rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg-warm)] px-4 py-3 text-xs text-[var(--color-primary-dark)]">守护检查读取失败：{error}。工资条本身仍可继续查看。</p>}{loading && <div className="mt-5 h-16 animate-pulse rounded-[10px] bg-white" />}{!loading && actionChecks.length > 0 && <div className="mt-5 rounded-[10px] border border-white bg-white p-4"><p className="text-xs font-semibold text-[var(--color-primary-dark)]">优先处理</p><ul className="mt-2 space-y-2">{actionChecks.map((check) => <li key={check.key} className="flex gap-2 text-xs leading-5 text-[var(--color-text-secondary)]"><span aria-hidden="true" className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${statusTone[check.status].dot}`} /><span><strong className="text-[var(--color-text)]">{check.title}</strong>：{check.explanation}</span></li>)}</ul></div>}<div className="mt-6 flex flex-wrap items-center gap-4"><Link href="/payslip" className="rounded-[10px] bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white">继续核对工资 →</Link><a href="#cashflow-chat" className="text-sm font-semibold text-[var(--color-primary-dark)]">问 AI 解读本月收入 ↓</a></div>{latestIsDifferent && <p className="mt-4 text-xs text-[var(--color-text-muted)]">当前查看月份已有工资条；最近记录为 {latestPayslip.pay_month || "月份待确认"}。</p>}</div><div className="border-t border-[var(--color-primary-selected)] bg-white p-6 md:p-8 lg:border-l lg:border-t-0"><p className="text-xs font-semibold text-[var(--color-primary-dark)]">守护进度</p><div className="mt-4 space-y-3">{focusChecks.length > 0 ? focusChecks.map((check) => { const meta = statusTone[check.status]; return <article key={check.key} className="rounded-[10px] border border-[var(--color-primary-selected)] bg-white p-4"><div className="flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">{check.title}</h3><span className={`shrink-0 rounded-[6px] px-2.5 py-1 text-xs font-semibold ${meta.badge}`}>{meta.label}</span></div><p className="mt-2 line-clamp-2 text-xs leading-5 text-[var(--color-text-muted)]">{check.explanation}</p></article>; }) : <div className="rounded-[10px] border border-dashed border-[var(--color-primary-selected)] bg-white p-6 text-center text-sm text-[var(--color-text-muted)]">{loading ? "正在读取应发、到账和一致性检查…" : "打开工资守护查看完整检查项。"}</div>}</div></div></div>
-  </section>;
-}
-
 type PayslipAmountKey = "gross_salary" | "base_salary" | "performance" | "bonus" | "overtime_pay" | "allowance" | "social_insurance" | "housing_fund" | "individual_tax" | "attendance_deductions" | "meal_deductions" | "other_deductions" | "net_salary";
 
 function sumKnownPayslipField(payslips: PayslipSummary[], field: PayslipAmountKey): number | null {
   const values = payslips.map((item) => item[field]).filter((value): value is number => value != null);
   return values.length > 0 ? values.reduce((sum, value) => sum + value, 0) : null;
-}
-
-function IncomePayslipAnalysis({ month, payslips }: { month: string; payslips: PayslipSummary[] }) {
-  const [view, setView] = useState<"year" | "composition">("year");
-  const year = month.slice(0, 4);
-  const monthPayslips = payslips.filter((item) => item.pay_month === month);
-  const yearRows = Array.from({ length: 12 }, (_, index) => {
-    const payMonth = `${year}-${String(index + 1).padStart(2, "0")}`;
-    const rows = payslips.filter((item) => item.pay_month === payMonth);
-    return { payMonth, gross: sumKnownPayslipField(rows, "gross_salary"), net: sumKnownPayslipField(rows, "net_salary"), count: rows.length };
-  });
-  const hasYearValues = yearRows.some((row) => row.gross != null || row.net != null);
-  const earningDefinitions: { key: PayslipAmountKey; label: string; color: string }[] = [
-    { key: "base_salary", label: "基本工资", color: "#B4572F" },
-    { key: "performance", label: "绩效", color: "#B4572F" },
-    { key: "bonus", label: "奖金", color: "#8F877C" },
-    { key: "overtime_pay", label: "加班费", color: "#97461F" },
-    { key: "allowance", label: "津贴补贴", color: "#B4572F" },
-  ];
-  const deductionDefinitions: { key: PayslipAmountKey; label: string }[] = [
-    { key: "social_insurance", label: "社保个人缴纳" },
-    { key: "housing_fund", label: "公积金个人缴纳" },
-    { key: "individual_tax", label: "个人所得税" },
-    { key: "attendance_deductions", label: "考勤扣款" },
-    { key: "meal_deductions", label: "餐费扣款" },
-    { key: "other_deductions", label: "其他扣款" },
-  ];
-  const earnings = earningDefinitions.map((definition) => ({ ...definition, value: sumKnownPayslipField(monthPayslips, definition.key) })).filter((item): item is typeof item & { value: number } => item.value != null && item.value > 0);
-  const gross = sumKnownPayslipField(monthPayslips, "gross_salary");
-  const knownEarnings = earnings.reduce((sum, item) => sum + item.value, 0);
-  if (gross != null && gross - knownEarnings > 0.01) earnings.push({ key: "gross_salary", label: "其他应发项目", color: "#8F877C", value: gross - knownEarnings });
-  const deductions = deductionDefinitions.map((definition) => ({ ...definition, value: sumKnownPayslipField(monthPayslips, definition.key) })).filter((item): item is typeof item & { value: number } => item.value != null && item.value > 0);
-  const trendOption = {
-    animationDuration: 520,
-    aria: { enabled: true, description: `${year} 年工资条记载的每月应发与实发变化` },
-    grid: { left: 18, right: 24, top: 48, bottom: 20, containLabel: true },
-    legend: { top: 0, right: 0, itemWidth: 18, itemHeight: 3, textStyle: { color: "#B4572F", fontSize: 11 } },
-    tooltip: { trigger: "axis", backgroundColor: "rgba(28, 26, 23, 0.92)", borderWidth: 0, textStyle: { color: "#fff" }, valueFormatter: (value: number | null) => value == null ? "未知" : compactChartMoney(Number(value)) },
-    xAxis: { type: "category", data: yearRows.map((row) => `${Number(row.payMonth.slice(5))}月`), axisTick: { show: false }, axisLine: { lineStyle: { color: CASHFLOW_CHART_COLORS.grid } }, axisLabel: { color: CASHFLOW_CHART_COLORS.axis } },
-    yAxis: { type: "value", axisLabel: { color: CASHFLOW_CHART_COLORS.axis, formatter: (value: number) => compactChartMoney(value) }, splitLine: { lineStyle: { color: CASHFLOW_CHART_COLORS.grid, type: "dashed" } } },
-    series: [
-      { name: "工资条应发", type: "line", connectNulls: false, smooth: 0.22, symbolSize: 8, data: yearRows.map((row) => row.gross), lineStyle: { color: CASHFLOW_CHART_COLORS.income, width: 3 }, itemStyle: { color: CASHFLOW_CHART_COLORS.income, borderColor: "#fff", borderWidth: 2 }, areaStyle: { color: CASHFLOW_CHART_COLORS.incomeSoft } },
-      { name: "工资条实发", type: "line", connectNulls: false, smooth: 0.22, symbolSize: 8, data: yearRows.map((row) => row.net), lineStyle: { color: CASHFLOW_CHART_COLORS.net, width: 3 }, itemStyle: { color: CASHFLOW_CHART_COLORS.net, borderColor: "#fff", borderWidth: 2 } },
-    ],
-  };
-  const compositionOption = { animationDuration: 520, aria: { enabled: true, description: `${month} 工资条已知应发项目构成` }, color: earnings.map((item) => item.color), tooltip: { trigger: "item", backgroundColor: "rgba(28, 26, 23, 0.92)", borderWidth: 0, textStyle: { color: "#fff" }, formatter: (params: { name: string; value: number; percent: number }) => `${params.name}<br/>${compactChartMoney(params.value)} · ${params.percent}%` }, title: { text: gross == null ? "部分已知" : compactChartMoney(gross), subtext: "工资条应发", left: "35%", top: "42%", textAlign: "center", textStyle: { color: "#6B3A22", fontSize: 19, fontWeight: 650 }, subtextStyle: { color: CASHFLOW_CHART_COLORS.axis, fontSize: 11 } }, legend: { type: "scroll", orient: "vertical", right: 4, top: 30, bottom: 20, width: "40%", textStyle: { color: "#B4572F", fontSize: 11 } }, series: [{ type: "pie", radius: ["45%", "71%"], center: ["35%", "52%"], minAngle: 4, itemStyle: { borderColor: "#fff", borderWidth: 3, borderRadius: 8 }, label: { show: false }, emphasis: { scaleSize: 6 }, data: earnings.map((item) => ({ name: item.label, value: item.value })) }] };
-  return <section aria-labelledby="income-analysis-title" className="overflow-hidden rounded-[10px] border border-[var(--color-primary-selected)] bg-white"><div className="flex flex-col justify-between gap-4 border-b border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-5 md:flex-row md:items-end md:p-6"><div><h2 id="income-analysis-title" className="text-base mt-1 font-semibold">工资收入变化与构成</h2><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">按工资归属月分析工资条记载，不代表银行已到账；到账状态仍以收入守护的真实流水核对为准。</p></div><div role="tablist" aria-label="工资收入分析维度" className="flex shrink-0 gap-2"><button type="button" role="tab" aria-selected={view === "year"} onClick={() => setView("year")} className={`rounded-[6px] px-4 py-2 text-sm font-semibold ${view === "year" ? "bg-[var(--color-primary)] text-white" : "bg-white text-[var(--color-primary-dark)]"}`}>年度变化</button><button type="button" role="tab" aria-selected={view === "composition"} onClick={() => setView("composition")} className={`rounded-[6px] px-4 py-2 text-sm font-semibold ${view === "composition" ? "bg-[var(--color-primary)] text-white" : "bg-white text-[var(--color-primary-dark)]"}`}>本月构成</button></div></div><div className="p-5 md:p-6">{view === "year" ? <div><div className="flex items-end justify-between gap-3"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">{year} 年 · 按工资归属月</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">空白月份表示没有明确工资条金额，不会自动补成 ¥0。</p></div><Link href="/payslip" className="text-xs font-semibold text-[var(--color-primary-dark)]">查看工资条 →</Link></div>{hasYearValues ? <ReactECharts option={trendOption} notMerge lazyUpdate opts={{ renderer: "svg" }} style={{ height: 300, marginTop: 8 }} /> : <AnalysisEmpty copy={`${year} 年还没有可用于趋势分析的工资条金额。`} />}</div> : <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">{month} · 已知应发构成</p>{earnings.length > 0 ? <ReactECharts option={compositionOption} notMerge lazyUpdate opts={{ renderer: "svg" }} style={{ height: 300 }} /> : <AnalysisEmpty copy="本月工资条尚未提供可拆解的应发项目。" />}</div><div className="rounded-[10px] bg-[var(--color-bg-subtle)] p-5"><h3 className="text-[15px] mt-1 font-semibold">工资条扣除项目</h3>{deductions.length > 0 ? <div className="mt-4 space-y-3">{deductions.map((item) => <div key={item.key} className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] pb-3 last:border-0 last:pb-0"><span className="text-sm text-[var(--color-text-secondary)]">{item.label}</span><strong>{formatCny(item.value)}</strong></div>)}</div> : <p className="mt-5 text-sm leading-6 text-[var(--color-text-muted)]">本月工资条没有明确的扣除明细；缺失字段不会按 0 展示。</p>}<Link href="/payslip" className="mt-5 inline-flex text-sm font-semibold text-[var(--color-primary-dark)]">核对扣款与税费 →</Link></div></div>}</div></section>;
 }
 
 function CashflowToolPicker({ active, onChange, recurring, recurringLoadError, decisions, decisionLoadError, budgets, report, revisionCount }: { active: CashflowToolView; onChange: (view: CashflowToolView) => void; recurring: RecurringExpenseResponse | null; recurringLoadError: string; decisions: RecurringExpenseDecision[]; decisionLoadError: string; budgets: FinancialBudget[]; report: CashflowMonthlyReport | null; revisionCount: number }) {
@@ -2354,13 +2255,6 @@ function CashflowToolPicker({ active, onChange, recurring, recurringLoadError, d
   return <section aria-labelledby="cashflow-tool-picker-title">
     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h2 id="cashflow-tool-picker-title" className="text-base mt-1 font-semibold">选择要处理的事情</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">一次只打开一组工具，不再把低频功能全部展开。</p></div><Link href="/payslip" className="text-sm font-semibold text-[var(--color-primary)]">工资条与收入守护 →</Link></div>
     <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{tools.map((tool) => <button key={tool.id} type="button" onClick={() => onChange(tool.id)} aria-pressed={active === tool.id} className={`group rounded-[10px] border p-4 text-left transition ${active === tool.id ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)]" : "border-[var(--color-border-light)] bg-white hover:border-[var(--color-primary-selected)]"}`}><span className="flex items-center justify-between gap-3"><span className={`rounded-[6px] px-2.5 py-1 text-xs font-semibold ${status[tool.id] === "读取失败" ? "bg-[var(--color-danger-light)] text-[var(--color-danger)]" : active === tool.id ? "bg-white text-[var(--color-primary-dark)]" : "bg-[var(--color-bg-warm)] text-[var(--color-text-secondary)]"}`}>{status[tool.id]}</span></span><strong className="mt-2 block">{tool.title}</strong><span className="mt-1.5 block min-h-10 text-xs leading-5 text-[var(--color-text-muted)]">{tool.description}</span><span className={`mt-3 block text-xs font-semibold ${active === tool.id ? "text-[var(--color-primary-dark)]" : "text-[var(--color-primary-dark)]"}`}>{active === tool.id ? "正在查看 ↓" : "打开工具 →"}</span></button>)}</div>
-  </section>;
-}
-
-function RecentLedger({ transactions, loading, month, onOpenTransaction }: { transactions: FinancialTransaction[]; loading: boolean; month: string; onOpenTransaction: (item: FinancialTransaction) => void }) {
-  return <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-7" aria-labelledby="recent-ledger-title">
-    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h2 id="recent-ledger-title" className="text-base mt-1 font-semibold">最近已确认明细</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">固定显示最近 10 笔，不会因图表点击而变化。</p></div><Link href={`/income/ledger?month=${month}`} className="text-sm font-semibold text-[var(--color-primary-dark)]">查看全部明细 →</Link></div>
-    {loading ? <div className="mt-5 space-y-2">{Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-16 animate-pulse rounded-[10px] bg-[var(--color-bg-subtle)]" />)}</div> : transactions.length === 0 ? <div className="mt-5 rounded-[10px] border border-dashed border-[var(--color-border)] p-8 text-center text-sm text-[var(--color-text-muted)]">本月还没有已确认流水。</div> : <div className="mt-4 divide-y divide-[var(--color-border-light)]">{transactions.slice(0, 10).map((item) => { const meta = directionMeta[item.direction]; return <button type="button" key={item.id} onClick={() => onOpenTransaction(item)} className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3.5 text-left transition hover:bg-[var(--color-bg-warm)]/35"><span className={`grid h-9 w-9 place-items-center rounded-[10px] text-sm font-bold ${meta.tone}`}>{meta.symbol}</span><span className="min-w-0"><strong className="block truncate text-sm">{item.merchant || item.category_name || meta.label}</strong><span className="mt-1 block truncate text-xs text-[var(--color-text-muted)]">{item.transaction_date} · {item.category_name || meta.label}</span></span><strong className={meta.amountTone}>{item.direction === "income" ? "+" : item.direction === "expense" ? "−" : ""}{formatCny(item.effective_cashflow_amount ?? item.amount)}</strong></button>; })}</div>}
   </section>;
 }
 
@@ -2400,16 +2294,10 @@ const CashflowAnalysis = memo(function CashflowAnalysis({ summary, previousSumma
     { id: "nature", label: "支出性质" },
     { id: "merchant", label: "消费对象" },
   ];
-  return <section aria-labelledby="cashflow-analysis-title" className="space-y-5">
-    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h2 id="cashflow-analysis-title" className="text-base font-semibold">本月消费与收支</h2><p className="mt-2 text-sm text-[var(--color-text-secondary)]">日常图表聚焦每天发生的支出；工资等低频收入保留在月度概览与收入守护中。只计算已确认经济事实。</p></div><Link href="/income/tools" className="text-sm font-semibold text-[var(--color-primary-dark)]">更多守护工具 →</Link></div>
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <MetricCard label="本月已确认支出" value={hasExpense ? formatSignedCny(summary.expense) : "尚无记录"} detail={`${expenseEntryCount} 笔 · ${comparisonCopy(summary.expense, previousSummary?.expense)}`} tone="expense" />
-      <MetricCard label="本月已确认收入" value={hasIncome ? formatCny(summary.income) : "尚无记录"} detail={`${incomeEntryCount} 笔 · 月度信号，不混入每日消费趋势`} tone="income" />
-      <MetricCard label="本月净结余" value={hasCompleteSides ? `${netCents < BigInt(0) ? "−" : ""}${formatCny(summary.net)}` : "暂无法计算"} detail={hasCompleteSides ? comparisonCopy(summary.net, previousSummary?.net) : "收入与支出两侧都有记录后计算"} tone="net" />
-      <MetricCard label="已确认流水" value={`${summary.confirmed_count} 笔`} detail={(moneyToCents(summary.transfer_amount) || BigInt(0)) > BigInt(0) ? `已核清转账 ${formatCny(summary.transfer_amount)}，不计收支` : "转账不计入收支与结余"} tone="pending" />
-    </div>
-    <div className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
-      <div className="border-b border-[var(--color-border-light)] px-3 pt-3 md:px-5 md:pt-5"><div role="tablist" aria-label="消费分析维度" className="flex gap-2 overflow-x-auto pb-3">{tabs.map((item) => <button key={item.id} id={`cashflow-analysis-tab-${item.id}`} type="button" role="tab" aria-selected={analysisView === item.id} aria-controls="cashflow-analysis-panel" onClick={() => setAnalysisView(item.id)} className={`shrink-0 rounded-[6px] px-4 py-2 text-sm font-semibold transition ${analysisView === item.id ? "bg-[var(--color-primary)] text-white" : "bg-[var(--color-bg-warm)] text-[var(--color-primary-dark)] hover:bg-[var(--color-primary-selected)]"}`}>{item.label}</button>)}</div></div>
+  return <section aria-labelledby="cashflow-analysis-title">
+    <div className="flex items-center justify-between gap-3 pb-2.5"><h2 id="cashflow-analysis-title" className="text-base font-medium">本月支出分析<span className="ml-2 text-sm font-normal text-[var(--color-text-muted)]">只算已确认流水</span></h2><Link href="/income/tools" className="text-[13px] font-medium text-[var(--color-primary)]">预算与订阅 →</Link></div>
+    <div className="overflow-hidden rounded-[10px] border border-[var(--color-border)] bg-white">
+      <div className="border-b border-[var(--color-border-light)] px-2 md:px-4"><div role="tablist" aria-label="消费分析维度" className="flex gap-1 overflow-x-auto">{tabs.map((item) => <button key={item.id} id={`cashflow-analysis-tab-${item.id}`} type="button" role="tab" aria-selected={analysisView === item.id} aria-controls="cashflow-analysis-panel" onClick={() => setAnalysisView(item.id)} className={`shrink-0 border-b-2 px-3 py-2.5 text-[13px] transition-colors ${analysisView === item.id ? "border-[var(--color-primary)] font-medium text-[var(--color-primary)]" : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"}`}>{item.label}</button>)}</div></div>
       <div id="cashflow-analysis-panel" role="tabpanel" aria-labelledby={`cashflow-analysis-tab-${analysisView}`} className="min-h-[390px]">
         {analysisView === "trend" && <><div className="flex gap-2 px-5 pt-4"><button type="button" onClick={() => setTrendMode("day")} className={`rounded-[6px] px-4 py-2 text-xs font-semibold ${trendMode === "day" ? "bg-[var(--color-primary-selected)] text-[var(--color-primary-dark)]" : "bg-[var(--color-bg-warm)] text-[var(--color-text-secondary)]"}`}>按日</button><button type="button" onClick={() => setTrendMode("week")} className={`rounded-[6px] px-4 py-2 text-xs font-semibold ${trendMode === "week" ? "bg-[var(--color-primary-selected)] text-[var(--color-primary-dark)]" : "bg-[var(--color-bg-warm)] text-[var(--color-text-secondary)]"}`}>按周</button></div>{trendMode === "day" ? <DailyExpenseTrendChart daily={summary.daily} onDrilldown={(day) => { const row = summary.daily.find((item) => item.date === day); onDrilldown({ label: `消费趋势 · ${day}`, tab: "expense", date: day, summaryAmount: row?.expense }); }} /> : <WeeklyExpenseTrendChart daily={summary.daily} onDrilldown={(week) => onDrilldown({ label: `消费趋势 · ${week.label}`, tab: "expense", startDate: week.start, endDate: week.end, summaryAmount: week.expense })} />}</>}
         {analysisView === "calendar" && <ExpenseCalendarChart month={summary.month} daily={summary.daily} onDrilldown={(day) => { const row = summary.daily.find((item) => item.date === day); onDrilldown({ label: `消费日历 · ${day}`, tab: "expense", date: day, summaryAmount: row?.expense }); }} />}
@@ -2438,7 +2326,7 @@ function DailyExpenseTrendChart({ daily, onDrilldown }: { daily: DailyAmount[]; 
       { name: "累计净支出", type: "line", smooth: 0.25, symbol: "circle", symbolSize: 7, showSymbol: expenseDays.length <= 18, data: expenseDays.map((item, index) => [`${item.date}T12:00:00`, cumulative[index]]), lineStyle: { color: CASHFLOW_CHART_COLORS.net, width: 3 }, itemStyle: { color: CASHFLOW_CHART_COLORS.net, borderColor: "#fff", borderWidth: 2 }, z: 4 },
     ],
   };
-  return <article className="p-4 md:p-6"><div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h3 className="text-[15px] mt-1 font-semibold">每日消费与累计支出</h3><p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">橙柱为当天已确认净支出，蓝线为累计净支出；蓝色负柱表示退款或报销净冲销。没有支出事实的日期保持留白。</p></div><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1.5 text-xs font-medium text-[var(--color-primary-dark)]">点日期柱或节点查看明细</span></div>{expenseDays.length === 0 ? <AnalysisEmpty copy="确认支出后，这里会按发生日期展示消费趋势。" /> : <ReactECharts option={option} notMerge lazyUpdate opts={{ renderer: "svg" }} style={{ height: 320, marginTop: 12 }} onEvents={{ click: (params: { dataIndex?: number }) => { if (typeof params.dataIndex === "number" && expenseDays[params.dataIndex]) onDrilldown(expenseDays[params.dataIndex].date); } }} />}</article>;
+  return <article className="p-4 md:p-6"><div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h3 className="text-[15px] mt-1 font-semibold">每日消费与累计支出</h3><p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">柱为当天已确认净支出，线为累计净支出；负柱表示退款或报销冲销。没有支出事实的日期保持留白。</p></div><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1.5 text-xs font-medium text-[var(--color-primary-dark)]">点日期柱或节点查看明细</span></div>{expenseDays.length === 0 ? <AnalysisEmpty copy="确认支出后，这里会按发生日期展示消费趋势。" /> : <ReactECharts option={option} notMerge lazyUpdate opts={{ renderer: "svg" }} style={{ height: 320, marginTop: 12 }} onEvents={{ click: (params: { dataIndex?: number }) => { if (typeof params.dataIndex === "number" && expenseDays[params.dataIndex]) onDrilldown(expenseDays[params.dataIndex].date); } }} />}</article>;
 }
 
 interface WeeklyAmount {
@@ -2932,12 +2820,12 @@ function comparisonCopy(current: string, previous: string | undefined) {
 }
 
 function AnalysisEmpty({ copy }: { copy: string }) {
-  return <div className="mt-6 rounded-[10px] border border-dashed border-[var(--color-border)] bg-[var(--color-bg-warm)]/30 p-7 text-center text-sm leading-6 text-[var(--color-text-muted)]">{copy}</div>;
+  return <p className="px-1 py-8 text-center text-sm leading-6 text-[var(--color-text-muted)]">{copy}</p>;
 }
 
 function ReviewInbox({ formalPending, importBatches, importReviewCount, onOpenImports, onEdit }: { formalPending: FinancialTransaction[]; importBatches: number; importReviewCount: number; onOpenImports: () => void; onEdit: (item: FinancialTransaction) => void }) {
   const hasWork = importBatches > 0 || formalPending.length > 0;
-  return <section className={`rounded-[10px] border p-5 md:p-6 ${hasWork ? "border-[var(--color-border-strong)] bg-[var(--color-bg-warm)]" : "border-[var(--color-border-light)] bg-white"}`} aria-labelledby="cashflow-review-title"><div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><h2 id="cashflow-review-title" className="text-base mt-1 font-semibold">{hasWork ? "还有收支候选需要核对" : "当前没有待核对收支"}</h2><p className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">{hasWork ? `${importBatches} 个导入批次、${importReviewCount} 条候选，另有 ${formalPending.length} 条历史待确认流水。它们尚未进入上方图表和可信账本。` : "新的 OCR、文件或 AI 候选会先出现在这里，只有确认后才计入账本。"}</p></div>{importBatches > 0 && <button type="button" onClick={onOpenImports} className="btn-secondary shrink-0 justify-center border-[var(--color-border-strong)] bg-white px-5 py-2.5 text-[var(--color-primary-dark)]">继续核对 →</button>}</div>{formalPending.length > 0 && <div className="mt-4 grid gap-2 border-t border-[var(--color-border-strong)] pt-4 md:grid-cols-2">{formalPending.slice(0, 4).map((item) => <button key={item.id} type="button" onClick={() => onEdit(item)} className="flex items-center justify-between gap-3 rounded-[10px] bg-white p-3 text-left"><span className="min-w-0"><strong className="block truncate text-sm">{item.merchant || item.category_name || directionMeta[item.direction].label}</strong><span className="mt-1 block text-xs text-[var(--color-text-muted)]">{item.transaction_date} · 点击确认或修正</span></span><span className="shrink-0 text-sm font-semibold">{formatCny(item.amount)}</span></button>)}</div>}</section>;
+  return <section className="rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-4" aria-labelledby="cashflow-review-title"><div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><h2 id="cashflow-review-title" className="text-base mt-1 font-semibold">{hasWork ? `待确认流水 ${formalPending.length + importReviewCount} 笔` : "没有待确认流水"}</h2><p className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">{hasWork ? `${importBatches} 个导入批次、${importReviewCount} 条候选，另有 ${formalPending.length} 条历史待确认流水。它们尚未进入上方图表和可信账本。` : "新的 OCR、文件或 AI 候选会先出现在这里，只有确认后才计入账本。"}</p></div>{importBatches > 0 && <button type="button" onClick={onOpenImports} className="btn-secondary shrink-0 justify-center border-[var(--color-border-strong)] bg-white px-5 py-2.5 text-[var(--color-primary-dark)]">继续核对 →</button>}</div>{formalPending.length > 0 && <div className="mt-3 divide-y divide-[var(--color-border-light)] border-t border-[var(--color-border-light)]">{formalPending.slice(0, 4).map((item) => <button key={item.id} type="button" onClick={() => onEdit(item)} className="flex w-full items-center justify-between gap-3 py-2.5 text-left hover:bg-[var(--color-bg-subtle)]"><span className="min-w-0"><strong className="block truncate text-sm">{item.merchant || item.category_name || directionMeta[item.direction].label}</strong><span className="mt-1 block text-xs text-[var(--color-text-muted)]">{item.transaction_date} · 点击确认或修正</span></span><span className="shrink-0 text-sm font-semibold">{formatCny(item.amount)}</span></button>)}</div>}</section>;
 }
 
 function CashflowConversation({ month, currentLedgerRevision, onOpenTransactionReference, onContextChange }: {
