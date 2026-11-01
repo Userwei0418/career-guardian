@@ -73,10 +73,27 @@ FAILURE_POLICIES = {
         "页面与解析已经完成，但 Raw 数据库字段容量或结构不匹配；请检查 MySQL 迁移状态，不要误修采集策略。",
         True,
     ),
+    "environment": FailurePolicy(
+        "degraded", 0, 0, "fix_environment",
+        "采集运行环境缺失（如 Playwright/浏览器未安装），请修复运行环境后直接重试；渠道本身不进入冷却。",
+        True,
+    ),
     "unknown": FailurePolicy(
         "degraded", 10, 240, "manual_review", "未识别的采集异常，请查看任务明细后决定是否重试。", True
     ),
 }
+
+
+SHANGHAI_TZ = timezone(timedelta(hours=8))
+
+
+def format_beijing_time(value: datetime | None) -> str:
+    """Naive UTC (DB convention) or aware datetime -> 'YYYY-MM-DD HH:MM（北京时间）'."""
+    if value is None:
+        return ""
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(SHANGHAI_TZ).strftime("%Y-%m-%d %H:%M") + "（北京时间）"
 
 
 def _utcnow() -> datetime:
@@ -85,6 +102,19 @@ def _utcnow() -> datetime:
 
 def classify_failure(error_type: str | None, message: str | None) -> str:
     text = f"{error_type or ''} {message or ''}".lower()
+    if any(
+        marker in text
+        for marker in (
+            "playwright install",
+            "playwright 未安装",
+            "playwright not installed",
+            "executable doesn't exist",
+            "no module named 'playwright'",
+            "no module named playwright",
+            "host system is missing dependencies",
+        )
+    ):
+        return "environment"
     if any(
         marker in text
         for marker in (
@@ -145,7 +175,7 @@ def assert_source_runnable(session: Session, source: DataSource) -> None:
         raise SourcePolicyError(state.recovery_recommendation or "渠道当前已阻断，需人工处理")
     if state.next_retry_at is not None and state.next_retry_at > now:
         raise SourcePolicyError(
-            f"渠道正在冷却，最早可于 {state.next_retry_at.isoformat(sep=' ', timespec='minutes')} 重试"
+            f"渠道正在冷却，最早可于 {format_beijing_time(state.next_retry_at)} 重试"
         )
 
 

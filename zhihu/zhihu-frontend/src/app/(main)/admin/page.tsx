@@ -1256,7 +1256,11 @@ function NumberSetting({ label, help, value, min, max, suffix, onChange }: { lab
 
 function formatDateTime(value: string | null) {
   if (!value) return "尚未运行";
-  return new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  // market-data stores naive UTC; treat strings without an offset as UTC, show Asia/Shanghai.
+  const iso = /[zZ]|[+-]\d{2}:?\d{2}$/.test(value) ? value : `${value.replace(" ", "T")}Z`;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return value;
+  return `${new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Shanghai" }).format(date)}（北京时间）`;
 }
 
 const validationReasonLabels: Record<string, string> = {

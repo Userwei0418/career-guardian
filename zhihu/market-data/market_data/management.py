@@ -43,6 +43,7 @@ from market_data.services.registry import definition_from_model, load_source_reg
 from market_data.services.raw_promotion import map_raw_record, promote_task_records
 from market_data.services.raw_processing import BackendSemanticNormalizer, SemanticNormalizer
 from market_data.services.resilience import (
+    format_beijing_time,
     classify_failure,
     clear_source_recovery_after_repair,
     record_collection_outcome,
@@ -985,7 +986,7 @@ class MarketAdminRuntime:
                     if operational and operational.health_status == "blocked":
                         blocked_reason = operational.recovery_recommendation or "渠道已阻断"
                     elif operational and operational.next_retry_at and operational.next_retry_at > now:
-                        blocked_reason = f"渠道冷却至 {operational.next_retry_at:%Y/%m/%d %H:%M}"
+                        blocked_reason = f"渠道冷却至 {format_beijing_time(operational.next_retry_at)}"
                 company = companies.get(source.company_id)
                 template = templates.get(source.template_id)
                 result.append(
@@ -1160,7 +1161,7 @@ class MarketAdminRuntime:
                     if operational and operational.health_status == "blocked":
                         blocked_reason = operational.recovery_recommendation or "渠道已阻断"
                     elif operational and operational.next_retry_at and operational.next_retry_at > now:
-                        blocked_reason = f"渠道冷却至 {operational.next_retry_at:%Y/%m/%d %H:%M}"
+                        blocked_reason = f"渠道冷却至 {format_beijing_time(operational.next_retry_at)}"
                 grouped.setdefault(source.company_id, []).append(
                     DataSourceAdminView(
                         code=source.code,
