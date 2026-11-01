@@ -23,7 +23,11 @@ export interface OfferData {
   work_location: OfferFieldData;
   working_hours: OfferFieldData;
   start_date: OfferFieldData;
+  employment_type: OfferFieldData;
 }
+
+/** Extraction payload: OfferData plus the reply deadline, which lives outside offerData. */
+export type ExtractedOfferData = OfferData & { response_deadline?: OfferFieldData };
 
 export interface SavedOfferData {
   id: number;
@@ -48,6 +52,7 @@ export interface SavedOfferData {
   work_location: string | null;
   working_hours: string | null;
   start_date: string | null;
+  employment_type?: string | null;
 }
 
 const emptyField = (): OfferFieldData => ({ value: null, confidence: 1.0, evidence_text: null });
@@ -67,6 +72,7 @@ const emptyOffer = (): OfferData => ({
   work_location: emptyField(),
   working_hours: emptyField(),
   start_date: emptyField(),
+  employment_type: emptyField(),
 });
 
 interface OfferState {
@@ -80,6 +86,7 @@ interface OfferState {
   sourceAttachmentId: number | null;
   offerKind: "verbal" | "written";
   responseDeadline: string | null;
+  extractionNotice: string | null;
   preferences: {
     priorities: string[];
     current_city: string;
@@ -90,7 +97,7 @@ interface OfferState {
   setStep: (step: number) => void;
   setOfferData: (data: Partial<OfferData>) => void;
   updateField: (field: keyof OfferData, value: string | null, confidence?: number) => void;
-  setExtractionResult: (fields: OfferData, confidence: number) => void;
+  setExtractionResult: (fields: ExtractedOfferData, confidence: number, notice?: string | null) => void;
   setCaseId: (id: number) => void;
   setOfferId: (id: number) => void;
   setOfferName: (name: string | null) => void;
@@ -130,6 +137,7 @@ function offerPayload(state: Pick<OfferState, "offerData" | "offerName" | "jobTa
     work_location: offerData.work_location?.value || null,
     working_hours: offerData.working_hours?.value || null,
     start_date: offerData.start_date?.value || null,
+    employment_type: offerData.employment_type?.value || null,
   };
 }
 
@@ -144,6 +152,7 @@ export const useOfferStore = create<OfferState>()(persist((set, get) => ({
   sourceAttachmentId: null,
   offerKind: "written",
   responseDeadline: null,
+  extractionNotice: null,
   preferences: {
     priorities: [],
     current_city: "",
@@ -161,8 +170,16 @@ export const useOfferStore = create<OfferState>()(persist((set, get) => ({
         [field]: { value, confidence, evidence_text: null },
       },
     })),
-  setExtractionResult: (fields, confidence) =>
-    set({ offerData: fields, overallConfidence: confidence }),
+  setExtractionResult: (fields, confidence, notice = null) => {
+    const { response_deadline: deadline, ...rest } = fields;
+    const deadlineValue = deadline?.value ? deadline.value.replace(" ", "T").slice(0, 16) : null;
+    set((state) => ({
+      offerData: { ...emptyOffer(), ...rest },
+      overallConfidence: confidence,
+      extractionNotice: notice,
+      responseDeadline: deadlineValue && !Number.isNaN(Date.parse(deadlineValue)) ? deadlineValue : state.responseDeadline,
+    }));
+  },
   setCaseId: (id) => set({ caseId: id }),
   setOfferId: (id) => set({ offerId: id }),
   setOfferName: (name) => set({ offerName: name }),
@@ -181,6 +198,7 @@ export const useOfferStore = create<OfferState>()(persist((set, get) => ({
     sourceAttachmentId: null,
     offerKind: "written",
     responseDeadline: null,
+    extractionNotice: null,
     preferences: { priorities: [], current_city: "", monthly_budget: null, savings_goal: null },
   }),
   setPreferences: (prefs) =>
@@ -217,6 +235,7 @@ export const useOfferStore = create<OfferState>()(persist((set, get) => ({
       sourceAttachmentId: offer.source_attachment_id,
       offerKind: offer.offer_kind,
       responseDeadline: offer.response_deadline ? offer.response_deadline.slice(0, 16) : null,
+      extractionNotice: null,
     });
   },
   updateSavedOffer: async (offerId) => {
@@ -249,6 +268,7 @@ export const useOfferStore = create<OfferState>()(persist((set, get) => ({
     sourceAttachmentId: state.sourceAttachmentId,
     offerKind: state.offerKind,
     responseDeadline: state.responseDeadline,
+    extractionNotice: state.extractionNotice,
     preferences: state.preferences,
   }),
 }));

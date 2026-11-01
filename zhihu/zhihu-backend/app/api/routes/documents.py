@@ -9,7 +9,7 @@ from app.models.career_case import CareerCase
 from app.models.offer import Offer
 from app.services.document_service import validate_upload, extract_text
 from app.services.personal_attachment_service import save_personal_attachment
-from app.services.assistant_service import extract_offer_fields, build_mock_offer
+from app.services.assistant_service import extract_offer_fields, build_mock_offer, offer_text_truncation
 from app.schemas.offer import OfferExtractedFields
 
 router = APIRouter()
@@ -71,6 +71,7 @@ async def upload_and_extract_offer(
         "fields": fields.model_dump(),
         "overall_confidence": round(overall_confidence, 3),
         "attachment": {"id": attachment.id, "version_number": attachment.version_number},
+        **offer_text_truncation(result.raw_text),
     }
 
 
@@ -98,6 +99,7 @@ def paste_and_extract_offer(
         "status": "ok",
         "fields": fields.model_dump(),
         "overall_confidence": round(overall_confidence, 3),
+        **offer_text_truncation(text),
     }
 
 

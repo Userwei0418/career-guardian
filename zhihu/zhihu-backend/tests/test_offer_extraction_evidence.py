@@ -17,3 +17,13 @@ def test_hallucinated_evidence_is_downgraded():
 def test_prompt_no_longer_assumes_12_months():
     assert "monthly_salary=25000" not in OFFER_EXTRACTION_PROMPT
     assert "不要默认按 12 个月折算" in OFFER_EXTRACTION_PROMPT
+
+
+def test_truncation_notice_and_new_fields():
+    from app.schemas.offer import OfferExtractedFields
+    from app.services.assistant_service import offer_text_truncation
+    assert offer_text_truncation("短文本" * 10)["truncated"] is False
+    info = offer_text_truncation("字" * 6000)
+    assert info["truncated"] and "6,000" in info["truncation_notice"]
+    assert {"response_deadline", "employment_type"} <= set(OfferExtractedFields.model_fields)
+    assert "response_deadline" in OFFER_EXTRACTION_PROMPT and "employment_type" in OFFER_EXTRACTION_PROMPT

@@ -26,7 +26,7 @@ export default function OfferNewPage() {
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const data = await api.upload<{ status: string; fields: OfferData; overall_confidence: number; notice?: string; attachment?: { id: number } }>(
+      const data = await api.upload<{ status: string; fields: OfferData; overall_confidence: number; notice?: string; attachment?: { id: number }; truncation_notice?: string | null }>(
 "/documents/upload-offer",
         formData,
       );
@@ -38,7 +38,7 @@ export default function OfferNewPage() {
       startNewDraft(targetIdReady ? routeTargetId : null);
       if (targetIdReady && routeTargetId) setJobTargetId(routeTargetId);
       setSourceAttachmentId(data.attachment?.id ?? null);
-      setExtractionResult(data.fields as OfferData, data.overall_confidence);
+      setExtractionResult(data.fields as OfferData, data.overall_confidence, data.truncation_notice ?? null);
       setStep(2);
       router.push("/offer/confirm");
     } catch {
@@ -89,14 +89,14 @@ export default function OfferNewPage() {
     setLoading(true);
     setError("");
     try {
-      const data = await api.post<{ status: string; fields: OfferData; overall_confidence: number }>(
+      const data = await api.post<{ status: string; fields: OfferData; overall_confidence: number; truncation_notice?: string | null }>(
 "/documents/paste-offer",
         { text: pasteText }
       );
       startNewDraft(targetIdReady ? routeTargetId : null);
       if (targetIdReady && routeTargetId) setJobTargetId(routeTargetId);
       setSourceAttachmentId(null);
-      setExtractionResult(data.fields, data.overall_confidence);
+      setExtractionResult(data.fields, data.overall_confidence, data.truncation_notice ?? null);
       setStep(2);
       router.push("/offer/confirm");
     } catch {
@@ -196,6 +196,9 @@ export default function OfferNewPage() {
               className="mt-2 h-52 w-full resize-none rounded-[10px] border border-[var(--color-border)] bg-white p-4 text-sm leading-6 outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-selected)]"
             />
             </label>
+            <p className={`mt-1 text-xs ${pasteText.trim().length > 5000 ? "text-[var(--color-danger)]" : "text-[var(--color-text-muted)]"}`}>
+              {pasteText.trim().length.toLocaleString("zh-CN")} / 5,000 字{pasteText.trim().length > 5000 ? " · 超出部分不会被识别，建议只粘贴含薪资和条件的段落；继续识别后请对照原文核对" : ""}
+            </p>
             <button
               type="button"
               onClick={handlePaste}

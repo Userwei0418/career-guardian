@@ -76,6 +76,7 @@ class OfferAnalysisSnapshotCreate(BaseModel):
     living_cost: Optional[float] = Field(default=None, ge=0, le=200000)
     variable_realization: float = Field(default=0.7, ge=0, le=1)
     extra_salary_months_realization: float = Field(default=1, ge=0, le=1)
+    probation_rate_assumption: Optional[float] = Field(default=None, ge=0, le=1)
 
 
 class OfferAnalysisSnapshotResponse(BaseModel):

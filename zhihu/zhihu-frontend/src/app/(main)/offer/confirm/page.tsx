@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import StepProgress from "@/components/ui/StepProgress";
+import { Segmented } from "@/components/ui/SubNav";
 import { useRouteEntityId } from "@/hooks/useRouteEntityId";
 import { SavedOfferData, useOfferStore } from "@/stores/offer";
 import { api } from "@/lib/api";
@@ -22,6 +23,7 @@ const fieldGroups = [
       { key: "job_title", label: "岗位名称", type: "text" },
       { key: "city", label: "工作城市", type: "text" },
       { key: "start_date", label: "入职日期", type: "text" },
+      { key: "employment_type", label: "用工形式（全职/实习/派遣/外包）", type: "text" },
     ],
   },
   {
@@ -55,7 +57,7 @@ export default function OfferConfirmPage() {
   const {
     offerData, updateField, setStep, createCaseAndOffer, offerName, setOfferName,
     jobTargetId, setJobTargetId, offerKind, setOfferKind, responseDeadline, setResponseDeadline,
-    hydrateSavedOffer, updateSavedOffer,
+    hydrateSavedOffer, updateSavedOffer, extractionNotice,
   } = useOfferStore();
   const { id: editingOfferId, ready: routeReady } = useRouteEntityId("offerId", null);
   const [targets, setTargets] = useState<JobTargetSummary[]>([]);
@@ -64,6 +66,7 @@ export default function OfferConfirmPage() {
   const [loadedOfferId, setLoadedOfferId] = useState<number | null>(null);
   const [recordReadFailed, setRecordReadFailed] = useState(false);
   const [error, setError] = useState("");
+  const [confirmTab, setConfirmTab] = useState<string>("offer");
 
   useEffect(() => {
     let active = true;
@@ -144,8 +147,10 @@ export default function OfferConfirmPage() {
           <div className={`rounded-[10px] px-4 py-3 ${reviewCount ? "bg-[var(--color-bg-warm)]" : "bg-[var(--color-bg-warm)]"}`}><p className={`text-2xl font-semibold ${reviewCount ? "text-[var(--color-primary-dark)]" : "text-[var(--color-text)]"}`}>{reviewCount}</p><p className="mt-0.5 text-xs text-[var(--color-text-muted)]">建议核对</p></div>
         </div>
       </header>
+      {extractionNotice && !editingOfferId && <div role="alert" className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-bg-warm)] px-4 py-3 text-sm leading-6 text-[var(--color-primary-dark)]"><strong className="font-semibold">原文过长，只识别了一部分：</strong>{extractionNotice}</div>}
 
-      <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
+      <Segmented label="核对分组" value={confirmTab} onChange={setConfirmTab} options={[{ key: "offer", label: "这份 Offer" }, ...fieldGroups.map((group) => { const pending = group.fields.filter(({ key }) => { const field = offerData[key as keyof typeof offerData]; return field.confidence < CONFIDENCE_THRESHOLD || field.value === null || field.value === ""; }).length; return { key: group.title, label: pending ? `${group.title} · ${pending} 待核对` : group.title }; })]} />
+      {confirmTab === "offer" && <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5">
         <div className="mb-5">
           
           <h2 className="text-base mt-1 font-semibold">这份 Offer</h2>
@@ -176,13 +181,13 @@ export default function OfferConfirmPage() {
             <input type="datetime-local" value={responseDeadline ?? ""} onChange={(event) => setResponseDeadline(event.target.value || null)} className="mt-2 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-3 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-selected)]" />
           </label>
         </div>
-      </section>
+      </section>}
 
       <div className="space-y-4">
-        {fieldGroups.map((group) => (
-          <section key={group.title} className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
-            <div className="mb-5"><h2 className="text-base mt-1 font-semibold">{group.title}</h2></div>
-            <div className="grid gap-4 md:grid-cols-2">
+        {fieldGroups.filter((group) => group.title === confirmTab).map((group) => (
+          <section key={group.title} className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5">
+            <div className="mb-4"><h2 className="text-base mt-1 font-semibold">{group.title}</h2></div>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {group.fields.map(({ key, label, type }) => {
                 const field = offerData[key as keyof typeof offerData];
                 const isLowConfidence = field.confidence < CONFIDENCE_THRESHOLD;

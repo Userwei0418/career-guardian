@@ -28,6 +28,8 @@ class OfferExtractedFields(BaseModel):
     work_location: OfferField = OfferField()
     working_hours: OfferField = OfferField()
     start_date: OfferField = OfferField()
+    response_deadline: OfferField = OfferField()
+    employment_type: OfferField = OfferField()
 
 
 class OfferCreateRequest(BaseModel):

@@ -18,6 +18,16 @@ const MODULES: Record<string, { label: string; items: Item[] }> = {
       { key: "/offer/compare", label: "比较 Offer" },
     ],
   },
+  income: {
+    label: "收支导航",
+    items: [
+      { key: "/income", label: "收支总览" },
+      { key: "/income/ledger", label: "流水账本" },
+      { key: "/income/tools", label: "预算与订阅" },
+      { key: "/payslip", label: "工资条核对" },
+      { key: "/salary", label: "到手收入计算", carry: "offerId" },
+    ],
+  },
   rights: {
     label: "权益导航",
     items: [
@@ -37,7 +47,10 @@ function Inner({ module, children }: { module: keyof typeof MODULES; children: R
     const value = item.carry ? params.get(item.carry) || (item.alt ? params.get(item.alt) : null) : null;
     return { key: item.key, label: item.label, href: value ? `${item.key}?${item.carry}=${value}` : item.key };
   });
-  const active = config.items.find((item) => path === item.key || path.startsWith(`${item.key}/`))?.key || config.items[0].key;
+  // Longest matching key wins, so /income/ledger is not shadowed by /income.
+  const active = config.items
+    .filter((item) => path === item.key || path.startsWith(`${item.key}/`))
+    .sort((a, b) => b.key.length - a.key.length)[0]?.key || config.items[0].key;
   return <SubNav label={config.label} items={items} active={active}>{children}</SubNav>;
 }
 

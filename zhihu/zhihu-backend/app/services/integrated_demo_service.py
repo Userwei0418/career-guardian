@@ -7,7 +7,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.models.career_case import CareerCase
-from app.models.career_event import ActionItem, CareerEvent, DecisionRecord, Evidence, GuardianFinding, Outcome
+from app.models.career_event import ActionItem, CareerEvent, Evidence, GuardianFinding, Outcome
 from app.models.contract import Contract
 from app.models.offer import Offer
 from app.models.payslip import Payslip
@@ -160,9 +160,8 @@ def create_integrated_demo_journey(db: Session, user: User) -> dict:
         extraction_confidence=1,
         **offer_data,
     )
-    # Keep the offer status consistent with the seeded "accepted" decision and outcome below;
-    # otherwise /decision shows "正在考虑" next to "Offer 已接受".
-    offer.decision_status = "accepted"
+    # The demo offer stays in "evaluating" so the 正在考虑 flow is visible; no decision or
+    # acceptance outcome is seeded (they previously contradicted the offer status).
     db.add(offer)
     db.flush()
     offer_evidence = Evidence(
@@ -208,17 +207,6 @@ def create_integrated_demo_journey(db: Session, user: User) -> dict:
                 requires_confirmation=True,
                 confirmed_at=now,
                 completed_at=now,
-            ),
-            DecisionRecord(
-                event_id=decision.id,
-                decision_type="offer_choice",
-                choice="accepted",
-                rationale="条件确认后接受 Offer：薪资位于脱敏市场样本 P50 附近，已向 HR 确认绩效口径。",
-            ),
-            Outcome(
-                event_id=decision.id,
-                outcome_type="offer_accepted",
-                result="Offer 已接受，进入合同检查。",
             ),
         ]
     )

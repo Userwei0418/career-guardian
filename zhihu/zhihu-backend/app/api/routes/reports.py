@@ -126,6 +126,7 @@ def get_offer_report(
     living_cost: Optional[float] = Query(default=None, ge=0, le=200000),
     variable_realization: float = Query(default=0.7, ge=0, le=1),
     extra_salary_months_realization: float = Query(default=1, ge=0, le=1),
+    probation_rate_assumption: Optional[float] = Query(default=None, ge=0, le=1),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     market_client: MarketInsightClient = Depends(get_market_client),
@@ -167,6 +168,7 @@ def get_offer_report(
         living_cost=living_cost,
         variable_realization=variable_realization,
         extra_salary_months_realization=extra_salary_months_realization,
+        probation_rate_assumption=probation_rate_assumption,
         confirmed_fact_keys=confirmed_fact_keys,
         confirmation_count=len(confirmations),
     )
@@ -265,6 +267,7 @@ def save_offer_analysis_snapshot(
         living_cost=data.living_cost,
         variable_realization=data.variable_realization,
         extra_salary_months_realization=data.extra_salary_months_realization,
+        probation_rate_assumption=data.probation_rate_assumption,
         user=user,
         db=db,
         market_client=market_client,

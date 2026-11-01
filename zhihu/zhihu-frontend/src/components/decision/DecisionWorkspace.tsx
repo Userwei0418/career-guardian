@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import KnowledgePreview from "@/components/knowledge/KnowledgePreview";
+import { DataTable } from "@/components/ui/DataTable";
 import { api } from "@/lib/api";
-import { withBasePath } from "@/lib/basePath";
 
 interface OfferArchive {
   id: number;
@@ -447,6 +448,7 @@ function DecisionToolkitWheel({ options }: { options: DecisionToolkitOption[] })
 }
 
 export default function DecisionWorkspace() {
+  const router = useRouter();
   const [decisionTab, setDecisionTab] = useState<"offers" | "tools">("offers");
   const [offers, setOffers] = useState<OfferArchive[]>([]);
   const [salaryCalculations, setSalaryCalculations] = useState<LinkedSalaryCalculation[]>([]);
@@ -756,82 +758,25 @@ export default function DecisionWorkspace() {
     return Array.from(new Set(signals));
   }, [activeOffers.length, focusFacts, focusOffer?.response_deadline]);
 
-  const offerCard = (offer: OfferArchive) => {
-    const status = statusMeta[offer.decision_status];
-    const deadline = deadlineLabel(offer.response_deadline);
-    const facts = factsByOffer[offer.id];
-    const issue = primaryIssue(facts);
-    const latestDecision = decisionHistory[offer.id]?.[0];
-    const outcomes = outcomesByOffer[offer.id] || [];
-    const attention = attentionByOffer[offer.id];
-    const recordedCount = recordedFactCount(facts);
-    const incomeBlocked = hasIncomeBlocker(facts);
-    const salaryCalculation = salaryCalculationByOffer.get(offer.id) ?? null;
-    const annualBase = offer.salary_months != null && (offer.fixed_salary ?? offer.monthly_salary) != null
-      ? Number(offer.fixed_salary ?? offer.monthly_salary) * offer.salary_months
-      : null;
-    return (
-      <article id={`offer-${offer.id}`} key={offer.id} className="scroll-mt-24 rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 md:p-7">
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`rounded-[6px] px-2.5 py-1 text-xs ${status.className}`}>{status.label}</span>
-              <span className="rounded-[6px] bg-[var(--color-bg-warm)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)]">{offer.offer_kind === "written" ? "书面 Offer" : "口头意向"}</span>
-              {facts?.conflict_count ? <span className="rounded-[6px] bg-[var(--color-danger-light)] px-2.5 py-1 text-xs text-[var(--color-danger)]">{facts.conflict_count} 项冲突</span> : null}
-              {attention?.is_overdue && <span className="rounded-[6px] bg-[var(--color-danger-light)] px-2.5 py-1 text-xs text-[var(--color-danger)]">{attention.overdue_count} 项已到期</span>}
-              {!attention?.is_overdue && attention?.next_kind === "review" && <span className="rounded-[6px] bg-[var(--color-bg-subtle)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)]">已设置复盘时间</span>}
-            </div>
-            <h3 className="text-[15px] mt-3 font-semibold">{offerLabel(offer)}</h3>
-            <p className="mt-1 text-sm text-[var(--color-primary-dark)]">{offer.company_name || "公司待确认"} · {offer.job_title || "岗位待确认"} · {offer.city || "城市待确认"}</p>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Link href={`/offer/report?offerId=${offer.id}`} className="btn-secondary px-4 py-2 text-sm">{issue ? "继续核对" : "查看判断结果"}</Link>
-            <button type="button" onClick={(event) => void openDecision(offer, event.currentTarget)} className="rounded-[10px] px-4 py-2 text-sm font-medium text-[var(--color-primary-dark)] transition hover:bg-[var(--color-bg-warm)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]">{latestDecision ? "更新我的决定" : issue ? "我已想清楚，记录决定" : "记录我的决定"}</button>
-          </div>
-        </div>
 
-        {attention?.is_urgent && <div className={`mt-5 rounded-[10px] border p-4 ${attention.is_overdue ? "border-[var(--color-danger)]/30 bg-[var(--color-danger-light)]" : "border-[var(--color-border-strong)] bg-[var(--color-bg-warm)]"}`}><p className={`text-xs font-semibold ${attention.is_overdue ? "text-[var(--color-danger)]" : "text-[var(--color-primary-dark)]"}`}>{attention.is_overdue ? "时间已到" : "时间临近"}</p><p className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">{attention.primary_message}</p><Link href={attention.primary_href} className="mt-2 inline-flex text-sm font-medium text-[var(--color-primary-dark)] hover:underline">现在处理 →</Link></div>}
-
-        <div className="mt-5 grid gap-3 border-t border-[var(--color-border-light)] pt-5 sm:grid-cols-4">
-          <div><p className="text-xs text-[var(--color-text-muted)]">Offer 中记录的月薪</p><p className="mt-1 font-semibold">{currency(offer.monthly_salary)}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">记录值不等于已确认</p></div>
-          <div><p className="text-xs text-[var(--color-text-muted)]">目前能看到多少</p><p className="mt-1 font-semibold">{facts ? `${recordedCount}/${facts.total_count} 条已有记录` : "正在读取"}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">{facts ? `${facts.confirmed_count} 条已确认 · ${facts.unknown_count} 条待补` : "不拿默认值补空"}</p></div>
-          <div><p className="text-xs text-[var(--color-text-muted)]">完成核对后会得到</p><p className="mt-1 font-semibold">{incomeBlocked ? "真实收入测算" : annualBase == null ? "收入情景与底线判断" : `${currency(annualBase)} 固定年收入`}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">{incomeBlocked ? "当前有薪资口径冲突，暂不计算" : factReadinessLabel(facts)}</p></div>
-          <div><p className="text-xs text-[var(--color-text-muted)]">最晚回复</p><p className={`mt-1 text-sm font-medium ${deadline.urgent ? "text-[var(--color-primary-dark)]" : ""}`}>{deadline.text}</p></div>
-        </div>
-
-        {salaryCalculation && <Link href={`/salary?offerId=${offer.id}`} className="mt-4 flex flex-col justify-between gap-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 transition hover:border-[var(--color-border)] sm:flex-row sm:items-center"><div><p className="text-xs font-semibold text-[var(--color-text-secondary)]">已保存精细到手核算 · {salaryCalculation.name || "未命名记录"}</p><p className="mt-1 text-xs leading-5 text-[var(--color-text-secondary)]">月到手 {currency(salaryCalculation.result_take_home)} · 月结余 {currency(salaryCalculation.result_monthly_savings)} · 储蓄率 {salaryCalculation.result_savings_rate == null ? "待确认" : `${Math.round(salaryCalculation.result_savings_rate)}%`}</p><p className="mt-1 text-xs text-[var(--color-text-secondary)]">{salaryCalculation.created_at ? new Date(salaryCalculation.created_at).toLocaleString("zh-CN") : "保存时间待确认"} · 保存快照不会随当前输入静默变化</p></div><span className="shrink-0 text-sm font-medium text-[var(--color-text-secondary)]">继续核算 →</span></Link>}
-
-        {latestDecision && <details className="group mt-4 rounded-[10px] bg-[var(--color-bg-warm)]"><summary className="flex cursor-pointer list-none items-start justify-between gap-4 px-4 py-3"><div><p className="text-xs font-semibold text-[var(--color-text-secondary)]">最近决定 · {decisionChoiceMeta[latestDecision.choice].label}</p><p className="mt-1 line-clamp-2 text-sm leading-6 text-[var(--color-text-secondary)]">{latestDecision.rationale || "未记录理由"}</p></div><div className="shrink-0 text-right"><time className="text-xs text-[var(--color-text-muted)]">{new Date(latestDecision.decided_at).toLocaleString("zh-CN")}</time><span className="mt-1 block text-xs text-[var(--color-primary-dark)]"><span className="group-open:hidden">回看依据</span><span className="hidden group-open:inline">收起</span></span></div></summary><div className="space-y-3 border-t border-white p-4">{decisionHistory[offer.id].map((record) => { const snapshot = record.preflight_snapshot; const offerSnapshot = snapshot?.offer_snapshot; const preferenceSnapshot = snapshot?.preference_snapshot; const analysisContext = snapshot?.analysis_context; return <article key={record.id} className=""><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm font-semibold">{decisionChoiceMeta[record.choice].label}</span><time className="text-xs text-[var(--color-text-muted)]">{new Date(record.decided_at).toLocaleString("zh-CN")}</time></div><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">{record.rationale || "未记录理由"}</p>{offerSnapshot && <div className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4"><div><p className="text-[var(--color-text-muted)]">公司/岗位</p><p className="mt-1 font-medium">{offerSnapshot.company_name || "待确认"} · {offerSnapshot.job_title || "待确认"}</p></div><div><p className="text-[var(--color-text-muted)]">当时月薪</p><p className="mt-1 font-medium">{currency(offerSnapshot.monthly_salary ?? null)}</p></div><div><p className="text-[var(--color-text-muted)]">年薪月数</p><p className="mt-1 font-medium">{offerSnapshot.salary_months == null ? "待确认" : `${offerSnapshot.salary_months} 薪`}</p></div><div><p className="text-[var(--color-text-muted)]">现实底线</p><p className="mt-1 font-medium">{preferenceSnapshot?.monthly_budget == null ? "未记录必要支出" : `必要支出 ${currency(preferenceSnapshot.monthly_budget)}`}</p></div></div>}{analysisContext && <div className="mt-3 text-xs"><p className="font-semibold text-[var(--color-text-secondary)]">当时页面使用的分析上下文</p><p className="mt-1 leading-5 text-[var(--color-text-secondary)]">生活支出 {analysisContext.living_cost == null ? "待确认" : currency(analysisContext.living_cost)}（{analysisContext.living_cost_source || "来源未记录"}）· 浮动兑现 {analysisContext.variable_realization == null ? "待确认" : `${Math.round(analysisContext.variable_realization * 100)}%`} · 额外薪资月数兑现 {analysisContext.extra_salary_months_realization == null ? "待确认" : `${Math.round(analysisContext.extra_salary_months_realization * 100)}%`}</p><p className="mt-1 leading-5 text-[var(--color-text-secondary)]">市场：{analysisContext.market_description || "当时没有可用市场结论"}{analysisContext.market_sample_size == null ? "" :` · 样本 ${analysisContext.market_sample_size}`}{analysisContext.market_quality_grade ?` · 质量 ${analysisContext.market_quality_grade}` : ""}</p></div>}<div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-2.5 py-1">事实版本 {record.offer_revision_id ? `#${record.offer_revision_id}` : "旧记录未绑定"}</span>{snapshot && <span className="rounded-[6px] bg-[var(--color-bg-warm)] px-2.5 py-1">当时未知 {snapshot.unknown_items.length} 项</span>}{snapshot?.blocking_issues.length ? <span className="rounded-[6px] bg-[var(--color-danger-light)] px-2.5 py-1 text-[var(--color-danger)]">阻断 {snapshot.blocking_issues.length} 项</span> : null}{record.acknowledged_unknowns && <span className="rounded-[6px] bg-[var(--color-bg-warm)] px-2.5 py-1 text-[var(--color-primary-dark)]">已知情确认</span>}{preferenceSnapshot?.priorities?.map((priority, index) => <span key={`${record.id}-${priority}`} className="rounded-[6px] bg-[var(--color-bg-subtle)] px-2.5 py-1 text-[var(--color-text-secondary)]">{index + 1}. {snapshotPriorityLabel[priority] || priority}</span>)}</div>{snapshot && (snapshot.blocking_issues.length > 0 || snapshot.unknown_items.length > 0) && <div className="mt-3 border-t border-[var(--color-border-light)] pt-3"><p className="text-xs font-medium text-[var(--color-text-muted)]">当时仍未解决</p><p className="mt-1 text-xs leading-5 text-[var(--color-text-secondary)]">{[...snapshot.blocking_issues.map((item) => item.title), ...snapshot.unknown_items.map((item) => item.label)].slice(0, 8).join("、")}</p></div>}{snapshot && !offerSnapshot && <p className="mt-3 text-xs text-[var(--color-text-muted)]">这是一条旧决定记录，当时未保存完整 Offer 和个人偏好快照。</p>}</article>; })}</div></details>}
-        {outcomes.length > 0 && <div className="mt-4 rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-4"><p className="text-xs font-semibold text-[var(--color-primary-dark)]">决定之后的真实进展</p><div className="mt-3 space-y-3">{outcomes.map((outcome) => <div key={outcome.id} className="flex items-start justify-between gap-4"><div><p className="text-sm font-medium text-[var(--color-primary-dark)]">{outcome.outcome_type === "contract_recorded" ? "合同已进入核对" : outcome.outcome_type === "first_payslip_recorded" ? "首份工资已进入核对" : outcome.outcome_type === "growth_start_confirmed" ? "入职成长起点已确认" : "后续结果已记录"}</p><p className="mt-1 text-xs leading-5 text-[var(--color-primary-dark)]">{outcome.result}</p></div><time className="shrink-0 text-xs text-[var(--color-primary-dark)]">{new Date(outcome.recorded_at).toLocaleDateString("zh-CN")}</time></div>)}</div></div>}
-
-        {latestDecision?.preflight_snapshot?.decision_context && <div className="mt-4"><p className="text-xs font-semibold text-[var(--color-text-muted)]">最近决定时的现实边界</p><p className="mt-2 text-sm font-medium">不接受时：{latestDecision.preflight_snapshot.decision_context.baseline_type === "continue_search" ? "继续求职" : latestDecision.preflight_snapshot.decision_context.baseline_type === "current_job" ? "留在当前工作" : latestDecision.preflight_snapshot.decision_context.baseline_label || "未设置"}</p><p className="mt-2 text-xs leading-5 text-[var(--color-text-secondary)]">必须满足：{latestDecision.preflight_snapshot.decision_context.must_haves.join("、") || "未记录"}；红线：{latestDecision.preflight_snapshot.decision_context.red_lines.join("、") || "未记录"}；可接受取舍：{latestDecision.preflight_snapshot.decision_context.acceptable_tradeoffs.join("、") || "未记录"}</p></div>}
-
-        {latestDecision?.analysis_snapshot_id && <Link href={`/offer/report?offerId=${offer.id}&snapshotId=${latestDecision.analysis_snapshot_id}`} className="mt-4 flex items-center justify-between gap-4 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 transition hover:border-[var(--color-border)]"><div><p className="text-xs font-semibold text-[var(--color-text-secondary)]">最近决定绑定的分析 #{latestDecision.analysis_snapshot_id}</p><p className="mt-1 text-xs leading-5 text-[var(--color-text-secondary)]">回看当时的情景、市场样本和现实边界；历史结果不会静默重算。</p></div><span className="shrink-0 text-sm font-medium text-[var(--color-text-secondary)]">回看 →</span></Link>}
-
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--color-text-muted)]">
-          <Link href={`/offer/hr-questions?offerId=${offer.id}`} className="text-[var(--color-primary-dark)] hover:underline">整理 HR 问题</Link>
-          <Link href={`/salary?offerId=${offer.id}`} className="text-[var(--color-primary-dark)] hover:underline">{salaryCalculation ? "查看精细到手核算" : "精细核算到手"}</Link>
-          {offer.source_attachment_id && <a href={withBasePath(`/api/attachments/${offer.source_attachment_id}/file`)} target="_blank" rel="noreferrer" className="text-[var(--color-primary-dark)] hover:underline">查看 Offer 原件</a>}
-          {offer.career_event_id && <Link href={`/events/${offer.career_event_id}`} className="text-[var(--color-primary-dark)] hover:underline">查看完整守护事件</Link>}
-          <span>{facts?.revision_no ? `事实版本 V${facts.revision_no}` : "既有记录待重新核对"}</span>
-        </div>
-      </article>
-    );
-  };
-
-  return <div className="space-y-8 pb-12">
+  return <div className="space-y-4 pb-6">
     <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
-      <div className="grid gap-6 p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)] lg:p-8">
-        <div className="flex flex-col justify-center py-1 lg:py-3">
+      <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)] lg:p-6">
+        <div className="flex flex-col justify-center">
           <p className="text-sm font-medium text-[var(--color-primary-dark)]">决策 · Offer</p>
           <h1 className="text-2xl mt-1 max-w-3xl font-bold leading-[34px]">{loading ? "Offer 决策" : activeOffers.length > 0 ? `你有 ${activeOffers.length} 份 Offer 正在考虑。先从最影响选择的事实开始。` : "还没有录入 Offer"}</h1>
-          <p className="mt-2 max-w-2xl text-[var(--color-text-secondary)] text-sm">{activeOffers.length > 0 ? "不用现在决定去不去。我们先把原文、口头承诺和未知分开，再帮你算收入、对照底线、准备向 HR 确认的问题。" : "文件、聊天记录或电话里的口头条件都能先记下来。信息不全没关系，记录不等于接受。"}</p>
-          {!loading && <div className="mt-6 flex flex-wrap items-center gap-3">{focusOffer ? <><Link href={`/offer/report?offerId=${focusOffer.id}`} className="btn-primary">开始 3 分钟核对</Link><Link href="/offer/new" className="rounded-[10px] px-4 py-3 text-sm font-medium text-[var(--color-primary-dark)] transition hover:bg-[var(--color-bg-warm)]">录入另一份</Link>{offers.length >= 2 && <Link href="/offer/compare" className="rounded-[10px] px-4 py-3 text-sm font-medium text-[var(--color-primary-dark)] transition hover:bg-[var(--color-bg-warm)]">比较已有 Offer</Link>}</> : <Link href="/offer/new" className="btn-primary">放入第一份 Offer</Link>}</div>}
-          {!loading && focusOffer && <p className="mt-4 text-xs leading-5 text-[var(--color-text-muted)]">开始前可以准备：Offer 原文、HR 聊天记录或电话里记下的条件。手边没有完整材料也能继续。</p>}
+          <p className="mt-2 max-w-2xl text-[var(--color-text-secondary)] text-sm">{activeOffers.length > 0 ? "不用现在决定去不去。先把原文、口头承诺和未知分开，再算收入、对照底线、准备向 HR 确认的问题。" : "文件、聊天记录或电话里的口头条件都能先记下来。信息不全没关系，记录不等于接受。"}</p>
+          {!loading && <div className="mt-4 flex flex-wrap items-center gap-4">{focusOffer ? <Link href={focusActionHref} className="btn-primary">{focusTimeCritical ? "先处理时间边界" : focusTasks.length > 0 ? `开始核对 ${focusTasks.length} 个关键问题` : "查看我的判断依据"}</Link> : <Link href="/offer/new" className="btn-primary">放入第一份 Offer</Link>}{focusOffer && <Link href="/offer/new" className="text-sm font-medium text-[var(--color-primary-dark)] hover:underline">录入另一份</Link>}{offers.length >= 2 && <Link href="/offer/compare" className="text-sm font-medium text-[var(--color-primary-dark)] hover:underline">比较已有 Offer</Link>}</div>}
+          {!loading && focusOffer && <p className="mt-3 text-xs leading-5 text-[var(--color-text-muted)]">不会自动联系 HR，也不会替你作决定；已保存的 Offer 档案不会丢失。</p>}
         </div>
-        <div className="border border-[var(--color-border)] rounded-[10px] bg-[var(--color-bg-warm)] p-5 text-[var(--color-text)] md:p-6">
-          <div className="flex items-center justify-between gap-4"><p className="text-xs font-semibold text-[var(--color-text-secondary)]">这次判断怎么完成</p>{!loading && focusFacts && <span className="rounded-[6px] bg-white px-3 py-1 text-xs text-[var(--color-text-secondary)]">{focusFacts.conflict_count + focusFacts.unknown_count} 项待处理</span>}</div>
-          {loading ? <div className="mt-4 space-y-3" aria-label="正在读取决策路径"><div className="h-10 animate-pulse rounded-[10px] bg-white" /><div className="h-10 animate-pulse rounded-[10px] bg-white" /><div className="h-10 animate-pulse rounded-[10px] bg-white" /></div> : offers.length === 0 ? <div className="mt-5"><p className="text-lg font-semibold">先把收到的条件放进来</p><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">可以上传书面 Offer，也可以粘贴聊天内容或手动记录口头条件。系统会保留来源，不会把空白当成已确认。</p></div> : <ol className="mt-4 space-y-2">{decisionPath.map((step, index) => <li key={step.title} className={`flex gap-3 rounded-[10px] px-3 py-2.5 ${index === 0 ? "bg-white text-[var(--color-primary-dark)]" : "bg-white text-[var(--color-text)]"}`}><span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${index === 0 ? "bg-[var(--color-primary)] text-white" : "bg-white text-[var(--color-text-secondary)]"}`}>{index + 1}</span><span><span className="block text-sm font-semibold">{step.title}{index === 0 ?" · 现在" : ""}</span><span className={`mt-0.5 block text-xs leading-5 ${index === 0 ? "text-[var(--color-text-secondary)]" : "text-[var(--color-text-secondary)]"}`}>{step.description}</span></span></li>)}</ol>}
+        <div className="rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg-warm)] p-4 text-[var(--color-text)]">
+          {loading ? <div className="space-y-2" aria-label="正在读取决策路径"><div className="h-9 animate-pulse rounded-[10px] bg-white" /><div className="h-9 animate-pulse rounded-[10px] bg-white" /><div className="h-9 animate-pulse rounded-[10px] bg-white" /></div> : offers.length === 0 ? <div><p className="text-base font-semibold">先把收到的条件放进来</p><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">可以上传书面 Offer，也可以粘贴聊天内容或手动记录口头条件。系统会保留来源，不会把空白当成已确认。</p></div> : focusOffer && focusTasks.length > 0 ? <>
+            <div className="flex items-center justify-between gap-3"><p className="text-xs font-semibold text-[var(--color-text-secondary)]">先回答这 {focusTasks.length} 个问题 · {offerLabel(focusOffer)}</p>{focusFacts && <span className="rounded-[6px] bg-white px-2 py-0.5 text-xs text-[var(--color-text-secondary)]">{focusFacts.confirmed_count} 条已确认</span>}</div>
+            <ol className="mt-3 space-y-2">{focusTasks.map((task, index) => <li key={`${task.title}-${index}`} className="flex gap-3 rounded-[10px] bg-white px-3 py-2"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-xs font-semibold text-white">{index + 1}</span><span className="min-w-0"><span className="block text-sm font-semibold">{task.title}</span><span className="block truncate text-xs leading-5 text-[var(--color-text-secondary)]">{task.explanation}</span></span></li>)}</ol>
+          </> : <>
+            <p className="text-xs font-semibold text-[var(--color-text-secondary)]">这次判断怎么完成</p>
+            <ol className="mt-3 space-y-2">{decisionPath.map((step, index) => <li key={step.title} className="flex gap-3 rounded-[10px] bg-white px-3 py-2"><span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${index === 0 ? "bg-[var(--color-primary)] text-white" : "bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]"}`}>{index + 1}</span><span className="min-w-0"><span className="block text-sm font-semibold">{step.title}{index === 0 ? " · 现在" : ""}</span><span className="block truncate text-xs leading-5 text-[var(--color-text-secondary)]">{step.description}</span></span></li>)}</ol>
+          </>}
         </div>
       </div>
     </section>
@@ -854,26 +799,27 @@ export default function DecisionWorkspace() {
         <DecisionToolkitWheel options={toolkitOptions} />
       </section>}
 
-      {decisionTab === "offers" && focusOffer && <section className="grid overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white lg:grid-cols-[0.82fr_1.18fr]">
-        <div className={`p-6 md:p-8 ${focusTimeCritical && focusAttention?.is_overdue ? "bg-[var(--color-danger-light)]" : focusTimeCritical || focusIssue ? "bg-[var(--color-bg-warm)]" : "bg-[var(--color-primary-soft)]"}`}>
-          <p className={`text-xs font-semibold  ${focusTimeCritical && focusAttention?.is_overdue ? "text-[var(--color-danger)]" : focusTimeCritical || focusIssue ? "text-[var(--color-primary-dark)]" : "text-[var(--color-primary-dark)]"}`}>第一步 · 约 3 分钟</p>
-          <h2 className="text-base mt-3 font-semibold">{focusTimeCritical ? "先守住时间，再慢慢判断" : focusIssue ? `先把 ${offerLabel(focusOffer)} 看清楚` : "事实已经齐了，开始对照你的底线"}</h2>
-          <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">{focusIssue ? "你不需要一次弄懂整份 Offer。先回答最影响选择的几个问题，系统才会继续计算，而不是用默认值替你猜。" : "现在可以看不同收入情景、现实边界和可接受的取舍；仍然不需要立刻接受或拒绝。"}</p>
-          <div className="mt-5 rounded-[10px] bg-white p-4"><p className="text-xs font-semibold text-[var(--color-text-muted)]">完成这一步，你会得到</p><p className="mt-2 text-sm leading-6">能不能可靠计算真实收入、哪些条件可能踩到底线、接下来最值得问 HR 的问题。</p></div>
-        </div>
-        <div className="p-6 md:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold">{focusTasks.length > 0 ? `先回答这 ${focusTasks.length} 个问题` : "现在可以进入完整判断"}</p>{focusFacts && <span className="text-xs text-[var(--color-text-muted)]">已有 {recordedFactCount(focusFacts)} 条记录 · {focusFacts.confirmed_count} 条已确认</span>}</div>
-          {focusTasks.length > 0 ? <ol className="mt-4 space-y-3">{focusTasks.map((task, index) => <li key={`${task.title}-${index}`} className="flex gap-3 rounded-[10px] border border-[var(--color-border-light)] p-4"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-bg-warm)] text-xs font-semibold text-[var(--color-primary-dark)]">{index + 1}</span><span><span className="block text-sm font-semibold">{task.title}</span><span className="mt-1 block text-xs leading-5 text-[var(--color-text-secondary)]">{task.explanation}</span></span></li>)}</ol> : <div className="mt-4 rounded-[10px] bg-[var(--color-primary-soft)] p-4 text-sm leading-6 text-[var(--color-primary-dark)]">当前没有阻断问题。下一步会把收入情景、市场位置和你的现实底线放在同一页里看。</div>}
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center"><Link href={focusActionHref} className="btn-primary text-center">{focusTimeCritical ? "先处理时间边界" : focusTasks.length > 0 ? `开始核对 ${focusTasks.length} 个关键问题` : "查看我的判断依据"}</Link><Link href={`/offer/hr-questions?offerId=${focusOffer.id}`} className="rounded-[10px] px-4 py-3 text-center text-sm font-medium text-[var(--color-primary-dark)] transition hover:bg-[var(--color-bg-warm)]">先整理给 HR 的问题</Link></div>
-          <p className="mt-3 text-xs leading-5 text-[var(--color-text-muted)]">不会自动联系 HR，也不会替你作决定；你随时可以停下来，已保存的 Offer 档案不会丢失。</p>
-        </div>
-      </section>}
 
       {decisionTab === "offers" && <section>
-        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="text-base mt-1 font-semibold">正在考虑的 Offer</h2></div><span className="text-sm text-[var(--color-text-muted)]">按最近待处理时间排序</span></div>
+        <div className="mb-2 flex items-end justify-between gap-2"><h2 className="text-base font-semibold">我的 Offer</h2><span className="text-xs text-[var(--color-text-muted)]">正在考虑的在前，按最近待处理时间排序；点一行打开报告</span></div>
         {offers.length === 0 && <div className="rounded-[10px] border border-dashed border-[var(--color-border)] bg-white p-8 md:p-10"><div className="mx-auto max-w-2xl text-center"><h3 className="text-[15px] font-semibold">先放进一份你从外部收到的 Offer</h3><p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">信息不全没关系。你不需要一次弄懂所有条件，先确认会改变选择的几件事。</p><Link href="/offer/new" className="btn-primary mt-6 inline-flex">开始录入</Link></div></div>}
-        {activeOffers.length > 0 && <div className="space-y-4">{activeOffers.map(offerCard)}</div>}
-        {closedOffers.length > 0 && <details className="group mt-6 rounded-[10px] border border-[var(--color-border-light)] bg-[var(--color-bg-warm)]"><summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4"><span className="font-semibold">已经作出决定（{closedOffers.length}）</span><span className="text-sm text-[var(--color-primary-dark)]"><span className="group-open:hidden">展开</span><span className="hidden group-open:inline">收起</span></span></summary><div className="space-y-4 border-t border-white p-4">{closedOffers.map(offerCard)}</div></details>}
+        {offers.length > 0 && <DataTable<OfferArchive>
+          rows={[...activeOffers, ...closedOffers]}
+          rowKey={(offer) => offer.id}
+          onRowClick={(offer) => router.push(`/offer/report?offerId=${offer.id}`)}
+          defaultPageSize={10}
+          minWidth={880}
+          maxHeight="calc(100vh - 470px)"
+          columns={[
+            { key: "offer", header: "Offer", render: (offer) => <div className="min-w-0"><p className="font-medium">{offerLabel(offer)}</p><p className="mt-0.5 text-xs text-[var(--color-text-muted)]">{offer.company_name || "公司待确认"} · {offer.job_title || "岗位待确认"} · {offer.city || "城市待确认"} · {offer.offer_kind === "written" ? "书面" : "口头"}</p></div> },
+            { key: "status", header: "状态", width: "150px", render: (offer) => { const status = statusMeta[offer.decision_status]; const attention = attentionByOffer[offer.id]; const facts = factsByOffer[offer.id]; return <div className="flex flex-wrap gap-1"><span className={`rounded-[6px] px-2 py-0.5 text-xs ${status.className}`}>{status.label}</span>{facts?.conflict_count ? <span className="rounded-[6px] bg-[var(--color-danger-light)] px-2 py-0.5 text-xs text-[var(--color-danger)]">{facts.conflict_count} 冲突</span> : null}{attention?.is_overdue && <span className="rounded-[6px] bg-[var(--color-danger-light)] px-2 py-0.5 text-xs text-[var(--color-danger)]">已到期</span>}</div>; } },
+            { key: "salary", header: "记录月薪", align: "right", numeric: true, width: "110px", render: (offer) => currency(offer.monthly_salary) },
+            { key: "facts", header: "事实核对", width: "150px", render: (offer) => { const facts = factsByOffer[offer.id]; return facts ? <span>{facts.confirmed_count} 已确认 · {facts.unknown_count} 待补<span className="block text-xs text-[var(--color-text-muted)]">{recordedFactCount(facts)}/{facts.total_count} 条有记录</span></span> : <span className="text-[var(--color-text-muted)]">读取中</span>; } },
+            { key: "deadline", header: "最晚回复", width: "130px", render: (offer) => { const deadline = deadlineLabel(offer.response_deadline); return <span className={deadline.urgent ? "font-medium text-[var(--color-primary-dark)]" : ""}>{deadline.text}</span>; } },
+            { key: "decision", header: "决定与后续", width: "150px", render: (offer) => { const latest = decisionHistory[offer.id]?.[0]; const outcomes = outcomesByOffer[offer.id] || []; return <span className="text-xs text-[var(--color-text-secondary)]">{latest ? decisionChoiceMeta[latest.choice].label : "尚未记录"}{outcomes.length > 0 ? ` · ${outcomes.length} 项后续` : ""}</span>; } },
+            { key: "actions", header: "操作", width: "170px", render: (offer) => <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm" onClick={(event) => event.stopPropagation()}><Link href={`/salary?offerId=${offer.id}`} className="text-[var(--color-primary-dark)] hover:underline">核算到手</Link><button type="button" onClick={(event) => void openDecision(offer, event.currentTarget)} className="text-[var(--color-primary-dark)] hover:underline">{decisionHistory[offer.id]?.[0] ? "更新决定" : "记录决定"}</button></div> },
+          ]}
+        />}
       </section>}
     </>}
 

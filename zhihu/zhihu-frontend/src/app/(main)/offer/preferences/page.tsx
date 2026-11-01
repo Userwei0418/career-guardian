@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import StepProgress from "@/components/ui/StepProgress";
+import { Segmented } from "@/components/ui/SubNav";
 import { useOfferIdWithLatest } from "@/hooks/useOfferIdWithLatest";
 import { api } from "@/lib/api";
 import { useOfferStore } from "@/stores/offer";
@@ -66,6 +67,7 @@ export default function OfferPreferencesPage() {
   const router = useRouter();
   const { offerId: storedOfferId, setPreferences, setStep } = useOfferStore();
   const { id: offerId, ready: offerIdReady } = useOfferIdWithLatest(storedOfferId);
+  const [prefTab, setPrefTab] = useState<"priority" | "baseline" | "lines" | "living">("priority");
   const [selected, setSelected] = useState<string[]>([]);
   const [budget, setBudget] = useState("");
   const [savings, setSavings] = useState("");
@@ -195,7 +197,7 @@ export default function OfferPreferencesPage() {
     <div className="w-full space-y-4 pb-12">
       <StepProgress current={3} total={3} labels={["放入 Offer", "核对事实", "说清底线"]} />
 
-      <header className="grid gap-5 md:grid-cols-[1fr_18rem] md:items-center">
+      <header className="grid gap-4 md:grid-cols-[1fr_18rem] md:items-center">
         <div>
           <p className="text-xs font-semibold text-[var(--color-primary-dark)]">第 3 步，共 3 步</p>
           <h1 className="text-2xl mt-2 font-bold leading-[34px]">选择偏好与底线</h1>
@@ -204,8 +206,9 @@ export default function OfferPreferencesPage() {
         <aside className="rounded-[10px] bg-[var(--color-primary-soft)] p-4 text-sm leading-6 text-[var(--color-primary-dark)]"><p className="font-semibold text-[var(--color-primary-dark)]">决定始终由你做</p><p className="mt-1">这些内容只用于组织情景分析，不会生成一个替你选择的总分。</p></aside>
       </header>
 
+      <Segmented label="底线分组" value={prefTab} onChange={setPrefTab} options={[{ key: "priority", label: `1 优先项${selected.length ? ` · ${selected.length}` : ""}` }, { key: "baseline", label: `2 不接受时的另一条路${baselineType ? " · 已选" : ""}` }, { key: "lines", label: "3 底线与取舍" }, { key: "living", label: "4 生活成本" }]} />
       <div className="space-y-4">
-          <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
+          {prefTab === "priority" && <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
               <div><h2 className="text-base font-semibold">这一次你最想守住什么？</h2><p className="mt-1 text-sm text-[var(--color-text-secondary)]">点击顺序就是优先顺序；可以不选，也可以之后调整。</p></div>
               <span className="text-xs text-[var(--color-text-muted)]">已选 {selected.length} / 3</span>
@@ -221,9 +224,9 @@ export default function OfferPreferencesPage() {
                 </button>;
               })}
             </div>
-          </section>
+          </section>}
 
-          <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
+          {prefTab === "baseline" && <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5">
             <div className="max-w-2xl">
               
               <h2 className="text-base mt-2 font-semibold">如果不接受这份 Offer，你最现实的选择是什么？</h2>
@@ -240,18 +243,18 @@ export default function OfferPreferencesPage() {
             {baselineType === "current_job" && <div className="mt-5"><div className="grid gap-4 sm:grid-cols-3"><label className="text-sm"><span className="font-medium">当前月到手</span><div className="mt-2 flex items-center px-3"><span className="text-[var(--color-text-muted)]">¥</span><input type="number" min="0" value={baselineTakeHome} onChange={(event) => setBaselineTakeHome(event.target.value)} placeholder="未知可留空" className="w-full bg-transparent px-2 py-3 outline-none" /></div></label><label className="text-sm"><span className="font-medium">当前年度奖金</span><div className="mt-2 flex items-center px-3"><span className="text-[var(--color-text-muted)]">¥</span><input type="number" min="0" value={baselineBonus} onChange={(event) => setBaselineBonus(event.target.value)} placeholder="未知可留空" className="w-full bg-transparent px-2 py-3 outline-none" /></div></label><label className="text-sm"><span className="font-medium">当前所在城市</span><input value={baselineCity} onChange={(event) => setBaselineCity(event.target.value)} maxLength={50} placeholder="未知可留空" className="mt-2 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-3 outline-none focus:border-[var(--color-primary)]" /></label></div><label className="mt-4 block text-sm"><span className="font-medium">离开当前工作会放弃或承担什么？</span><span className="mt-1 block text-xs text-[var(--color-text-muted)]">例如奖金、股票、晋升窗口、试用期风险、通勤变化或已经积累的团队信任。</span><textarea value={baselineNotes} onChange={(event) => setBaselineNotes(event.target.value)} maxLength={2000} rows={3} placeholder="只写对这次决定真正有影响的内容" className="mt-2 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-3 leading-6 outline-none focus:border-[var(--color-primary)]" /></label></div>}
 
             {baselineType === "other" && <div className="mt-5 grid gap-4 sm:grid-cols-2"><label className="text-sm"><span className="font-medium">这个选择叫什么？</span><input value={baselineLabel} onChange={(event) => setBaselineLabel(event.target.value)} maxLength={200} placeholder="例如：准备考研、先休整两个月" className="mt-2 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-3 outline-none focus:border-[var(--color-primary)]" /></label><label className="text-sm"><span className="font-medium">它对这次决定意味着什么？</span><textarea value={baselineNotes} onChange={(event) => setBaselineNotes(event.target.value)} maxLength={2000} rows={3} placeholder="记录现实影响，不需要证明这个选择更好" className="mt-2 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-3 leading-6 outline-none focus:border-[var(--color-primary)]" /></label></div>}
-          </section>
+          </section>}
 
-          <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
+          {prefTab === "lines" && <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5">
             <div><h2 className="text-base font-semibold">把底线和愿意承担的代价分开</h2><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">每行一项，最多 5 项。红线不会被高薪或品牌“加权抵消”；没有证据支持的条件仍保持未知。</p></div>
             <div className="mt-4 grid gap-4 lg:grid-cols-3">
               <label className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-4"><span className="font-semibold text-[var(--color-primary-dark)]">必须满足</span><span className="mt-1 block text-xs leading-5 text-[var(--color-primary-dark)]">少了它，这份 Offer 就不满足当前最低条件。</span><textarea value={mustHaves} onChange={(event) => setMustHaves(event.target.value)} rows={3} maxLength={1000} placeholder={"例如：\n固定收入覆盖必要支出\n工作地点有书面确认"} className="mt-3 w-full rounded-[10px] border border-[var(--color-primary-selected)] bg-white px-3 py-3 text-sm leading-6 outline-none focus:border-[var(--color-primary)]" /><span className="mt-2 block text-xs text-[var(--color-primary-dark)]">{linesFromText(mustHaves).length} / 5 项</span></label>
               <label className="rounded-[10px] border border-[var(--color-danger)]/30 bg-[var(--color-danger-light)] p-4"><span className="font-semibold text-[var(--color-danger)]">不能接受的红线</span><span className="mt-1 block text-xs leading-5 text-[var(--color-danger)]">触发后先停下来确认，不把它折算成一个分数。</span><textarea value={redLines} onChange={(event) => setRedLines(event.target.value)} rows={3} maxLength={1000} placeholder={"例如：\n试用期工资低于约定\n长期强制无偿加班"} className="mt-3 w-full rounded-[10px] border border-[var(--color-danger)]/30 bg-white px-3 py-3 text-sm leading-6 outline-none focus:border-[var(--color-danger)]" /><span className="mt-2 block text-xs text-[var(--color-danger)]">{linesFromText(redLines).length} / 5 项</span></label>
               <label className="rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4"><span className="font-semibold text-[var(--color-text-secondary)]">我可以接受的取舍</span><span className="mt-1 block text-xs leading-5 text-[var(--color-text-secondary)]">不是说服自己，而是写清楚愿意换取什么。</span><textarea value={tradeoffs} onChange={(event) => setTradeoffs(event.target.value)} rows={3} maxLength={1000} placeholder={"例如：\n前半年通勤更久，换取更匹配的方向"} className="mt-3 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-3 text-sm leading-6 outline-none focus:border-[var(--color-border-strong)]" /><span className="mt-2 block text-xs text-[var(--color-text-secondary)]">{linesFromText(tradeoffs).length} / 5 项</span></label>
             </div>
-          </section>
+          </section>}
 
-          <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
+          {prefTab === "living" && <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5">
             <h2 className="text-base font-semibold">把最低可接受的生活状态说清楚</h2>
             <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">这两项会用于保守、当前和条件兑现三种情景。它们是你的个人假设，不是 Offer 事实。</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -259,7 +262,7 @@ export default function OfferPreferencesPage() {
               <label className="text-sm"><span className="font-medium">希望每月至少留下</span><span className="mt-1 block text-xs text-[var(--color-text-muted)]">储蓄、还款或照护等不能忽视的目标</span><div className="mt-2 flex items-center px-3"><span className="text-[var(--color-text-muted)]">¥</span><input type="number" min="0" inputMode="numeric" value={savings} onChange={(event) => setSavings(event.target.value)} placeholder="没有明确目标可以留空" className="w-full bg-transparent px-2 py-3 outline-none" /></div></label>
             </div>
             <p className="mt-4 text-xs leading-5 text-[var(--color-text-muted)]">暂时不清楚不会阻止分析，但页面会明确标出使用了哪种估算；不会把城市普通水平写成你的真实支出。</p>
-          </section>
+          </section>}
 
           {error && <div className="rounded-[10px] bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]" role="alert"><p>{error}</p>{readFailed && <button type="button" onClick={() => window.location.reload()} className="mt-2 font-semibold underline underline-offset-4">重新读取</button>}</div>}
 

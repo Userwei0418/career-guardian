@@ -65,6 +65,7 @@ def generate_offer_report(
     living_cost: Optional[float] = None,
     variable_realization: float = 0.7,
     extra_salary_months_realization: float = 1.0,
+    probation_rate_assumption: Optional[float] = None,
     confirmed_fact_keys: Optional[set[str]] = None,
     confirmation_count: int = 0,
 ) -> dict:
@@ -90,6 +91,7 @@ def generate_offer_report(
     if calculation_ready and fixed_monthly <= 0 and salary is not None:
         fixed_monthly = max(0, salary - variable_monthly) if variable_monthly else salary
     extra_salary_months = max(0, salary_months - 12) if salary_months is not None else 0
+    first_year_basis = _first_year_basis(offer, probation_rate_assumption)
 
     scenarios = [
         _build_income_scenario(
@@ -102,6 +104,7 @@ def generate_offer_report(
             variable_realization=0,
             extra_salary_months_realization=0,
             extra_salary_months=extra_salary_months,
+            first_year=first_year_basis,
         ),
         _build_income_scenario(
             "当前预期",
@@ -113,6 +116,7 @@ def generate_offer_report(
             variable_realization=variable_realization,
             extra_salary_months_realization=extra_salary_months_realization,
             extra_salary_months=extra_salary_months,
+            first_year=first_year_basis,
         ),
         _build_income_scenario(
             "条件兑现",
@@ -124,6 +128,7 @@ def generate_offer_report(
             variable_realization=1,
             extra_salary_months_realization=1,
             extra_salary_months=extra_salary_months,
+            first_year=first_year_basis,
         ),
     ] if calculation_ready else []
     salary_result = calculate_salary(
@@ -253,6 +258,13 @@ def generate_offer_report(
             "variable_realization": round(variable_realization, 2),
             "extra_salary_months_realization": round(extra_salary_months_realization, 2),
             "social_insurance_basis": "暂按现金月收入估算",
+            "probation_rate": first_year_basis["probation_rate"],
+            "probation_rate_source": first_year_basis["probation_rate_source"],
+            "probation_rate_label": (
+                "试用期工资比例：Offer 写明" if first_year_basis["probation_rate_source"] == "offer"
+                else "试用期工资比例：Offer 未写明，按你的假设（默认与转正同薪，可修改）"
+            ),
+            "start_month": first_year_basis["start_month"],
         },
         "scenarios": scenarios,
         "income": {
@@ -299,6 +311,7 @@ def _build_income_scenario(
     variable_realization: float,
     extra_salary_months_realization: float,
     extra_salary_months: int,
+    first_year: Optional[dict] = None,
 ) -> dict:
     result = calculate_salary(
         fixed_monthly,
@@ -319,6 +332,83 @@ def _build_income_scenario(
         "savings_rate": round(annual_savings / result.annual_take_home * 100) if result.annual_take_home > 0 else 0,
         "variable_realization": round(variable_realization, 2),
         "extra_salary_months_realization": round(extra_salary_months_realization, 2),
+        "first_year": _first_year_income(
+            result, fixed_monthly, variable_monthly, allowance_monthly, city, living_cost,
+            variable_realization=variable_realization,
+            extra_salary_months=extra_salary_months * extra_salary_months_realization,
+            basis=first_year,
+        ) if first_year else None,
+    }
+
+
+def _first_year_basis(offer: Offer, probation_rate_assumption: Optional[float]) -> dict:
+    """Inputs for the first (calendar) year: months worked, probation months and rate.
+
+    The probation rate comes from the offer only when the offer states it; otherwise it is a
+    labelled, user-editable assumption (default: same pay, i.e. no discount is invented).
+    """
+    start = offer.start_date
+    start_month = None
+    if start:
+        try:
+            start_month = int(getattr(start, "month", None) or str(start)[5:7])
+        except (TypeError, ValueError):
+            start_month = None
+    months_worked = 12 - start_month + 1 if start_month and 1 <= start_month <= 12 else 12
+    probation_months = int(offer.probation_months) if offer.probation_months is not None else 0
+    probation_months = max(0, min(probation_months, months_worked))
+    if offer.probation_salary_rate is not None:
+        rate, rate_source = float(offer.probation_salary_rate), "offer"
+    else:
+        rate = float(probation_rate_assumption) if probation_rate_assumption is not None else 1.0
+        rate_source = "assumption"
+    rate = max(0.0, min(rate, 1.0))
+    return {
+        "start_month": start_month,
+        "months_worked": months_worked,
+        "months_worked_source": "offer" if start_month else "assumption",
+        "probation_months": probation_months,
+        "probation_months_source": "offer" if offer.probation_months is not None else "assumption",
+        "probation_rate": round(rate, 2),
+        "probation_rate_source": rate_source,
+        "extra_months_proration": round(months_worked / 12, 4),
+    }
+
+
+def _first_year_income(
+    regular, fixed_monthly, variable_monthly, allowance_monthly, city, living_cost,
+    *, variable_realization: float, extra_salary_months: float, basis: dict,
+) -> dict:
+    months_worked = basis["months_worked"]
+    probation_months = basis["probation_months"]
+    rate = basis["probation_rate"]
+    regular_months = months_worked - probation_months
+    performance = variable_monthly * variable_realization
+    regular_gross = fixed_monthly + performance + allowance_monthly
+    probation_gross = (fixed_monthly + performance) * rate + allowance_monthly
+    if probation_months and rate < 1:
+        probation = calculate_salary(
+            fixed_monthly * rate, city, living_cost=living_cost,
+            performance=performance * rate, meal_subsidy=allowance_monthly, bonus_months=0,
+        )
+        probation_take_home = probation.take_home
+    else:
+        probation_take_home = regular.take_home
+    # Extra (13th+) months are paid on the regular fixed salary and prorated by months worked.
+    extra_months = extra_salary_months * basis["extra_months_proration"]
+    extra_gross = fixed_monthly * extra_months
+    regular_extra_after_tax = regular.annual_take_home - regular.take_home * 12
+    extra_take_home = regular_extra_after_tax * basis["extra_months_proration"]
+    gross = probation_gross * probation_months + regular_gross * regular_months + extra_gross
+    take_home = probation_take_home * probation_months + regular.take_home * regular_months + extra_take_home
+    return {
+        **basis,
+        "gross": round(gross),
+        "take_home": round(take_home),
+        "probation_reduction": round((regular_gross - probation_gross) * probation_months),
+        "extra_months_paid": round(extra_months, 2),
+        "savings": round(take_home - living_cost * months_worked),
+        "note": "首年按入职当年计算；试用期折扣和额外月薪按实际在职月数折算，个税为月度近似。",
     }
 
 
@@ -540,12 +630,26 @@ def generate_negotiation_brief(offer: Offer, report: dict) -> dict:
     if not requests:
         requests.append({"title": "先确认完整条件，再决定是否谈金额", "reason": "当前没有足够证据支持具体加价，先补齐奖金、工时、社保和回复期限。"})
 
+    ledger = report.get("fact_ledger") or {}
+    confirmed = ledger.get("confirmed") or []
+    missing = ledger.get("missing") or []
+    # Negotiating on unconfirmed numbers is risky: require the salary fact to be confirmed.
+    if "月薪" in confirmed and len(missing) <= 2:
+        readiness = "ready"
+        summary = "先表达加入意愿，再用已经核实的职责、市场和收入结构讨论一到两个最重要的条件。"
+    elif not confirmed:
+        readiness = "needs_facts"
+        summary = "还没有任何 Offer 事实被确认。先核对月薪、发薪月数等关键条件，再决定是否谈薪；下面的话术仅供提前准备。"
+    else:
+        readiness = "needs_facts"
+        summary = "月薪等关键条件尚未全部确认。先补齐事实，再用确认后的数字沟通；下面的话术仅供提前准备。"
+
     company = offer.company_name or "贵公司"
     role = offer.job_title or "这个岗位"
     return {
         "offer_id": offer.id,
-        "readiness": "ready" if len(report["fact_ledger"]["missing"]) <= 2 else "needs_facts",
-        "summary": "先表达加入意愿，再用已经核实的职责、市场和收入结构讨论一到两个最重要的条件。",
+        "readiness": readiness,
+        "summary": summary,
         "anchors": anchors,
         "requests": requests,
         "opening_script": f"感谢 {company} 对我的认可，我对 {role} 的工作内容和团队方向很感兴趣。结合岗位职责、目前确认的薪资结构和市场情况，我想再沟通一下整体方案是否还有调整空间。",
