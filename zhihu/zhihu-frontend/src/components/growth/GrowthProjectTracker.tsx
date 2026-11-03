@@ -1495,12 +1495,12 @@ export default function GrowthProjectTracker() {
           <div className="max-w-3xl">
             <p className="text-xs font-semibold text-[var(--color-primary-dark)]">成长 · 当下的事</p>
             <h1 className="text-2xl mt-1 font-bold text-[var(--color-text-primary)] leading-[34px]">项目进展记录</h1>
-            <p className="mt-2 text-sm text-[var(--color-text-secondary)]">粘贴会议纪要、方案或零散记录。有已确认的项目目标时，Agent 会站在完整历史上判断这次是推进、退步、转向，还是只补充了信息；暂时不想整理归属和日期，也可以先保存。</p>
+            <p className="mt-1 text-sm text-[var(--color-text-secondary)]">粘贴会议纪要或零散记录，Agent 判断推进、退步还是转向；项目和日期可稍后补。</p>
           </div>
           <div className="flex flex-wrap items-center gap-2"><button id="growth-manage-items" type="button" onClick={() => setManagerOpen(true)} className="rounded-[10px] border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm font-semibold text-[var(--color-text)] transition hover:border-[var(--color-border-strong)]">整理与清理</button><label className="cursor-pointer rounded-[10px] border border-[var(--color-primary-selected)] bg-white px-3.5 py-2.5 text-sm font-medium text-[var(--color-primary-dark)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]">读取文本文件<input type="file" accept=".txt,.md,text/plain,text/markdown" onChange={(event) => void readTextFile(event)} className="sr-only" /></label></div>
         </div>
 
-        <div className="mt-4 grid gap-3 rounded-[10px] border border-[var(--color-primary-selected)] bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div title="项目、发生日期和下次跟进都可以稍后补。未选项目时材料只会暂存待归位，不做全局判断；未填日期时不会进入周报或月报。" className="mt-4 grid gap-3 rounded-[10px] border border-[var(--color-primary-selected)] bg-white p-3 sm:grid-cols-2 lg:grid-cols-5">
           <label className="text-xs font-semibold text-[var(--color-text-secondary)] sm:col-span-2">归入项目
             <div className="mt-1.5 flex gap-2"><select value={projectId} onChange={(event) => { const value = event.target.value; setProjectId(value); setCandidateWorkItemIds([]); const project = board?.accountGroups.find((group) => String(group.projectId) === value)?.project; if (project) setAccountName(project.accountName); }} className="min-w-0 flex-1 rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm font-normal text-[var(--color-text)]"><option value="">暂不归入项目（待归位）</option>{board?.accountGroups.filter((group) => group.project).map((group) => <option key={group.key} value={group.projectId || ""}>{projectGoalReady(group.project) ? "" : "[待完善]"}{group.accountName} · {group.projectName}</option>)}</select><button type="button" onClick={() => setProjectEditor({ profile: null, accountName: accountName.trim(), projectName: "" })} className="shrink-0 rounded-[10px] border border-[var(--color-primary-selected)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-primary-dark)]">新建项目</button></div>
           </label>
@@ -1513,7 +1513,7 @@ export default function GrowthProjectTracker() {
           <label className="text-xs font-semibold text-[var(--color-text-secondary)]">下次跟进
             <input type="date" value={nextFollowUpDate} onChange={(event) => setNextFollowUpDate(event.target.value)} className="mt-1.5 block w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm font-normal text-[var(--color-text)]" />
           </label>
-          <p className="sm:col-span-2 lg:col-span-5 text-xs leading-5 text-[var(--color-text-muted)]">项目、发生日期和下次跟进都可以稍后补。未选项目时材料只会暂存待归位，不做全局判断；未填日期时不会进入周报或月报。</p>
+          
         </div>
 
         <label htmlFor="growth-project-material" className="sr-only">会议纪要或进展材料</label>
@@ -1521,14 +1521,14 @@ export default function GrowthProjectTracker() {
             id="growth-project-material"
             required
             maxLength={500000}
-            rows={5}
+            rows={4}
             value={content}
             onChange={(event) => setContent(event.target.value)}
             onKeyDown={(event) => { if ((event.metaKey || event.ctrlKey) && event.key === "Enter") event.currentTarget.form?.requestSubmit(); }}
             placeholder="例如：粘贴这次客户会议纪要，或写下‘电话系统已完成现场摸底，亿联方案下周确认，数据本地化仍待客户回复’……"
-            className="mt-3 w-full resize-y rounded-[10px] border border-[var(--color-primary-selected)] bg-white px-4 py-4 text-sm leading-7 outline-none transition placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-primary-selected)] sm:px-5 sm:text-base"
+            className="mt-3 w-full resize-y rounded-[10px] border border-[var(--color-primary-selected)] bg-white px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-primary-selected)] sm:px-5 sm:text-base"
           />
-          <details className="mt-3 rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-3">
+          <details className="mt-2 rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-2">
             <summary className="cursor-pointer text-sm font-medium text-[var(--color-text-secondary)]">指定工作线或补充来源（可选）</summary>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="text-xs font-medium text-[var(--color-text-secondary)]">标题<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={200} placeholder="不填也可以" className="mt-1 block w-full rounded-[10px] border px-3 py-2.5 text-sm text-[var(--color-text)]" /></label>
@@ -1542,7 +1542,7 @@ export default function GrowthProjectTracker() {
             </fieldset> : null}
             {content.length > 50000 ? <p className="mt-3 rounded-[10px] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs leading-5 text-[var(--color-text-secondary)]">材料较长，AI 会分段整理；原文仍会完整保存。</p> : null}
           </details>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs leading-5 text-[var(--color-text-muted)]">Agent 只提出对目标的影响建议；工作线归属、进展变化和下次跟进由你最后确认。</p>
             <div className="flex items-center gap-3">
               <span className="hidden text-xs text-[var(--color-primary-dark)] sm:inline">/ Ctrl + Enter</span>

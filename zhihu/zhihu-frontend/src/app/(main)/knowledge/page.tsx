@@ -153,6 +153,7 @@ export default function KnowledgePage() {
           rowKey={(row) => row.article.slug}
           onRowClick={(row) => openArticle(row.article.slug)}
           defaultPageSize={20}
+          maxHeight="calc(100vh - 400px)"
           minWidth={560}
           columns={[
             { key: "title", header: "文章", render: (row) => <span className="block min-w-0"><span className="block truncate font-medium">{row.article.title}</span><span className="mt-0.5 block truncate text-xs text-[var(--color-text-muted)]">{row.article.summary}</span></span> },

@@ -232,7 +232,7 @@ export default function ContractNewPage() {
           {mode === "upload" && (
             <div className="mt-6">
               <label
-                className={`block cursor-pointer rounded-[10px] border-2 border-dashed p-8 text-center transition md:p-12 ${dragging ? "border-[var(--color-primary)] bg-[var(--color-primary-light)]" : "border-[var(--color-border)] bg-[var(--color-bg-warm)]/45 hover:border-[var(--color-primary)]/60"}`}
+                className={`block cursor-pointer rounded-[10px] border-2 border-dashed px-8 py-5 text-center transition ${dragging ? "border-[var(--color-primary)] bg-[var(--color-primary-light)]" : "border-[var(--color-border)] bg-[var(--color-bg-warm)]/45 hover:border-[var(--color-primary)]/60"}`}
                 onDragEnter={(event) => { event.preventDefault(); setDragging(true); }}
                 onDragOver={(event) => event.preventDefault()}
                 onDragLeave={(event) => { event.preventDefault(); setDragging(false); }}
@@ -247,8 +247,8 @@ export default function ContractNewPage() {
                   const nextFile = event.target.files?.[0];
                   if (nextFile) chooseFile(nextFile);
                 }} />
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-xl font-semibold text-[var(--color-primary-dark)]">{file ? "✓" : "+"}</span>
-                <p className="mt-4 font-semibold">{file ? file.name : dragging ? "松开以上传文件" : "点击或拖拽合同文件"}</p>
+                <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl font-semibold text-[var(--color-primary-dark)]">{file ? "✓" : "+"}</span>
+                <p className="mt-2 font-semibold">{file ? file.name : dragging ? "松开以上传文件" : "点击或拖拽合同文件"}</p>
                 <p className="mt-2 text-sm text-[var(--color-text-muted)]">PDF、Word、TXT、PNG、JPG · 最大 20MB</p>
               </label>
               <p className="mt-3 text-xs leading-5 text-[var(--color-text-muted)]">图片会先保留私有原件。当前没有可靠 OCR 时会明确提示“文字未识别”，不会生成虚假的审查结论。</p>

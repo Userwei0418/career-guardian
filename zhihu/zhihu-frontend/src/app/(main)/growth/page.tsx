@@ -9,6 +9,6 @@ export default function GrowthPage() {
       <p className="mt-1 text-xs text-[var(--color-text-muted)]"><span className="font-semibold text-[var(--color-text-secondary)]">可信边界</span> · 工作原文默认不保存；能力只来自本人确认或证据确认；私人反思不进入导出；任何外部行动都不会自动发生。</p>
     </section>
     <GrowthInquiryPanel />
-    <section><KnowledgePreview categories={["入职阶段", "跳槽成长", "求职阶段"]} keywords={["工作", "成长", "STAR", "能力", "目标"]} fallbackToCategory limit={3} showAllLink title="与职场成长相关的知识" /></section>
+    <section><KnowledgePreview categories={["入职阶段", "跳槽成长", "求职阶段"]} keywords={["工作", "成长", "STAR", "能力", "目标"]} fallbackToCategory limit={2} showAllLink title="与职场成长相关的知识" /></section>
   </div>;
 }
