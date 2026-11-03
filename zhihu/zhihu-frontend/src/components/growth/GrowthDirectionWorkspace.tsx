@@ -24,6 +24,7 @@ const timeframeLabel: Record<Milestone["timeframe"], string> = { "30d": "30 天"
 export default function GrowthDirectionWorkspace() {
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [busy, setBusy] = useState("");
+  const [stepChoice, setStepChoice] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [targetFormOpen, setTargetFormOpen] = useState(false);
@@ -124,7 +125,11 @@ export default function GrowthDirectionWorkspace() {
   const hasConfirmedGap = currentGap?.status === "confirmed";
   const hasConfirmedMilestone = currentMilestones.some((item) => item.status === "confirmed" || item.status === "in_progress" || item.status === "completed");
 
-  return <div className="space-y-5 pb-14">
+  const firstOpenStep = !currentTarget ? 1 : !hasMarketSignal ? 2 : !hasConfirmedGap ? 3 : 4;
+  const step = stepChoice ?? firstOpenStep;
+  const openTargetForm = () => { setStepChoice(1); setTargetFormOpen(true); };
+
+  return <div className="space-y-5 pb-4">
     <section className="relative overflow-hidden">
       
       <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)] lg:items-end">
@@ -140,7 +145,7 @@ export default function GrowthDirectionWorkspace() {
           </div>
           <p className="mt-3 text-xl font-semibold leading-7">{currentTarget?.title || "还没有确认方向"}</p>
           <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">{currentTarget ? `${targetTypeLabel[currentTarget.target_type] || "职业方向"}${currentTarget.target_date ?` · 希望在 ${formatDate(currentTarget.target_date)} 前验证` :" · 暂未设置日期"}` : draftTargets.length ? `已有 ${draftTargets.length} 个草稿，确认后开始对照` : "先写一个目标草稿，随时可以调整"}</p>
-          {!currentTarget && <button type="button" onClick={() => { setTargetFormOpen(true); document.getElementById("direction-target")?.scrollIntoView({ behavior: "smooth" }); }} className="mt-4 rounded-[10px] bg-[var(--color-primary-dark)] px-4 py-2.5 text-sm font-semibold text-white">写下目标草稿</button>}
+          {!currentTarget && <button type="button" onClick={openTargetForm} className="mt-4 rounded-[10px] bg-[var(--color-primary-dark)] px-4 py-2.5 text-sm font-semibold text-white">写下目标草稿</button>}
         </div>
       </div>
 
@@ -152,12 +157,12 @@ export default function GrowthDirectionWorkspace() {
       </div>
     </section>
 
-    <section aria-label="方向验证进度" className="rounded-[10px] border border-[var(--color-border-light)] bg-white px-4 py-4 sm:px-6">
+    <section role="tablist" aria-label="方向验证进度" className="rounded-[10px] border border-[var(--color-border-light)] bg-white px-4 py-4 sm:px-6">
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-0">
-        <DashboardStep index="1" label="确认目标" done={Boolean(currentTarget)} />
-        <DashboardStep index="2" label="读取温差" done={hasMarketSignal} />
-        <DashboardStep index="3" label="核对差距" done={hasConfirmedGap} />
-        <DashboardStep index="4" label="落到里程碑" done={hasConfirmedMilestone} last />
+        <DashboardStep index="1" label="确认目标" done={Boolean(currentTarget)} active={step === 1} onSelect={() => setStepChoice(1)} />
+        <DashboardStep index="2" label="读取温差" done={hasMarketSignal} active={step === 2} onSelect={() => setStepChoice(2)} />
+        <DashboardStep index="3" label="核对差距" done={hasConfirmedGap} active={step === 3} onSelect={() => setStepChoice(3)} />
+        <DashboardStep index="4" label="落到里程碑" done={hasConfirmedMilestone} active={step === 4} onSelect={() => setStepChoice(4)} last />
       </div>
     </section>
 
@@ -165,7 +170,7 @@ export default function GrowthDirectionWorkspace() {
       {error ? <p role="alert" className="rounded-[10px] border border-[var(--color-danger)]/30 bg-[var(--color-danger-light)] px-4 py-3 text-sm text-[var(--color-danger)]">{error}</p> : notice ? <p className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] px-4 py-3 text-sm text-[var(--color-primary-dark)]">{notice}</p> : null}
     </div>
 
-    <section id="direction-target" className="scroll-mt-24 rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 sm:p-7">
+    {step === 1 && <section id="direction-target" className="scroll-mt-24 rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 sm:p-7">
       <SectionHeading index="01" eyebrow="方向锚点" title="先确认你要验证的方向" description="目标可以是岗位、级别或转型方向。草稿不会自动生效，只有你确认后才进入市场和差距对照。">
         <button type="button" onClick={() => setTargetFormOpen((value) => !value)} aria-expanded={showTargetForm} className="rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-2.5 text-sm font-semibold transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary-dark)]">{showTargetForm ? "收起编辑" : currentTarget ? "调整目标" : "新建目标草稿"}</button>
       </SectionHeading>
@@ -207,17 +212,17 @@ export default function GrowthDirectionWorkspace() {
           {item.status === "draft" && <button type="button" disabled={Boolean(busy)} onClick={() => void run(`target-${item.id}`, () => api.post(`/growth/direction/targets/${item.id}/confirm`, { expected_version: item.version }), "目标已由你确认；之前的当前目标会保留为历史版本。") } className="mt-3 rounded-[8px] bg-[var(--color-primary-dark)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">设为当前目标</button>}
         </article>)}</div>
       </div> : null}
-    </section>
+    </section>}
 
-    <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 sm:p-7">
+    {step === 2 && <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 sm:p-7">
       <SectionHeading index="02" eyebrow="市场温差" title="市场现在需要什么" description="对比前后两个 30 天窗口的岗位技能占比。任一窗口少于 5 个岗位时，只显示样本不足，不制造趋势。">
         <button type="button" disabled={Boolean(busy) || !currentTarget} onClick={() => currentTarget && void run("market", () => api.post("/growth/direction/market-signals/refresh", { request_id: newId("market"), target_id: currentTarget.id, limit: 8 }), "市场温差快照已保存；样本不足时不会伪造升降。") } className="rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-2.5 text-sm font-semibold transition hover:border-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40">{busy === "market" ? "读取中…" : "更新市场样本"}</button>
       </SectionHeading>
 
-      {workspace?.market_signals.length ? <div className="mt-6 grid gap-4 md:grid-cols-2">{workspace.market_signals.map((item) => <MarketSignalCard key={item.id} item={item} />)}</div> : <EmptyState number="02" title={currentTarget ? "还没有市场温差信号" : "确认目标后才能读取市场"} description={currentTarget ? `系统将围绕“${currentTarget.title}”读取真实岗位窗口；样本不足时会如实标记。` : "市场样本必须围绕本人确认的目标读取，目标草稿不会自动触发分析。"}>{currentTarget ? <button type="button" disabled={Boolean(busy)} onClick={() => void run("market", () => api.post("/growth/direction/market-signals/refresh", { request_id: newId("market"), target_id: currentTarget.id, limit: 8 }), "市场温差快照已保存；样本不足时不会伪造升降。") } className="rounded-[10px] bg-[var(--color-primary-dark)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">读取市场样本</button> : <button type="button" onClick={() => { setTargetFormOpen(true); document.getElementById("direction-target")?.scrollIntoView({ behavior: "smooth" }); }} className="rounded-[10px] border border-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--color-primary-dark)]">先去确认目标</button>}</EmptyState>}
-    </section>
+      {workspace?.market_signals.length ? <div className="mt-6 grid gap-4 md:grid-cols-2">{workspace.market_signals.map((item) => <MarketSignalCard key={item.id} item={item} />)}</div> : <EmptyState number="02" title={currentTarget ? "还没有市场温差信号" : "确认目标后才能读取市场"} description={currentTarget ? `系统将围绕“${currentTarget.title}”读取真实岗位窗口；样本不足时会如实标记。` : "市场样本必须围绕本人确认的目标读取，目标草稿不会自动触发分析。"}>{currentTarget ? <button type="button" disabled={Boolean(busy)} onClick={() => void run("market", () => api.post("/growth/direction/market-signals/refresh", { request_id: newId("market"), target_id: currentTarget.id, limit: 8 }), "市场温差快照已保存；样本不足时不会伪造升降。") } className="rounded-[10px] bg-[var(--color-primary-dark)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">读取市场样本</button> : <button type="button" onClick={openTargetForm} className="rounded-[10px] border border-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--color-primary-dark)]">先去确认目标</button>}</EmptyState>}
+    </section>}
 
-    <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 sm:p-7">
+    {step === 3 && <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 sm:p-7">
       <SectionHeading index="03" eyebrow="差距快照" title="筹码够不够，一眼看清" description="把本人已确认的筹码与目标所需能力并排，候选差距仍需你核对后才生效。">
         <button type="button" disabled={Boolean(busy) || !currentTarget} onClick={() => currentTarget && void run("gap", () => api.post("/growth/direction/gaps", { request_id: newId("gap"), target_id: currentTarget.id }), "差距候选已生成；确认前不作为正式方向结论。") } className="rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-2.5 text-sm font-semibold transition hover:border-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40">{busy === "gap" ? "正在对照…" : currentGap ? "重新生成对照" : "生成对照候选"}</button>
       </SectionHeading>
@@ -235,9 +240,9 @@ export default function GrowthDirectionWorkspace() {
         {currentGap.career_chip_refs.length ? <div className="mt-4 flex flex-wrap items-center gap-2"><span className="text-xs text-[var(--color-text-muted)]">本次引用筹码</span>{currentGap.career_chip_refs.map((item) => <span key={`${item.type}-${item.id}`} className="rounded-[6px] bg-[var(--color-primary-soft)] px-3 py-1 text-xs text-[var(--color-primary-dark)]">{item.title}</span>)}</div> : null}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-light)] pt-4"><p className="max-w-3xl text-xs leading-5 text-[var(--color-text-muted)]">{currentGap.limitation || "此快照只展示现有样本，不代表职业建议。"}</p>{currentGap.status === "candidate" && <button type="button" disabled={Boolean(busy)} onClick={() => void run(`gap-${currentGap.id}`, () => api.post(`/growth/direction/gaps/${currentGap.id}/confirm`, { expected_version: currentGap.version }), "差距快照已由你确认，并保留候选历史。") } className="rounded-[10px] bg-[var(--color-primary-dark)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">确认这份差距快照</button>}</div>
       </div> : <EmptyState number="03" title={currentTarget ? "还没有形成差距快照" : "先有目标，才有可比的差距"} description={currentTarget ? "生成候选后，你会看到已有筹码、待确认差距和尚未核清三类结果。" : "系统不会拿通用能力模型替你推断方向。先确认目标，再使用已有资产进行对照。"}>{currentTarget && <button type="button" disabled={Boolean(busy)} onClick={() => void run("gap", () => api.post("/growth/direction/gaps", { request_id: newId("gap"), target_id: currentTarget.id }), "差距候选已生成；确认前不作为正式方向结论。") } className="rounded-[10px] bg-[var(--color-primary-dark)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">生成第一次对照</button>}</EmptyState>}
-    </section>
+    </section>}
 
-    <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 sm:p-7">
+    {step === 4 && <section className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-5 sm:p-7">
       <SectionHeading index="04" eyebrow="行动里程碑" title="把差距落成可验证的一步" description="30/60/90 天只是可选模板。每个里程碑都要写清达成证据，行动完成也不会自动判定里程碑完成。">
         <button type="button" disabled={!currentTarget} onClick={() => setMilestoneFormOpen((value) => !value)} aria-expanded={milestoneFormOpen} className="rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-2.5 text-sm font-semibold transition hover:border-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40">{milestoneFormOpen ? "收起编辑" : "添加里程碑"}</button>
       </SectionHeading>
@@ -262,7 +267,7 @@ export default function GrowthDirectionWorkspace() {
           {proposals[item.id] && <div className="mt-4 text-sm"><p className="leading-6 text-[var(--color-primary-dark)]">{proposals[item.id].note}</p><button type="button" disabled={Boolean(busy)} onClick={() => void confirmAction(proposals[item.id])} className="mt-2 font-semibold text-[var(--color-primary-dark)] underline underline-offset-4">确认加入“当下的事”</button></div>}
         </article>
       </li>)}</ol> : <EmptyState number="04" title={currentTarget ? "还没有里程碑" : "确认目标后再拆里程碑"} description={currentTarget ? "里程碑不是强制打卡。只添加那些可以用结果或证据判断是否达成的节点。" : "没有明确方向时，系统不会替你生成一串看似完整的行动计划。"}>{currentTarget && <button type="button" onClick={() => setMilestoneFormOpen(true)} className="rounded-[10px] bg-[var(--color-primary-dark)] px-4 py-2.5 text-sm font-semibold text-white">添加第一个里程碑</button>}</EmptyState>}
-    </section>
+    </section>}
   </div>;
 }
 
@@ -272,12 +277,12 @@ function Metric({ value, label }: { value: number; label: string }) {
   return <div className="rounded-[10px] border border-white/80 bg-white px-3 py-3 sm:px-4"><p className="text-xl font-semibold leading-none sm:text-2xl">{value}</p><p className="mt-2 text-xs text-[var(--color-text-secondary)] sm:text-xs">{label}</p></div>;
 }
 
-function DashboardStep({ index, label, done, last = false }: { index: string; label: string; done: boolean; last?: boolean }) {
-  return <div className="relative flex items-center gap-3 sm:px-3 first:sm:pl-0 last:sm:pr-0">
+function DashboardStep({ index, label, done, last = false, active = false, onSelect }: { index: string; label: string; done: boolean; last?: boolean; active?: boolean; onSelect?: () => void }) {
+  return <button type="button" role="tab" aria-selected={active} onClick={onSelect} className={`relative flex items-center gap-3 rounded-[8px] py-1 text-left sm:px-3 first:sm:pl-0 last:sm:pr-0 ${active ? "text-[var(--color-primary-dark)]" : "opacity-80 hover:opacity-100"}`}>
     <span className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${done ? "bg-[var(--color-primary-dark)] text-white" : "bg-[var(--color-bg-warm)] text-[var(--color-text-muted)]"}`}>{done ? "✓" : index}</span>
-    <div><p className="text-sm font-semibold">{label}</p><p className="text-xs text-[var(--color-text-muted)]">{done ? "已具备" : "待完成"}</p></div>
+    <div><p className={`text-sm font-semibold ${active ? "underline decoration-2 underline-offset-4" : ""}`}>{label}</p><p className="text-xs text-[var(--color-text-muted)]">{done ? "已具备" : "待完成"}</p></div>
     {!last && <span aria-hidden="true" className={`absolute left-[calc(100%-10px)] top-4 hidden h-px w-5 sm:block ${done ? "bg-[var(--color-primary)]" : "bg-[var(--color-border-light)]"}`} />}
-  </div>;
+  </button>;
 }
 
 function SectionHeading({ index, eyebrow, title, description, children }: { index: string; eyebrow: string; title: string; description: string; children?: ReactNode }) {

@@ -1488,9 +1488,9 @@ export default function GrowthProjectTracker() {
 
   const candidateBoardItems = (board?.items || []).filter((item) => !projectId || item.profile.projectId === Number(projectId));
 
-  return <div className="space-y-6">
+  return <div className="space-y-4">
     <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-[var(--color-bg-subtle)]">
-      <form onSubmit={submitMaterial} className="p-5 sm:p-7 md:p-9">
+      <form onSubmit={submitMaterial} className="p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl">
             <p className="text-xs font-semibold text-[var(--color-primary-dark)]">成长 · 当下的事</p>
@@ -1500,7 +1500,7 @@ export default function GrowthProjectTracker() {
           <div className="flex flex-wrap items-center gap-2"><button id="growth-manage-items" type="button" onClick={() => setManagerOpen(true)} className="rounded-[10px] border border-[var(--color-border-strong)] bg-white px-3.5 py-2.5 text-sm font-semibold text-[var(--color-text)] transition hover:border-[var(--color-border-strong)]">整理与清理</button><label className="cursor-pointer rounded-[10px] border border-[var(--color-primary-selected)] bg-white px-3.5 py-2.5 text-sm font-medium text-[var(--color-primary-dark)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]">读取文本文件<input type="file" accept=".txt,.md,text/plain,text/markdown" onChange={(event) => void readTextFile(event)} className="sr-only" /></label></div>
         </div>
 
-        <div className="mt-6 grid gap-3 rounded-[10px] border border-[var(--color-primary-selected)] bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid gap-3 rounded-[10px] border border-[var(--color-primary-selected)] bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
           <label className="text-xs font-semibold text-[var(--color-text-secondary)] sm:col-span-2">归入项目
             <div className="mt-1.5 flex gap-2"><select value={projectId} onChange={(event) => { const value = event.target.value; setProjectId(value); setCandidateWorkItemIds([]); const project = board?.accountGroups.find((group) => String(group.projectId) === value)?.project; if (project) setAccountName(project.accountName); }} className="min-w-0 flex-1 rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm font-normal text-[var(--color-text)]"><option value="">暂不归入项目（待归位）</option>{board?.accountGroups.filter((group) => group.project).map((group) => <option key={group.key} value={group.projectId || ""}>{projectGoalReady(group.project) ? "" : "[待完善]"}{group.accountName} · {group.projectName}</option>)}</select><button type="button" onClick={() => setProjectEditor({ profile: null, accountName: accountName.trim(), projectName: "" })} className="shrink-0 rounded-[10px] border border-[var(--color-primary-selected)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-primary-dark)]">新建项目</button></div>
           </label>
@@ -1513,7 +1513,7 @@ export default function GrowthProjectTracker() {
           <label className="text-xs font-semibold text-[var(--color-text-secondary)]">下次跟进
             <input type="date" value={nextFollowUpDate} onChange={(event) => setNextFollowUpDate(event.target.value)} className="mt-1.5 block w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm font-normal text-[var(--color-text)]" />
           </label>
-          <p className="sm:col-span-2 lg:col-span-4 text-xs leading-5 text-[var(--color-text-muted)]">项目、发生日期和下次跟进都可以稍后补。未选项目时材料只会暂存待归位，不做全局判断；未填日期时不会进入周报或月报。</p>
+          <p className="sm:col-span-2 lg:col-span-5 text-xs leading-5 text-[var(--color-text-muted)]">项目、发生日期和下次跟进都可以稍后补。未选项目时材料只会暂存待归位，不做全局判断；未填日期时不会进入周报或月报。</p>
         </div>
 
         <label htmlFor="growth-project-material" className="sr-only">会议纪要或进展材料</label>
@@ -1521,7 +1521,7 @@ export default function GrowthProjectTracker() {
             id="growth-project-material"
             required
             maxLength={500000}
-            rows={7}
+            rows={5}
             value={content}
             onChange={(event) => setContent(event.target.value)}
             onKeyDown={(event) => { if ((event.metaKey || event.ctrlKey) && event.key === "Enter") event.currentTarget.form?.requestSubmit(); }}
