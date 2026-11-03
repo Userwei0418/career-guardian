@@ -1154,7 +1154,7 @@ export default function PayslipPage() {
       <section className="text-[var(--color-text)]">
         
         <h1 className="text-2xl mt-1 font-bold leading-[34px]">工资条录入与核对</h1>
-        <p className="mt-2 text-[var(--color-text-secondary)] text-sm">按工资条原样填写，空白表示未记录。先核对“应发 − 扣除 = 实发”，再与 Offer 约定比较。</p>
+        <p className="mt-2 max-w-none text-[var(--color-text-secondary)] text-sm">按工资条原样填写，空白表示未记录。先核对“应发 − 扣除 = 实发”，再与 Offer 约定比较。</p>
       </section>
 
       {eventId && <div className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] p-4"><p className="font-medium text-[var(--color-primary-dark)]">正在继续接受 Offer 后的首薪待办</p><p className="mt-1 text-sm leading-6 text-[var(--color-primary-dark)]">这份工资条会回写到同一条收支事件；成功保存后，“核对首份工资”待办才会完成。</p></div>}
@@ -1253,8 +1253,8 @@ export default function PayslipPage() {
         {sameMonthPayslips.length > 0 && <div className="mt-4 rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg-warm)] p-4 text-sm text-[var(--color-primary-dark)]"><p className="font-medium">{payMonth} 已有 {sameMonthPayslips.length} 份工资条</p><p className="mt-1 leading-6">请确认这是补发、修订版还是重复导入。系统不会静默覆盖旧记录。</p></div>}
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <label className="text-sm"><span className="text-[var(--color-text-muted)]">工资月份 *</span><input type="month" value={payMonth} onChange={(event) => changePayMonth(event.target.value)} className={amountInput} /></label>
-          <label className="text-sm"><span className="text-[var(--color-text-muted)]">工资条标注的发薪日期</span><input type="date" value={payDate} onChange={(event) => setPayDate(event.target.value)} className={amountInput} /><span className="mt-1 block text-xs leading-5 text-[var(--color-text-muted)]">仅用于匹配参考，不等于银行已到账。</span></label>
-          <label className="text-sm"><span className="text-[var(--color-text-muted)]">约定发薪日期</span><input type="date" value={agreedPayDate} onChange={(event) => changeAgreedPayDateManually(event.target.value)} className={amountInput} /><span className="mt-1 block text-xs leading-5 text-[var(--color-text-muted)]">{agreedPayDateSourceContractId ? "已采用你确认的合同发薪日选项；手动修改会改为手工来源。" : "来自 Offer、合同或公司制度；不知道可留空，系统就不判断迟发。"}</span></label>
+          <label className="text-sm"><span className="text-[var(--color-text-muted)]">工资条标注的发薪日期</span><input type="date" value={payDate} onChange={(event) => setPayDate(event.target.value)} className={amountInput} /><span className="mt-1 block text-xs leading-5 text-[var(--color-text-muted)]">仅作匹配参考</span></label>
+          <label className="text-sm"><span className="text-[var(--color-text-muted)]">约定发薪日期</span><input type="date" value={agreedPayDate} onChange={(event) => changeAgreedPayDateManually(event.target.value)} className={amountInput} /><span className="mt-1 block text-xs leading-5 text-[var(--color-text-muted)]">{agreedPayDateSourceContractId ? "来自你确认的合同" : "不知道可留空，不判断迟发"}</span></label>
           <label className="text-sm"><span className="text-[var(--color-text-muted)]">发薪单位</span><input type="text" value={employerName} onChange={(event) => setEmployerName(event.target.value)} placeholder="工资条没有可留空" className={amountInput} /></label>
           <label className="text-sm"><span className="text-[var(--color-text-muted)]">工作城市</span><input type="text" value={city} onChange={(event) => setCity(event.target.value)} placeholder="用于社保公积金估算；不知道可留空" className={amountInput} /></label>
           <label className="text-sm"><span className="text-[var(--color-text-muted)]"><TermTooltip term="应发工资">应发工资</TermTooltip>（税前）*</span><input type="number" min="0" inputMode="decimal" value={gross} onChange={(event) => setGross(event.target.value)} placeholder="按工资条填写" className={amountInput} /></label>

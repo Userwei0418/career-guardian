@@ -453,7 +453,7 @@ export default function OpportunityWorkspace() {
   }, [jobs]);
 
   return (
-    <div className="space-y-5 pb-4">
+    <div className="space-y-5">
       <section>
         <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
           <div>
@@ -614,15 +614,15 @@ export default function OpportunityWorkspace() {
           {jobs.jobs.length === 0 ? (
             <div className="mt-5 rounded-[10px] border border-dashed border-[var(--color-border)] bg-[var(--color-bg-warm)] p-8 text-center text-[var(--color-text-secondary)]">没有找到符合当前条件的岗位。</div>
           ) : (
-            <div className="mt-3 max-h-[calc(100vh-470px)] min-h-[240px] divide-y divide-[var(--color-border-light)] overflow-y-auto">
+            <div className="mt-3 max-h-[calc(100vh-560px)] min-h-[240px] divide-y divide-[var(--color-border-light)] overflow-y-auto">
               {jobs.jobs.map((job) => {
                 const jobSkillMatch = matchJobSkills(job, confirmedSkills);
                 return (
-                  <Link key={job.job_id} href={`/opportunity/jobs/${encodeURIComponent(job.job_id)}${listMode === "recommended" && job.match_score != null ? `?list_score=${job.match_score}` : ""}`} className="grid gap-2 py-3.5 transition-colors hover:bg-[var(--color-bg-warm)] md:grid-cols-[1.5fr_0.6fr_0.9fr_auto] md:items-center md:px-3">
+                  <Link key={job.job_id} href={`/opportunity/jobs/${encodeURIComponent(job.job_id)}${listMode === "recommended" && job.match_score != null ? `?list_score=${job.match_score}` : ""}`} className="grid gap-2 py-2.5 transition-colors hover:bg-[var(--color-bg-warm)] md:grid-cols-[1.5fr_0.6fr_0.9fr_auto] md:items-center md:px-3">
                     <div>
                       <div className="flex items-center gap-2"><p className="line-clamp-1 font-medium">{job.title}</p>{listMode === "recommended" && job.match_score != null && <span title="与岗位详情使用相同的方向、背景门槛和技能证据评分；用于缩小范围，不代表录用概率。" className="shrink-0 rounded-[6px] bg-[var(--color-primary-light)] px-2 py-1 text-xs font-semibold text-[var(--color-primary-dark)]">证据匹配度 {job.match_score}%</span>}</div>
-                      <p className="mt-1 line-clamp-1 text-xs text-[var(--color-text-muted)]">{job.company_name} · {recruitmentLabel(job.recruitment_type)}{job.skills.length > 0 ?` · ${job.skills.slice(0, 3).join("、")}` : ""}</p>
-                      {listMode === "all" && <p className="mt-1 text-xs text-[var(--color-text-muted)]">{job.published_at ? <>发布 {calendarDate(job.published_at)} · 最近抓取 {calendarDate(latestObservedAt(job))}</> : <><span className="rounded-[4px] bg-[var(--color-bg-warm)] px-1.5 py-0.5 text-[var(--color-primary-dark)]">发布日期未知</span> · 最近抓取 {calendarDate(latestObservedAt(job))}</>}</p>}
+                      <p className="mt-1 line-clamp-1 text-xs text-[var(--color-text-muted)]">{job.company_name} · {recruitmentLabel(job.recruitment_type)}{listMode === "all" ? <> · {job.published_at ? <>发布 {calendarDate(job.published_at)} · 最近抓取 {calendarDate(latestObservedAt(job))}</> : <><span className="rounded-[4px] bg-[var(--color-bg-warm)] px-1.5 py-0.5 text-[var(--color-primary-dark)]">发布日期未知</span> · 最近抓取 {calendarDate(latestObservedAt(job))}</>}</> : job.skills.length > 0 ?` · ${job.skills.slice(0, 3).join("、")}` : ""}</p>
+                      
                       {listMode === "recommended" && job.match_reasons.length > 0 && <p className="mt-1 line-clamp-1 text-xs text-[var(--color-primary-dark)]">{job.match_reasons.join(" · ")}</p>}
                     </div>
                     <span className="text-sm text-[var(--color-text-secondary)]">{job.city || "城市待确认"}</span>
@@ -633,15 +633,7 @@ export default function OpportunityWorkspace() {
               })}
             </div>
           )}
-          {jobs.total_pages > 1 && (
-            <nav className="mt-3 flex flex-wrap items-center justify-center gap-2 border-t border-[var(--color-border-light)] pt-3" aria-label="岗位分页">
-              <button type="button" onClick={() => void goToPage(jobs.page - 1)} disabled={!jobs.has_previous || loading} className="rounded-[8px] border border-[var(--color-border)] px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40">上一页</button>
-              {paginationPages[0] > 1 && <span className="px-1 text-sm text-[var(--color-text-muted)]">…</span>}
-              {paginationPages.map((pageNumber) => <button key={pageNumber} type="button" onClick={() => void goToPage(pageNumber)} disabled={loading} aria-current={pageNumber === jobs.page ? "page" : undefined} className={`min-w-10 rounded-[8px] px-3 py-2 text-sm ${pageNumber === jobs.page ? "bg-[var(--color-primary)] font-medium text-white" : "border border-[var(--color-border)]"}`}>{pageNumber}</button>)}
-              {paginationPages.at(-1)! < jobs.total_pages && <span className="px-1 text-sm text-[var(--color-text-muted)]">…</span>}
-              <button type="button" onClick={() => void goToPage(jobs.page + 1)} disabled={!jobs.has_next || loading} className="rounded-[8px] border border-[var(--color-border)] px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40">下一页</button>
-            </nav>
-          )}
+          
         </section>
       )}
 

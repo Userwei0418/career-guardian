@@ -316,7 +316,7 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
               </div>
               <h3 className="mt-3 text-base font-semibold">{segment.title}</h3>
               <div className="relative mt-2 max-h-28 overflow-hidden">
-                <p className="whitespace-pre-wrap text-sm leading-7 text-[var(--color-text-secondary)]">{maskSensitiveTextForDisplay(segment.text)}</p>
+                <p className="whitespace-pre-wrap text-sm leading-6 text-[var(--color-text-secondary)]">{maskSensitiveTextForDisplay(segment.text)}</p>
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14" aria-hidden="true" />
               </div>
               <button type="button" onClick={() => setSourceSegment(segment)} className="mt-3 text-sm font-medium text-[var(--color-primary-dark)] hover:underline">查看原文</button>
@@ -364,13 +364,13 @@ function ReviewMap({ contractId, segments, findings, pending }: { contractId: nu
                 <h3 className={`text-[15px] font-semibold leading-7 ${selected ? "mt-3" : "mt-1"}`}>{finding.title}</h3>
               </button>
               {selected && <>
-              <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">{finding.explanation}</p>
-              <div className="mt-4 border-t border-[var(--color-border-light)] pt-4">
+              <p className="mt-2 line-clamp-3 text-sm leading-6 text-[var(--color-text-secondary)]" title={finding.explanation}>{finding.explanation}</p>
+              <div className="mt-3 border-t border-[var(--color-border-light)] pt-3">
                 <p className="text-xs font-semibold text-[var(--color-primary-dark)]">你接下来可以核对</p>
                 <p className="mt-1 text-sm leading-6">{finding.next_step}</p>
               </div>
               {segment && (
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" onClick={() => setDetailContext({ finding, segment })} className="btn-secondary px-4 py-2 text-sm">查看解读详情</button>
                   <button type="button" onClick={() => openQuestion(finding, segment)} className="btn-secondary px-4 py-2 text-sm">{finding.source.includes("ai_model") ? "继续追问" : "让模型解释"}</button>
                 </div>
@@ -638,7 +638,7 @@ export default function ContractReviewPage() {
   } as Record<string, string>)[contract.parse_quality?.document_profile || ""] || "材料类型待确认";
 
   return (
-    <div className="space-y-7 pb-12">
+    <div className="space-y-5 pb-2">
       <header className="">
         <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0">
@@ -660,7 +660,7 @@ export default function ContractReviewPage() {
           <div className="flex shrink-0 flex-wrap items-end gap-3">
             <div className="rounded-[10px] bg-[var(--color-danger-light)] px-5 py-3"><strong className="block text-2xl text-[var(--color-danger)]">{counts.important}</strong><span className="text-xs text-[var(--color-danger)]">先看这里</span></div>
             <div className="rounded-[10px] bg-[var(--color-bg-warm)] px-5 py-3"><strong className="block text-2xl text-[var(--color-primary-dark)]">{counts.review}</strong><span className="text-xs text-[var(--color-primary-dark)]">建议核对</span></div>
-            <button type="button" onClick={refreshReview} disabled={refreshing || reviewPending} className="btn-secondary h-[58px] text-sm disabled:cursor-not-allowed disabled:opacity-60">{refreshing || reviewPending ? "审查进行中…" : "重新审查"}</button>
+            <button type="button" onClick={refreshReview} disabled={refreshing || reviewPending} className="btn-secondary h-[58px] text-sm disabled:cursor-not-allowed disabled:opacity-60">{refreshing || reviewPending ? "审查进行中…" : "重新审查"}</button>{contract.linked_offer_id && <Link href={`/contract/consistency?contractId=${contract.id}`} className="btn-secondary flex h-[58px] items-center text-sm">对照 Offer</Link>}
           </div>
         </div>
 
@@ -734,10 +734,6 @@ export default function ContractReviewPage() {
         </section>
       ) : <ReviewMap contractId={contract.id} segments={segments} findings={findings} pending={Boolean(reviewPending)} />}
 
-      <footer className="flex flex-col gap-3 rounded-[10px] border border-[var(--color-border-light)] bg-white px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-2xl text-xs leading-5 text-[var(--color-text-muted)]">模型与规则提供的是核对线索，不是合同有效性或违法性的最终结论。复杂争议应结合完整材料和当地最新规则向专业人士确认。</p>
-        <div className="flex shrink-0 flex-wrap gap-2"><Link href="/rights" className="btn-secondary text-sm">返回合同列表</Link>{contract.linked_offer_id && <Link href={`/contract/consistency?contractId=${contract.id}`} className="btn-primary text-sm">可选：对照 Offer 承诺</Link>}</div>
-      </footer>
     </div>
   );
 }
