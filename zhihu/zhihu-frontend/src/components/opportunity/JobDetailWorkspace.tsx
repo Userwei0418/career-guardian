@@ -123,6 +123,7 @@ export default function JobDetailWorkspace({ jobId, listScore = null }: { jobId:
   const [selectedResumeId, setSelectedResumeId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [detailTab, setDetailTab] = useState<"jd" | "fit">("jd");
   const [saving, setSaving] = useState(false);
   const [guardStartedAt, setGuardStartedAt] = useState<number | null>(null);
   const [guardResult, setGuardResult] = useState<OpportunityGuardResponse | null>(null);
@@ -170,6 +171,7 @@ export default function JobDetailWorkspace({ jobId, listScore = null }: { jobId:
         force_refresh: true,
       });
       setGuardResult(result);
+      setDetailTab("fit");
       window.setTimeout(() => document.getElementById("resume-analysis")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "无法创建机会事件");
@@ -214,86 +216,88 @@ export default function JobDetailWorkspace({ jobId, listScore = null }: { jobId:
   ].filter((item): item is [string, string] => Boolean(item[1]));
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="space-y-2 pb-0">
       <nav className="text-sm" aria-label="岗位详情导航">
         <Link href="/opportunity" className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary-dark)]">← 返回岗位列表</Link>
       </nav>
 
       <section className="overflow-hidden rounded-[10px] border border-[var(--color-border-light)] bg-white">
-        <div className="grid lg:grid-cols-[1fr_22rem]">
-          <div className="p-6 md:p-8 lg:p-10">
+        <div className="grid max-h-[calc(100vh-150px)] overflow-hidden lg:grid-cols-[1fr_20rem]">
+          <div className="flex min-h-0 flex-col p-5 md:p-6">
             <div className="flex flex-wrap items-center gap-2"><span className={`rounded-[6px] px-3 py-1 text-xs font-medium ${modeMeta[detail.data_mode].className}`}>{modeMeta[detail.data_mode].label}</span><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1 text-xs text-[var(--color-text-secondary)]">{recruitmentLabel(job.recruitment_type)}</span><span className="rounded-[6px] bg-[var(--color-bg-warm)] px-3 py-1 text-xs text-[var(--color-text-secondary)]">投递前确认招聘状态</span></div>
-            <p className="mt-6 font-medium text-[var(--color-primary-dark)]">{job.company_name}</p>
-            <h1 className="text-2xl mt-2 max-w-4xl font-bold leading-[34px]">{job.title}</h1>
-            <p className="mt-2 text-2xl font-semibold text-[var(--color-text)] text-sm">{salaryText(job, detail.salary_months)}</p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-4"><p className="text-xs text-[var(--color-text-muted)]">工作城市</p><p className="mt-1 text-sm font-medium">{job.city || "待确认"}</p></div>
-              <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-4"><p className="text-xs text-[var(--color-text-muted)]">具体地点</p><p className="mt-1 line-clamp-2 text-sm font-medium">{detail.address || detail.location_text || "待确认"}</p></div>
-              <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-4"><p className="text-xs text-[var(--color-text-muted)]">最后观察</p><p className="mt-1 text-sm font-medium">{dateTime(detail.last_seen_at)}</p></div>
+            <p className="mt-3 font-medium text-[var(--color-primary-dark)]">{job.company_name}</p>
+            <h1 className="mt-1 text-2xl font-bold leading-[34px]">{job.title}</h1>
+            <p className="mt-1 text-sm font-semibold text-[var(--color-text)]">{salaryText(job, detail.salary_months)}</p>
+            <p className="mt-2 text-sm text-[var(--color-text-secondary)]">城市 {job.city || "待确认"} · 地点 {detail.address || detail.location_text || "待确认"} · 最后观察 {dateTime(detail.last_seen_at)}</p>
+
+            <div role="tablist" aria-label="岗位详情视图" className="mt-3 inline-flex self-start rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-0.5">
+              <button type="button" role="tab" aria-selected={detailTab === "jd"} onClick={() => setDetailTab("jd")} className={`rounded-[6px] px-3 py-1.5 text-[13px] ${detailTab === "jd" ? "border border-[var(--color-border)] bg-white font-medium text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)]"}`}>岗位原文</button>
+              <button type="button" role="tab" aria-selected={detailTab === "fit"} onClick={() => setDetailTab("fit")} className={`rounded-[6px] px-3 py-1.5 text-[13px] ${detailTab === "fit" ? "border border-[var(--color-border)] bg-white font-medium text-[var(--color-primary-dark)]" : "text-[var(--color-text-secondary)]"}`}>适合我吗</button>
             </div>
+
+            {detailTab === "jd" && (
+              <div className="mt-3 max-h-[calc(100vh-300px)] min-h-[160px] flex-1 space-y-4 overflow-y-auto pr-1">
+                <TextSection title="岗位职责">{detail.responsibilities || detail.description || "原始岗位没有提供足够的职责描述，建议向招聘方确认。"}</TextSection>
+                <TextSection title="任职要求">{detail.requirements || "原始岗位没有单独提供任职要求，不能据此推断学历或经验门槛。"}</TextSection>
+                {job.skills.length > 0 && <div className="flex flex-wrap gap-2">{job.skills.map((skill) => <span key={skill} className="rounded-[6px] bg-[var(--color-primary-soft)] px-2.5 py-1 text-xs text-[var(--color-primary-dark)]">{skill}</span>)}</div>}
+                {detail.benefits && <TextSection title="福利与工作安排">{detail.benefits}</TextSection>}
+                {(jobConditions.length > 0 || companyFacts.length > 0) && (
+                  <div className="rounded-[10px] bg-[var(--color-bg-warm)] p-3 text-xs leading-5 text-[var(--color-text-secondary)]">
+                    {jobConditions.length > 0 && <p>明确条件：{jobConditions.map(([label, value]) => `${label} ${value}`).join(" · ")}</p>}
+                    <p className="mt-1">企业：{detail.company.name}{companyFacts.length ? ` · ${companyFacts.join(" · ")}` : ""}</p>
+                    <div className="mt-2 flex flex-wrap gap-3">{companyWebsite && <a href={companyWebsite} target="_blank" rel="noreferrer" className="text-[var(--color-primary-dark)] underline underline-offset-4">企业官网</a>}{careerPage && <a href={careerPage} target="_blank" rel="noreferrer" className="text-[var(--color-primary-dark)] underline underline-offset-4">招聘主页</a>}</div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {detailTab === "fit" && (
+              <div id="resume-analysis" className="mt-3 max-h-[calc(100vh-300px)] min-h-[160px] flex-1 overflow-y-auto pr-1">
+                {guardResult ? (
+                  <>
+                    <div className="grid gap-4 md:grid-cols-[8rem_1fr] md:items-start">
+                      <div><p className="text-xs text-[var(--color-text-muted)]">综合证据匹配度</p><p className="mt-1 text-2xl font-semibold">{guardResult.match_score}%</p></div>
+                      <div><ScoreChips breakdown={guardResult.score_breakdown} /><p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">{guardResult.summary}</p></div>
+                    </div>
+                    <div className="mt-3 grid gap-3 md:grid-cols-2">
+                      <AnalysisList title="你已经带来的底气" items={guardResult.strengths.length > 0 ? guardResult.strengths : guardResult.matched_skills.map((skill) => `你已经有 ${skill} 的相关证据`)} tone="good" />
+                      <AnalysisList title="还缺的证据" items={guardResult.missing_skills.map((skill) => `还缺少 ${skill} 的稳定证据`)} tone="warn" />
+                      <AnalysisList title="需要向招聘方确认" items={guardResult.risks} tone="warn" />
+                      <AnalysisList title="建议下一步" items={guardResult.suggestions} tone="neutral" />
+                    </div>
+                  </>
+                ) : (
+                  <div className="rounded-[10px] border border-dashed border-[var(--color-border)] bg-[var(--color-bg-warm)] p-4 text-sm leading-6 text-[var(--color-text-secondary)]">{resumes.length > 0 ? "在右侧选择简历并开始分析后，这里会按证据、缺口、风险和行动列出结果。" : <>还没有简历版本。<Link href="/profile" className="ml-1 font-medium text-[var(--color-primary-dark)] underline underline-offset-4">去管理简历</Link></>}</div>
+                )}
+              </div>
+            )}
           </div>
 
-          <aside className="border-t border-[var(--color-border-light)] bg-[var(--color-bg-warm)] p-6 lg:border-l lg:border-t-0 lg:p-7">
-            <p className="text-xs font-semibold text-[var(--color-primary-dark)]">机会</p>
-            <h2 className="text-base mt-2 font-semibold">用简历核对这份 JD</h2>
-            <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">得到能力证据、差距和需要向招聘方确认的问题。</p>
-            {listScore != null && !guardResult && <div className="mt-4 rounded-[10px] bg-white px-3 py-2 text-xs text-[var(--color-text-secondary)]"><span className="font-semibold text-[var(--color-primary-dark)]">证据匹配度 {listScore}%</span><span className="ml-1">与详情分析采用相同评分口径。</span></div>}
-            <div className="mt-5 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => void saveIntent("saved")} disabled={targetBusy || targetRecord?.status === "target"} className={`rounded-[10px] border px-3 py-2.5 text-sm font-medium disabled:opacity-60 ${targetRecord?.status === "saved" ? "border-[var(--color-primary)] bg-white text-[var(--color-primary-dark)]" : "border-[var(--color-border)] bg-white text-[var(--color-text-secondary)]"}`}>{targetRecord?.status === "saved" ? "已收藏" : "收藏岗位"}</button>
-              <button type="button" onClick={() => void saveIntent("target")} disabled={targetBusy} className={`rounded-[10px] px-3 py-2.5 text-sm font-medium disabled:opacity-60 ${targetRecord?.status === "target" ? "bg-[var(--color-primary-selected)] text-[var(--color-primary-dark)]" : "bg-[var(--color-primary)] text-white"}`}>{targetRecord?.status === "target" ? "已设为目标" : "设为目标"}</button>
+          <aside className="max-h-[calc(100vh-150px)] overflow-y-auto border-t border-[var(--color-border-light)] bg-[var(--color-bg-warm)] p-5 lg:border-l lg:border-t-0">
+            <h2 className="text-base font-semibold">用简历核对这份 JD</h2>
+            <p className="mt-1 text-xs leading-5 text-[var(--color-text-secondary)]">得到能力证据、差距和需确认项。</p>
+            {listScore != null && !guardResult && <div className="mt-3 rounded-[10px] bg-white px-3 py-2 text-xs text-[var(--color-text-secondary)]"><span className="font-semibold text-[var(--color-primary-dark)]">证据匹配度 {listScore}%</span><span className="ml-1">与详情分析采用相同评分口径。</span></div>}
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => void saveIntent("saved")} disabled={targetBusy || targetRecord?.status === "target"} className={`rounded-[10px] border px-3 py-2 text-sm font-medium disabled:opacity-60 ${targetRecord?.status === "saved" ? "border-[var(--color-primary)] bg-white text-[var(--color-primary-dark)]" : "border-[var(--color-border)] bg-white text-[var(--color-text-secondary)]"}`}>{targetRecord?.status === "saved" ? "已收藏" : "收藏岗位"}</button>
+              <button type="button" onClick={() => void saveIntent("target")} disabled={targetBusy} className={`rounded-[10px] px-3 py-2 text-sm font-medium disabled:opacity-60 ${targetRecord?.status === "target" ? "bg-[var(--color-primary-selected)] text-[var(--color-primary-dark)]" : "bg-[var(--color-primary)] text-white"}`}>{targetRecord?.status === "target" ? "已设为目标" : "设为目标"}</button>
             </div>
-            {targetRecord?.status === "target" && <div className="mt-3 grid grid-cols-2 gap-2"><Link href="/opportunity?view=prep" className="rounded-[10px] border border-[var(--color-primary)] bg-white px-3 py-2 text-center text-sm font-medium text-[var(--color-primary-dark)]">生成能力路线 →</Link><Link href="/opportunity?view=prep" className="rounded-[10px] border border-[var(--color-primary)] bg-white px-3 py-2 text-center text-sm font-medium text-[var(--color-primary-dark)]">微调投递简历 →</Link></div>}
-            {targetRecord?.status === "saved" && <Link href="/opportunity?view=prep" className="mt-3 flex justify-center text-xs font-medium text-[var(--color-primary-dark)] hover:underline">在“我的准备”里查看收藏 →</Link>}
+            {targetRecord?.status === "target" && <div className="mt-2 grid grid-cols-2 gap-2"><Link href="/opportunity?view=prep" className="rounded-[10px] border border-[var(--color-primary)] bg-white px-3 py-2 text-center text-sm font-medium text-[var(--color-primary-dark)]">生成能力路线 →</Link><Link href="/opportunity?view=prep" className="rounded-[10px] border border-[var(--color-primary)] bg-white px-3 py-2 text-center text-sm font-medium text-[var(--color-primary-dark)]">微调投递简历 →</Link></div>}
+            {targetRecord?.status === "saved" && <Link href="/opportunity?view=prep" className="mt-2 flex justify-center text-xs font-medium text-[var(--color-primary-dark)] hover:underline">在“我的准备”里查看收藏 →</Link>}
             {resumes.length > 0 ? <>
-              <label className="mt-5 block text-xs text-[var(--color-text-muted)]" htmlFor="resume-version">分析所用简历</label>
-              <select id="resume-version" value={selectedResumeId ?? ""} onChange={(event) => { setSelectedResumeId(Number(event.target.value)); setGuardResult(null); }} className="mt-1 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-3 text-sm">{resumes.map((resume) => <option key={resume.id} value={resume.id}>v{resume.version_number} · {resume.display_name}{resume.is_active ? "（当前）" : ""}</option>)}</select>
-              <button type="button" onClick={() => void startGuarding()} disabled={saving || selectedResumeId == null} className="btn-primary mt-4 w-full disabled:cursor-wait disabled:opacity-60">{saving ? "分析进行中" : guardResult ? "重新分析" : `分析简历 v${selectedResume?.version_number ?? "-"} 并加入守护`}</button>
+              <label className="mt-3 block text-xs text-[var(--color-text-muted)]" htmlFor="resume-version">分析所用简历</label>
+              <select id="resume-version" value={selectedResumeId ?? ""} onChange={(event) => { setSelectedResumeId(Number(event.target.value)); setGuardResult(null); }} className="mt-1 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 py-2 text-sm">{resumes.map((resume) => <option key={resume.id} value={resume.id}>v{resume.version_number} · {resume.display_name}{resume.is_active ? "（当前）" : ""}</option>)}</select>
+              <button type="button" onClick={() => void startGuarding()} disabled={saving || selectedResumeId == null} className="btn-primary mt-3 w-full disabled:cursor-wait disabled:opacity-60">{saving ? "分析进行中" : guardResult ? "重新分析" : `分析简历 v${selectedResume?.version_number ?? "-"} 并加入守护`}</button>
               {saving && guardStartedAt !== null && <GuardProgress startedAt={guardStartedAt} />}
-              {guardResult && <Link href={`/events/${guardResult.event_id}`} className="mt-3 flex justify-center text-sm font-medium text-[var(--color-primary-dark)] hover:underline">查看守护事件 →</Link>}
-              <p className="mt-4 text-xs leading-5 text-[var(--color-text-muted)]">AI 结果是待你确认的辅助草稿；不可用时会明确降级为规则核对，不代表录用概率。</p>
-            </> : <div className="mt-5 rounded-[10px] bg-white p-4 text-sm leading-6 text-[var(--color-text-secondary)]"><p>还没有可用的简历版本。</p><Link href="/profile" className="mt-2 inline-flex font-medium text-[var(--color-primary-dark)] underline underline-offset-4">前往个人中心添加简历 →</Link></div>}
-            {applyUrl && <a href={applyUrl} target="_blank" rel="noreferrer" className="mt-4 flex w-full justify-center rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-3 text-sm font-medium text-[var(--color-primary-dark)]">查看原始岗位 / 投递</a>}
+              {guardResult && <Link href={`/events/${guardResult.event_id}`} className="mt-2 flex justify-center text-sm font-medium text-[var(--color-primary-dark)] hover:underline">查看守护事件 →</Link>}
+              <p className="mt-2 text-xs leading-5 text-[var(--color-text-muted)]">AI 结果需你确认；失败时降级为规则核对。</p>
+            </> : <div className="mt-3 rounded-[10px] bg-white p-4 text-sm leading-6 text-[var(--color-text-secondary)]"><p>还没有可用的简历版本。</p><Link href="/profile" className="mt-2 inline-flex font-medium text-[var(--color-primary-dark)] underline underline-offset-4">去管理简历</Link></div>}
+            {applyUrl && <a href={applyUrl} target="_blank" rel="noreferrer" className="mt-3 flex w-full justify-center rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-primary-dark)]">查看原始岗位 / 投递</a>}
+            <details className="mt-3 rounded-[10px] border border-[var(--color-border)] bg-white"><summary className="cursor-pointer list-none px-3 py-2 text-xs font-medium text-[var(--color-primary-dark)]">来源与时效 · 首次 {dateTime(detail.first_seen_at)}</summary><div className="max-h-40 space-y-2 overflow-y-auto border-t border-[var(--color-border-light)] px-3 py-2">{job.sources.map((source) => { const sourceUrl = safeExternalUrl(source.source_url); return <div key={source.source_id} className="text-xs"><p className="font-medium">{source.source_name}</p><p className="text-[var(--color-text-muted)]">{dateTime(source.observed_at)}</p>{sourceUrl && <a href={sourceUrl} target="_blank" rel="noreferrer" className="text-[var(--color-primary-dark)] underline underline-offset-2">打开来源</a>}</div>; })}</div></details>
           </aside>
         </div>
         {error && <p className="border-t border-[var(--color-danger)]/30 bg-[var(--color-danger-light)] px-6 py-3 text-sm text-[var(--color-danger)] md:px-10" role="alert">{error}</p>}
       </section>
 
-      <section className="grid gap-5 xl:grid-cols-[1.35fr_0.65fr]">
-        <article className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8">
-          <div className="space-y-8 divide-y divide-[var(--color-border-light)]">
-            <TextSection title="岗位职责">{detail.responsibilities || detail.description || "原始岗位没有提供足够的职责描述，建议向招聘方确认。"}</TextSection>
-            <div className="pt-8"><TextSection title="任职要求">{detail.requirements || "原始岗位没有单独提供任职要求，不能据此推断学历或经验门槛。"}</TextSection>{job.skills.length > 0 && <div className="mt-5 flex flex-wrap gap-2">{job.skills.map((skill) => <span key={skill} className="tag tag-primary">{skill}</span>)}</div>}</div>
-            {detail.benefits && <div className="pt-8"><TextSection title="福利与工作安排">{detail.benefits}</TextSection>{detail.work_time && <p className="mt-3 text-sm text-[var(--color-text-secondary)]">工作时间：{detail.work_time}</p>}</div>}
-          </div>
-        </article>
-
-        <div className="space-y-5">
-          <article className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6">
-            <h2 className="text-base font-semibold">岗位明确条件</h2>
-            {jobConditions.length > 0 ? <dl className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-1">{jobConditions.map(([label, value]) => <div key={label}><dt className="text-xs text-[var(--color-text-muted)]">{label}</dt><dd className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">{value}</dd></div>)}</dl> : <p className="mt-4 text-sm leading-6 text-[var(--color-text-muted)]">原始岗位未结构化填写学历、经验或专业条件，请以任职要求原文为准。</p>}
-          </article>
-          <article className="rounded-[10px] border border-[var(--color-border-light)] bg-white p-6">
-            <h2 className="text-base font-semibold">企业信息</h2>
-            <p className="mt-4 font-medium">{detail.company.name}</p>
-            {companyFacts.length > 0 && <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">{companyFacts.join(" · ")}</p>}
-            {detail.company.description && <p className="mt-4 line-clamp-4 text-sm leading-6 text-[var(--color-text-secondary)]">{detail.company.description}</p>}
-            <div className="mt-4 flex flex-wrap gap-3 text-sm">{companyWebsite && <a href={companyWebsite} target="_blank" rel="noreferrer" className="text-[var(--color-primary-dark)] underline underline-offset-4">企业官网</a>}{careerPage && <a href={careerPage} target="_blank" rel="noreferrer" className="text-[var(--color-primary-dark)] underline underline-offset-4">招聘官网</a>}</div>
-          </article>
-        </div>
-      </section>
-
-      <section id="resume-analysis" className="scroll-mt-24 rounded-[10px] border border-[var(--color-border-light)] bg-white p-6 md:p-8" aria-labelledby="resume-analysis-title">
-        <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold text-[var(--color-primary-dark)]">简历与岗位差距</p><h2 id="resume-analysis-title" className="text-base mt-1 font-semibold">这份机会适合我吗？</h2></div><Link href="/profile" className="text-sm font-medium text-[var(--color-primary-dark)] hover:underline">管理简历</Link></div>
-        {guardResult ? <>
-          <div className="mt-6 grid gap-5 md:grid-cols-[10rem_1fr] md:items-center"><div><p className="text-xs text-[var(--color-text-muted)]">综合证据匹配度</p><p className="mt-1 text-[28px] font-semibold">{guardResult.match_score}%</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">不是录用概率</p></div><div><div className="h-2.5 overflow-hidden rounded-full bg-white"><div className={`h-full rounded-full ${guardResult.score_breakdown.hard_gate_failed ? "bg-[#b42318]" : "bg-[var(--color-primary)]"}`} style={{ width: `${guardResult.match_score}%` }} /></div>{guardResult.score_breakdown.hard_gate_failed && <p role="alert" className="mt-3 rounded-[8px] border border-[#f1c0bb] bg-[#fdf1f0] px-3 py-2 text-sm font-medium text-[#b42318]">硬门槛未满足：{guardResult.score_breakdown.unmet_gates?.join("、")}。总分最高 {guardResult.score_breakdown.hard_gate_cap ?? 40}，先向招聘方确认能否放宽，再决定是否投入准备。</p>}<div className="mt-3 flex flex-wrap gap-2 text-xs"><ScoreChips breakdown={guardResult.score_breakdown} /></div><p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">{guardResult.summary}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">统一评分由系统按固定权重计算，AI 只解释证据和建议。</p></div></div>
-          <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4"><AnalysisList title="你已经带来的底气" items={guardResult.strengths.length > 0 ? guardResult.strengths : guardResult.matched_skills.map((skill) => `你已经有 ${skill} 的相关证据`)} tone="good" /><AnalysisList title="还可以补强的地方" items={guardResult.missing_skills.map((skill) => `${skill}：当前简历暂未体现，不代表你没有`)} tone="warn" /><AnalysisList title="值得再确认" items={guardResult.risks} tone="neutral" /><AnalysisList title="接下来可以这样做" items={guardResult.suggestions} tone="neutral" /></div>
-        </> : <div className="mt-6 rounded-[10px] border border-dashed border-[var(--color-border)] bg-[var(--color-bg-warm)] p-6 text-sm leading-6 text-[var(--color-text-secondary)]">{resumes.length > 0 ? "在上方选择简历并主动开始分析后，这里会按证据、缺口、风险和行动四部分展示结果。" : "先在个人中心保存一份简历，再回到岗位详情进行针对性分析。"}</div>}
-      </section>
-
-      <details className="group rounded-[10px] border border-[var(--color-border-light)] bg-white">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5"><span><span className="font-semibold">来源与时效</span><span className="ml-3 text-xs text-[var(--color-text-muted)]">首次 {dateTime(detail.first_seen_at)} · 最后 {dateTime(detail.last_seen_at)}</span></span><span className="text-sm text-[var(--color-primary-dark)] group-open:hidden">展开查看</span><span className="hidden text-sm text-[var(--color-primary-dark)] group-open:inline">收起</span></summary>
-        <div className="border-t border-[var(--color-border-light)] px-6 py-5"><div className="grid gap-3 md:grid-cols-2">{job.sources.map((source) => { const sourceUrl = safeExternalUrl(source.source_url); return <div key={source.source_id} className="rounded-[10px] bg-[var(--color-bg-warm)] p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-medium">{source.source_name}</p><span className="text-xs text-[var(--color-text-muted)]">{dateTime(source.observed_at)}</span></div>{sourceUrl ? <a href={sourceUrl} target="_blank" rel="noreferrer" className="mt-2 block break-all text-xs text-[var(--color-primary-dark)] underline underline-offset-4">查看原始来源</a> : <p className="mt-2 text-xs text-[var(--color-text-muted)]">来源地址未公开</p>}</div>; })}</div></div>
-      </details>
     </div>
   );
 }

@@ -368,20 +368,19 @@ export default function SalaryPage() {
   const cityNames = cities.length > 0 ? cities.map(c => c.name) : ["北京", "上海", "广州", "深圳", "杭州", "成都", "武汉", "南京", "西安", "长沙"];
 
   return (
-    <div className="w-full space-y-4">
+    <div className="w-full space-y-2">
       <div>
-        
-        <h1 className="text-2xl mt-2 font-bold leading-[34px]">{sourceOffer ? "这份 Offer 的到手收入" : "到手收入计算"}</h1>
-        <p className="mt-2 text-sm text-[var(--color-text-secondary)]">调整参数后结果会实时更新；只有点击保存，输入与结果才会进入你的职场材料。</p>
+        <h1 className="text-2xl font-bold leading-[34px]">{sourceOffer ? "这份 Offer 的到手收入" : "到手收入计算"}</h1>
+        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">调整后实时更新；保存后才进入职场材料。</p>
       </div>
 
       {sourceLoading && <section className="h-28 animate-pulse rounded-[10px] bg-white" aria-label="正在读取 Offer 记录" />}
       {!sourceLoading && sourceError && <section className="rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg-warm)] p-5" role="alert"><p className="font-medium text-[var(--color-primary-dark)]">Offer 参数没有带过来</p><p className="mt-1 text-sm leading-6 text-[var(--color-primary-dark)]">{sourceError}。你仍可独立试算，但保存后不会自动关联到该 Offer。</p></section>}
-      {!sourceLoading && sourceOffer && <section className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] px-5 py-4">
+      {!sourceLoading && sourceOffer && <section className="rounded-[10px] border border-[var(--color-primary-selected)] bg-[var(--color-primary-soft)] px-4 py-3">
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-start">
           <div>
             <div className="flex flex-wrap items-center gap-2"><span className="rounded-[6px] bg-white px-3 py-1 text-xs font-semibold text-[var(--color-primary-dark)]">已从 Offer 带入</span><span className="text-xs text-[var(--color-primary-dark)]">调整不会改写 Offer 原始记录</span></div>
-            <h2 className="text-base mt-2 font-semibold">{sourceOffer.name || sourceOffer.company_name || "这份 Offer"}</h2>
+            <h2 className="text-sm mt-1 font-semibold">{sourceOffer.name || sourceOffer.company_name || "这份 Offer"}</h2>
             <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{sourceOffer.company_name || "公司待确认"} · {sourceOffer.job_title || "岗位待确认"} · {sourceOffer.city || "城市待确认"}</p>
           </div>
           <div className="flex flex-wrap gap-3 text-sm">
@@ -389,7 +388,7 @@ export default function SalaryPage() {
             <Link href={`/decision#offer-${sourceOffer.id}`} className="font-medium text-[var(--color-primary-dark)] hover:underline">查看决策</Link>
           </div>
         </div>
-        <div className="mt-3 grid gap-3 text-xs sm:grid-cols-4">
+        <div className="mt-2 grid gap-2 text-xs sm:grid-cols-4">
           <div className=""><p className="text-[var(--color-text-muted)]">带入基本月薪</p><p className="mt-1 font-semibold">{(sourceOffer.fixed_salary ?? sourceOffer.monthly_salary) == null ? "待手动填写" : `¥${Number(sourceOffer.fixed_salary ?? sourceOffer.monthly_salary).toLocaleString("zh-CN")}`}</p></div>
           <div className=""><p className="text-[var(--color-text-muted)]">带入浮动收入</p><p className="mt-1 font-semibold">{sourceOffer.variable_salary == null ? "待手动填写" : `¥${Number(sourceOffer.variable_salary).toLocaleString("zh-CN")}/月`}</p></div>
           <div className=""><p className="text-[var(--color-text-muted)]">带入发薪月数</p><p className="mt-1 font-semibold">{sourceOffer.salary_months == null ? "待手动填写" : `${sourceOffer.salary_months} 薪`}</p></div>
@@ -398,9 +397,9 @@ export default function SalaryPage() {
         
       </section>}
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
         {/* 左侧：参数输入 */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-2 space-y-3">
           {/* 基本信息 */}
           <div className="card">
             <h2 className="text-sm font-semibold mb-3 text-[var(--color-text-secondary)]">基本信息</h2>
