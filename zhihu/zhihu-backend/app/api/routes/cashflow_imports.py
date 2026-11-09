@@ -88,10 +88,10 @@ from app.services.cashflow_tencent_ocr_service import tencent_ocr_configured
 def _ocr_consent_message() -> str:
     if settings.TENCENT_OCR_ENABLED:
         return (
-            "请先确认：识别所需的派生图片切片会发送至腾讯云 OCR；"
+            "请先确认：默认使用本机 OCR；仅在本机识别失败时，派生图片切片才可能发送至腾讯云 OCR；"
             "返回文字经本地规则处理，疑难文字才会发送至职护当前 AI，确认后才入账"
         )
-    return "请先确认：图片仅在本地 OCR，脱敏后的文字将发送至当前 AI 服务进行结构化识别"
+    return "请先确认：图片仅在本机 OCR，脱敏后的文字将发送至当前 AI 服务进行结构化识别"
 
 
 router = APIRouter()
@@ -207,17 +207,21 @@ def get_cashflow_import_capabilities(
     from app.services.cashflow_ai_intake_service import local_ocr_available
     local_ocr_configured = local_ocr_available()
     cloud_ocr_configured = tencent_ocr_configured()
-    ocr_engine_configured = cloud_ocr_configured or local_ocr_configured
-    if cloud_ocr_configured and local_ocr_configured:
-        ocr_message = "腾讯云高精度 OCR 已配置，本机 OCR 可在失败或额度不足时降级"
-    elif cloud_ocr_configured:
-        ocr_message = "腾讯云高精度 OCR 已配置；派生图片切片会发送至腾讯云"
+    ocr_engine_configured = local_ocr_configured or cloud_ocr_configured
+    if local_ocr_configured and cloud_ocr_configured and ai_configured:
+        ocr_message = "默认本机 RapidOCR；腾讯云 OCR 仅在本机失败时可选降级，并配合职护 AI"
     elif local_ocr_configured and ai_configured:
-        ocr_message = "腾讯云 OCR 未启用，当前使用本机 OCR 与职护 AI"
+        ocr_message = "默认本机 RapidOCR，配合职护 AI 结构化识别"
+    elif local_ocr_configured:
+        ocr_message = "本机 RapidOCR 已就绪，但职护当前 AI 尚未启用"
+    elif cloud_ocr_configured and ai_configured:
+        ocr_message = "本机 OCR 不可用，将使用已配置的腾讯云 OCR 与职护 AI"
+    elif cloud_ocr_configured:
+        ocr_message = "本机 OCR 不可用；腾讯云 OCR 已配置，但职护当前 AI 尚未启用"
     elif not ocr_engine_configured and not ai_configured:
-        ocr_message = "腾讯云和本机 OCR 均尚未就绪，职护当前 AI 也未启用"
+        ocr_message = "本机 OCR 与腾讯云 OCR 均尚未就绪，职护当前 AI 也未启用"
     elif not ocr_engine_configured:
-        ocr_message = "腾讯云和本机 OCR 均尚未就绪"
+        ocr_message = "本机 OCR 与腾讯云 OCR 均尚未就绪"
     else:
         ocr_message = ai_message
 

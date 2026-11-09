@@ -326,7 +326,105 @@ class CashflowVisionAIIntakeTest(unittest.TestCase):
             )
         )
 
+    def test_rapidocr_sample_wechat_screenshot_parses_transactions_end_to_end(self):
+        fixture = Path(__file__).resolve().parent / "fixtures" / "cashflow_wechat_sample.png"
+        self.assertTrue(fixture.exists(), "missing RapidOCR sample fixture")
+        content = fixture.read_bytes()
+        with patch.object(settings, "TENCENT_OCR_ENABLED", False):
+            text, locator, metadata = intake._recognize_image_text(
+                user_id=42,
+                content=content,
+                detected_type="image/png",
+            )
+        self.assertEqual("local-rapidocr", locator["ocr_provider"])
+        self.assertEqual("local-rapidocr", metadata["ocr_provider"])
+        self.assertIn("美团外卖", text)
+        self.assertIn("36.50", text)
+        self.assertIn("地铁", text)
+        self.assertIn("200.00", text)
+        self.assertIn("中国移动", text)
+
+        with patch.object(intake.httpx, "post") as post:
+            result = intake.parse_ocr_text_intake_complete(
+                user_id=42,
+                ocr_text=text,
+                content_hash="fixture-wechat-sample",
+            )
+        post.assert_not_called()
+        self.assertGreaterEqual(result.program_candidate_count, 4)
+        merchants = " ".join(
+            str(item.merchant or item.description or "") for item in result.parsed
+        )
+        amounts = {str(item.amount) for item in result.parsed}
+        self.assertIn("美团", merchants)
+        self.assertIn("金鑫", merchants)
+        self.assertTrue({"36.50", "4.00", "200.00", "30.00"} <= amounts)
+
+    def test_recognize_image_text_prefers_local_rapidocr_when_tencent_enabled(self):
+
+        image = _png_stub(640, 480, b"prefer-local")
+        with (
+            patch.object(settings, "TENCENT_OCR_ENABLED", True),
+            patch.object(
+                intake,
+                "_local_ocr",
+                return_value="2026-08-21 美团外卖 支出 ￥36.50",
+            ) as local_ocr,
+            patch.object(intake, "recognize_with_tencent_cloud") as cloud_ocr,
+        ):
+            text, locator, metadata = intake._recognize_image_text(
+                user_id=42,
+                content=image,
+                detected_type="image/png",
+            )
+        local_ocr.assert_called_once()
+        cloud_ocr.assert_not_called()
+        self.assertEqual("2026-08-21 美团外卖 支出 ￥36.50", text)
+        self.assertEqual("local-rapidocr", locator["ocr_provider"])
+        self.assertEqual("local-rapidocr", metadata["ocr_provider"])
+        self.assertFalse(metadata["image_slice_sent_to_tencent_cloud"])
+
+    def test_recognize_image_text_falls_back_to_tencent_when_local_fails(self):
+        image = _png_stub(640, 480, b"fallback-cloud")
+        from app.services.cashflow_tencent_ocr_service import TencentOCRLine, TencentOCRResult
+
+        cloud_result = TencentOCRResult(
+            text="2026-08-21 地铁 支出 ￥4.00",
+            lines=[
+                TencentOCRLine(
+                    text="2026-08-21 地铁 支出 ￥4.00",
+                    confidence=97.0,
+                    polygon=[{"x": 1, "y": 1}, {"x": 2, "y": 1}, {"x": 2, "y": 2}, {"x": 1, "y": 2}],
+                )
+            ],
+            request_id="fallback-request",
+        )
+        with (
+            patch.object(settings, "TENCENT_OCR_ENABLED", True),
+            patch.object(
+                intake,
+                "_local_ocr",
+                side_effect=HTTPException(
+                    status_code=422,
+                    detail={"code": "cashflow_vision_ocr_failed", "message": "本机失败"},
+                ),
+            ),
+            patch.object(intake, "recognize_with_tencent_cloud", return_value=cloud_result) as cloud_ocr,
+        ):
+            text, locator, metadata = intake._recognize_image_text(
+                user_id=42,
+                content=image,
+                detected_type="image/png",
+            )
+        cloud_ocr.assert_called_once()
+        self.assertEqual("2026-08-21 地铁 支出 ￥4.00", text)
+        self.assertEqual("tencent-cloud", locator["ocr_provider"])
+        self.assertEqual("tencent-cloud", metadata["ocr_provider"])
+        self.assertTrue(metadata["image_slice_sent_to_tencent_cloud"])
+        self.assertEqual("cashflow_vision_ocr_failed", metadata["cloud_fallback_reason"])
+
     def test_image_magic_is_authoritative_and_declared_type_must_not_conflict(self):
+
         png = b"\x89PNG\r\n\x1a\n" + b"test"
         jpeg = b"\xff\xd8\xff" + b"test"
 

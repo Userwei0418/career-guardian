@@ -942,7 +942,7 @@ function AIConfigurationTab() {
           <div>
             
             <h2 className="text-base mt-2 font-semibold">统一服务配置</h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--color-text-secondary)]">统一维护文本模型、语音、实时对话、图片生成和腾讯云文字识别服务，并集中查看调用情况与配置操作记录。</p>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--color-text-secondary)]">统一维护文本模型、语音、实时对话、图片生成和可选的腾讯云文字识别降级服务，并集中查看调用情况与配置操作记录。</p>
           </div>
           <div className={`rounded-[10px] px-4 py-3 text-sm ${enabled ? "bg-[var(--color-primary-soft)] text-[var(--color-primary-dark)]" : "bg-[var(--color-bg-warm)] text-[var(--color-text-secondary)]"}`}>
             <p className="font-medium">{enabled ? "模型服务已启用" : "模型服务已停用"}</p>
@@ -962,7 +962,7 @@ function AIConfigurationTab() {
           <div>
             
             <h3 id="tencent-ocr-service-title" className="text-[15px] mt-2 font-semibold">{tencentOcr.display_name}</h3>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)]">普通票据和长截图切片使用；配置只读地来自后端环境变量，完整密钥不会进入页面。</p>
+            <p className="mt-1 text-sm text-[var(--color-text-muted)]">收支截图默认本机 RapidOCR；腾讯云仅在本机失败且此处启用时可选降级。配置只读来自后端环境变量，完整密钥不会进入页面。</p>
           </div>
           <span className={`inline-flex w-fit items-center rounded-[6px] px-3 py-1.5 text-xs font-medium whitespace-nowrap ${tencentOcr.enabled && tencentOcr.configured ? "bg-[var(--color-primary-soft)] text-[var(--color-primary-dark)]" : tencentOcr.enabled ? "bg-[var(--color-bg-warm)] text-[var(--color-primary-dark)]" : "bg-[var(--color-bg-warm)] text-[var(--color-text-secondary)]"}`}>{tencentOcr.enabled && tencentOcr.configured ? "已启用并配置" : tencentOcr.enabled ? "已启用但配置不完整" : "等待后端刷新"}</span>
         </div>
@@ -970,7 +970,7 @@ function AIConfigurationTab() {
           <div className="px-4 py-3"><dt className="text-xs text-[var(--color-text-muted)]">供应商 / 接口</dt><dd className="mt-1 text-sm font-medium">{tencentOcr.provider_name}</dd><dd className="mt-1 text-xs text-[var(--color-text-muted)] break-all">{tencentOcr.model}</dd></div>
           <div className="px-4 py-3"><dt className="text-xs text-[var(--color-text-muted)]">区域 / 超时</dt><dd className="mt-1 text-sm font-medium">{tencentOcr.region}</dd><dd className="mt-1 text-xs text-[var(--color-text-muted)]">{tencentOcr.request_timeout_seconds} 秒 · 单批最多 {tencentOcr.max_calls_per_batch} 次</dd></div>
           <div className="px-4 py-3"><dt className="text-xs text-[var(--color-text-muted)]">本月调用 / 免费资源额度</dt><dd className="mt-1 text-sm font-medium font-num tabular-nums">{tencentOcr.monthly_calls.toLocaleString("zh-CN")} / {tencentOcr.monthly_included_quota.toLocaleString("zh-CN")} 次</dd><dd className="mt-1 text-xs text-[var(--color-text-muted)]">免费额度还剩 {tencentOcr.remaining_included_quota.toLocaleString("zh-CN")} 次</dd></div>
-          <div className="px-4 py-3"><dt className="text-xs text-[var(--color-text-muted)]">最近调用 / 降级</dt><dd className="mt-1 text-sm font-medium">{tencentOcr.last_call_status === "success" ? "成功" : tencentOcr.last_call_status === "failed" ? "失败" : "暂无调用"}</dd><dd className="mt-1 text-xs text-[var(--color-text-muted)]">{tencentOcr.last_called_at ? formatDateTime(tencentOcr.last_called_at) : "尚未记录"} · {tencentOcr.fallback_to_tesseract ? "可降级 Tesseract" : "不降级"}</dd></div>
+          <div className="px-4 py-3"><dt className="text-xs text-[var(--color-text-muted)]">最近调用 / 降级</dt><dd className="mt-1 text-sm font-medium">{tencentOcr.last_call_status === "success" ? "成功" : tencentOcr.last_call_status === "failed" ? "失败" : "暂无调用"}</dd><dd className="mt-1 text-xs text-[var(--color-text-muted)]">{tencentOcr.last_called_at ? formatDateTime(tencentOcr.last_called_at) : "尚未记录"} · {tencentOcr.fallback_to_tesseract ? "默认本机 RapidOCR，云端仅作可选降级" : "本机失败时也不走云端"}</dd></div>
         </dl>
         <div className="mt-4 px-4 py-3"><div className="flex flex-wrap items-center justify-between gap-2 text-xs"><span className="font-medium text-[var(--color-text-secondary)]">应用保护阈值 {tencentOcr.monthly_soft_limit.toLocaleString("zh-CN")} 次</span><span className="text-[var(--color-text-secondary)]">预留 {tencentOcr.safety_reserve_calls.toLocaleString("zh-CN")} 次 · 距软停止还剩 {tencentOcr.remaining_before_soft_limit.toLocaleString("zh-CN")} 次</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-white" aria-label={`本月已使用 ${tencentOcr.monthly_calls} 次，免费资源额度 ${tencentOcr.monthly_included_quota} 次，应用软停止阈值 ${tencentOcr.monthly_soft_limit} 次`}><div className="h-full rounded-full bg-[var(--color-text-muted)]" style={{ width: `${tencentOcr.monthly_included_quota > 0 ? Math.min(100, tencentOcr.monthly_calls / tencentOcr.monthly_included_quota * 100) : 0}%` }} /></div></div>
       </section>

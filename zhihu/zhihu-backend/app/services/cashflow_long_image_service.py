@@ -3770,11 +3770,35 @@ def process_ocr_slice(
         # The slice bytes are now in memory. Release the attachment lookup
         # transaction before local OCR and either model call.
         db.rollback()
+        # Prefer self-hosted RapidOCR. Tencent Cloud is optional fallback only
+        # when enabled and local recognition fails within the soft call budget.
         ocr_artifact_metadata: dict[str, Any]
-        if (
-            settings.TENCENT_OCR_ENABLED
-            and target_sequence <= max(0, int(settings.TENCENT_OCR_MAX_CALLS_PER_BATCH))
-        ):
+        local_error: HTTPException | None = None
+        try:
+            ocr_text = _local_ocr(
+                user_id=user_id,
+                content=slice_content,
+                detected_type="image/png",
+                expected_data_epoch=expected_data_epoch,
+            )
+            source_locator["ocr_provider"] = "local-rapidocr"
+            ocr_artifact_metadata = {
+                "ocr_provider": "local-rapidocr",
+                "ocr_model": "rapidocr-onnxruntime-ch",
+                "image_slice_sent_to_tencent_cloud": False,
+                "cloud_fallback_reason": None,
+            }
+        except HTTPException as exc:
+            detail = exc.detail if isinstance(exc.detail, dict) else {}
+            if detail.get("code") != "cashflow_vision_ocr_failed":
+                raise
+            local_error = exc
+            can_use_tencent = (
+                settings.TENCENT_OCR_ENABLED
+                and target_sequence <= max(0, int(settings.TENCENT_OCR_MAX_CALLS_PER_BATCH))
+            )
+            if not can_use_tencent:
+                raise
             try:
                 cloud_ocr = recognize_with_tencent_cloud(
                     user_id=user_id,
@@ -3806,54 +3830,10 @@ def process_ocr_slice(
                     "ocr_layout_reordered": layout_lines != cloud_ocr.lines,
                     "ocr_average_confidence": cloud_ocr.average_confidence,
                     "image_slice_sent_to_tencent_cloud": True,
+                    "cloud_fallback_reason": detail.get("code") or "cashflow_vision_ocr_failed",
                 }
-            except TencentOCRError as exc:
-                if not settings.TENCENT_OCR_FALLBACK_TO_TESSERACT:
-                    raise import_error(
-                        422,
-                        "cashflow_vision_tencent_ocr_failed",
-                        exc.user_message,
-                    ) from exc
-                ocr_text = _local_ocr(
-                    user_id=user_id,
-                    content=slice_content,
-                    detected_type="image/png",
-                    expected_data_epoch=expected_data_epoch,
-                )
-                source_locator["ocr_provider"] = "local-rapidocr"
-                ocr_artifact_metadata = {
-                    "ocr_provider": "local-rapidocr",
-                    "ocr_model": "rapidocr-onnxruntime-ch",
-                    "image_slice_sent_to_tencent_cloud": exc.request_sent,
-                    "cloud_fallback_reason": exc.code,
-                }
-        else:
-            if (
-                settings.TENCENT_OCR_ENABLED
-                and not settings.TENCENT_OCR_FALLBACK_TO_TESSERACT
-            ):
-                raise import_error(
-                    422,
-                    "cashflow_vision_tencent_ocr_batch_limit",
-                    "该批次切片数超过腾讯云 OCR 调用上限，请拆成两个批次",
-                )
-            ocr_text = _local_ocr(
-                user_id=user_id,
-                content=slice_content,
-                detected_type="image/png",
-                expected_data_epoch=expected_data_epoch,
-            )
-            source_locator["ocr_provider"] = "local-rapidocr"
-            ocr_artifact_metadata = {
-                "ocr_provider": "local-rapidocr",
-                "ocr_model": "rapidocr-onnxruntime-ch",
-                "image_slice_sent_to_tencent_cloud": False,
-                "cloud_fallback_reason": (
-                    "TencentOCRBatchCallLimitReached"
-                    if settings.TENCENT_OCR_ENABLED
-                    else None
-                ),
-            }
+            except TencentOCRError as cloud_exc:
+                raise local_error from cloud_exc
         result = parse_ocr_text_intake(
             user_id=user_id,
             ocr_text=ocr_text,

@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     IMAGE_TIMEOUT_SECONDS: int = 900
     IMAGE_MAX_DOWNLOAD_BYTES: int = 16 * 1024 * 1024
 
+    # Cashflow OCR defaults to local RapidOCR. Tencent is optional fallback only.
     TENCENT_OCR_ENABLED: bool = False
     TENCENT_OCR_SECRET_ID: Optional[str] = None
     TENCENT_OCR_SECRET_KEY: Optional[str] = None
@@ -55,6 +56,8 @@ class Settings(BaseSettings):
     TENCENT_OCR_MAX_CALLS_PER_BATCH: int = 40
     TENCENT_OCR_MONTHLY_INCLUDED_QUOTA: int = 1000
     TENCENT_OCR_MONTHLY_SOFT_LIMIT: int = 900
+    # Legacy name: kept for env compatibility. Local RapidOCR is always preferred;
+    # when True and Tencent is enabled, cloud OCR may be used only after local failure.
     TENCENT_OCR_FALLBACK_TO_TESSERACT: bool = True
 
     MARKET_API_URL: str = "http://127.0.0.1:8100"

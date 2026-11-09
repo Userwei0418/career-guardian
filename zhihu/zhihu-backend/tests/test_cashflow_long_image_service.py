@@ -749,8 +749,35 @@ class CashflowLongImageServiceTest(unittest.TestCase):
                 self.assertEqual("possible_duplicate", candidates[1].status)
                 self.assertNotIn("overlap_merge_reason", candidates[0].evidence)
 
-    def test_long_image_uses_tencent_text_coordinates_without_calling_local_ocr(self):
-        batch, _ = self._create_batch(marker=b"tencent-cloud")
+    def test_long_image_prefers_local_rapidocr_even_when_tencent_enabled(self):
+        batch, _ = self._create_batch(marker=b"local-rapidocr-first")
+        with (
+            patch.object(settings, "TENCENT_OCR_ENABLED", True),
+            patch.object(settings, "TENCENT_OCR_MAX_CALLS_PER_BATCH", 40),
+            patch("app.services.cashflow_long_image_service.recognize_with_tencent_cloud") as cloud_ocr,
+            patch(
+                "app.services.cashflow_long_image_service._local_ocr",
+                return_value="2026-08-21 12:30 午饭商户 36.50",
+            ) as local_ocr,
+            patch(
+                "app.services.cashflow_long_image_service.parse_ocr_text_intake",
+                side_effect=lambda *, content_hash, **_kwargs: self._success_result(content_hash),
+            ),
+        ):
+            batch = process_ocr_slice(self.db, user_id=self.user.id, batch_id=batch.id)
+
+        local_ocr.assert_called_once()
+        cloud_ocr.assert_not_called()
+        image_artifact = self.db.query(FinancialRecognitionArtifact).filter_by(
+            batch_id=batch.id,
+            artifact_type="image_slice",
+            sequence_number=1,
+        ).one()
+        self.assertEqual("local-rapidocr", image_artifact.artifact_metadata["ocr_provider"])
+        self.assertEqual("local-rapidocr", batch.parse_hints["recognition_progress"]["slices"][0]["ocr_provider"])
+
+    def test_long_image_falls_back_to_tencent_coordinates_when_local_ocr_fails(self):
+        batch, _ = self._create_batch(marker=b"tencent-cloud-fallback")
         cloud = TencentOCRResult(
             text="2026-08-21\n午饭商户 36.50",
             lines=[
@@ -772,7 +799,10 @@ class CashflowLongImageServiceTest(unittest.TestCase):
             patch.object(settings, "TENCENT_OCR_ENABLED", True),
             patch.object(settings, "TENCENT_OCR_MAX_CALLS_PER_BATCH", 40),
             patch("app.services.cashflow_long_image_service.recognize_with_tencent_cloud", return_value=cloud),
-            patch("app.services.cashflow_long_image_service._local_ocr") as local_ocr,
+            patch(
+                "app.services.cashflow_long_image_service._local_ocr",
+                side_effect=import_error(422, "cashflow_vision_ocr_failed", "本机 OCR 未识别到清晰文字"),
+            ),
             patch(
                 "app.services.cashflow_long_image_service.parse_ocr_text_intake",
                 side_effect=lambda *, content_hash, **_kwargs: self._success_result(content_hash),
@@ -780,7 +810,6 @@ class CashflowLongImageServiceTest(unittest.TestCase):
         ):
             batch = process_ocr_slice(self.db, user_id=self.user.id, batch_id=batch.id)
 
-        local_ocr.assert_not_called()
         self.assertEqual("processing", batch.status)
         first_slice = batch.parse_hints["recognition_progress"]["slices"][0]
         image_artifact = self.db.query(FinancialRecognitionArtifact).filter_by(
@@ -791,6 +820,10 @@ class CashflowLongImageServiceTest(unittest.TestCase):
         self.assertEqual("tencent-cloud", image_artifact.artifact_metadata["ocr_provider"])
         self.assertEqual("tencent-cloud", first_slice["ocr_provider"])
         self.assertEqual("test-request-id", image_artifact.artifact_metadata["ocr_request_id"])
+        self.assertEqual(
+            "cashflow_vision_ocr_failed",
+            image_artifact.artifact_metadata["cloud_fallback_reason"],
+        )
         candidate = self.db.query(FinancialTransactionCandidate).filter_by(batch_id=batch.id).one()
         self.assertEqual("tencent_ocr_text_polygon", candidate.evidence["candidate_region"]["method"])
         self.assertEqual(2, candidate.evidence["ocr_line_index"])

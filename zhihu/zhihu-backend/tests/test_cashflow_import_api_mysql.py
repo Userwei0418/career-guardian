@@ -167,10 +167,14 @@ class CashflowImportApiMysqlTest(unittest.TestCase):
                 "effective_ai_configuration",
                 return_value=_ai_configuration(),
             ),
+            patch(
+                "app.services.cashflow_ai_intake_service.local_ocr_available",
+                return_value=True,
+            ),
             patch.object(
-                cashflow_import_routes.shutil,
-                "which",
-                return_value="/test-only/tesseract",
+                cashflow_import_routes,
+                "tencent_ocr_configured",
+                return_value=False,
             ),
         ):
             configured = self.client.get(
@@ -186,6 +190,7 @@ class CashflowImportApiMysqlTest(unittest.TestCase):
         self.assertEqual("configured", configured_body["ocr"]["state"])
         self.assertTrue(configured_body["ocr"]["enabled"])
         self.assertIn("提交时校验", configured_body["text"]["message"])
+        self.assertIn("本机 RapidOCR", configured_body["ocr"]["message"])
 
         with (
             patch.object(
@@ -193,7 +198,15 @@ class CashflowImportApiMysqlTest(unittest.TestCase):
                 "effective_ai_configuration",
                 return_value=None,
             ),
-            patch.object(cashflow_import_routes.shutil, "which", return_value=None),
+            patch(
+                "app.services.cashflow_ai_intake_service.local_ocr_available",
+                return_value=False,
+            ),
+            patch.object(
+                cashflow_import_routes,
+                "tencent_ocr_configured",
+                return_value=False,
+            ),
         ):
             unavailable = self.client.get(
                 "/api/cashflow/imports/capabilities",

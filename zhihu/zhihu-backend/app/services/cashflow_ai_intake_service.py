@@ -1585,55 +1585,64 @@ def _recognize_image_text(
     expected_data_epoch: Optional[int] = None,
     allow_tencent: bool = True,
 ) -> tuple[str, dict[str, Any], dict[str, Any]]:
-    cloud_error: TencentOCRError | None = None
-    if allow_tencent and settings.TENCENT_OCR_ENABLED:
-        try:
-            cloud = recognize_with_tencent_cloud(
-                user_id=user_id,
-                content=content,
-                expected_data_epoch=expected_data_epoch,
-            )
-            return (
-                cloud.text,
-                {
-                    "ocr_provider": "tencent-cloud",
-                    "ocr_model": cloud.model,
-                    "ocr_line_positions": cloud.line_positions(),
-                },
-                {
-                    "ocr_provider": "tencent-cloud",
-                    "ocr_model": cloud.model,
-                    "ocr_request_id": cloud.request_id,
-                    "ocr_line_count": len(cloud.lines),
-                    "ocr_average_confidence": cloud.average_confidence,
-                    "image_slice_sent_to_tencent_cloud": True,
-                },
-            )
-        except TencentOCRError as exc:
-            cloud_error = exc
-            if not settings.TENCENT_OCR_FALLBACK_TO_TESSERACT:
-                raise import_error(
-                    422,
-                    "cashflow_vision_tencent_ocr_failed",
-                    exc.user_message,
-                ) from exc
+    """Prefer self-hosted RapidOCR; Tencent Cloud is an optional fallback only."""
+    local_error: HTTPException | None = None
+    try:
+        text = _local_ocr(
+            user_id=user_id,
+            content=content,
+            detected_type=detected_type,
+            expected_data_epoch=expected_data_epoch,
+        )
+        return (
+            text,
+            {"ocr_provider": "local-rapidocr"},
+            {
+                "ocr_provider": "local-rapidocr",
+                "ocr_model": "rapidocr-onnxruntime-ch",
+                "image_slice_sent_to_tencent_cloud": False,
+                "cloud_fallback_reason": None,
+            },
+        )
+    except HTTPException as exc:
+        detail = exc.detail if isinstance(exc.detail, dict) else {}
+        if detail.get("code") != "cashflow_vision_ocr_failed":
+            raise
+        local_error = exc
 
-    text = _local_ocr(
-        user_id=user_id,
-        content=content,
-        detected_type=detected_type,
-        expected_data_epoch=expected_data_epoch,
-    )
+    if not (allow_tencent and settings.TENCENT_OCR_ENABLED):
+        assert local_error is not None
+        raise local_error
+
+    try:
+        cloud = recognize_with_tencent_cloud(
+            user_id=user_id,
+            content=content,
+            expected_data_epoch=expected_data_epoch,
+        )
+    except TencentOCRError as exc:
+        assert local_error is not None
+        raise local_error from exc
+
     return (
-        text,
-        {"ocr_provider": "local-rapidocr"},
+        cloud.text,
         {
-            "ocr_provider": "local-rapidocr",
-            "ocr_model": "rapidocr-onnxruntime-ch",
-            "image_slice_sent_to_tencent_cloud": (
-                cloud_error.request_sent if cloud_error is not None else False
+            "ocr_provider": "tencent-cloud",
+            "ocr_model": cloud.model,
+            "ocr_line_positions": cloud.line_positions(),
+        },
+        {
+            "ocr_provider": "tencent-cloud",
+            "ocr_model": cloud.model,
+            "ocr_request_id": cloud.request_id,
+            "ocr_line_count": len(cloud.lines),
+            "ocr_average_confidence": cloud.average_confidence,
+            "image_slice_sent_to_tencent_cloud": True,
+            "cloud_fallback_reason": (
+                local_error.detail.get("code")
+                if isinstance(local_error.detail, dict)
+                else "cashflow_vision_ocr_failed"
             ),
-            "cloud_fallback_reason": cloud_error.code if cloud_error is not None else None,
         },
     )
 
