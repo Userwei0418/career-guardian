@@ -49,3 +49,6 @@
 /backups/
 **/.venv-*/
 **/*.out
+
+# Local production runtime pid/state files
+/run/

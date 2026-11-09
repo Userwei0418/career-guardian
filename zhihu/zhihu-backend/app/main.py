@@ -31,7 +31,15 @@ async def lifespan(_app: FastAPI):
         strategy_repair_worker.stop()
 
 
-app = FastAPI(title=settings.APP_NAME, version=settings.APP_VERSION, lifespan=lifespan)
+_IS_PROD = settings.APP_ENV.strip().lower() in {"staging", "production"}
+app = FastAPI(
+    title=settings.APP_NAME,
+    version=settings.APP_VERSION,
+    lifespan=lifespan,
+    docs_url=None if _IS_PROD else "/docs",
+    redoc_url=None if _IS_PROD else "/redoc",
+    openapi_url=None if _IS_PROD else "/openapi.json",
+)
 
 # Starlette inserts each newly added middleware at the outside of the stack.
 # Add the byte limiter first, then CORS, so even an early 413 emitted before

@@ -198,6 +198,43 @@
 - `scripts`：工作区检查、MySQL 迁移与本地服务脚本。
 - `.github`：持续集成和依赖更新配置。
 
+## 本机正式预览（box 生产模式）
+
+当前公开预览 `https://grokbot.zwwwblog.top/career/` 跑在本机 box 上，以前端 `next build` + `next start`、后端/市场服务无 reload 的方式作为正式环境使用。
+
+### 一键重新部署
+
+```bash
+/workspace/career-guardian/deploy.sh
+```
+
+脚本会：`git fetch/reset` 到 `origin/main` → 依赖有变才安装 → `alembic upgrade head` → `next build` → 重启前端/后端/市场服务（MySQL 与 frpc 保持监督运行）。
+
+常用参数：
+
+- `--skip-pull`：不拉代码，只构建并重启
+- `--skip-build`：不重新 `next build`，只重启进程
+
+### 进程与自愈
+
+- 启动：`ops/start-production.sh`
+- 停止应用（保留 MySQL）：`ops/stop-production.sh`
+- 状态：`ops/status.sh`
+- 每个服务由 `ops/supervise.sh` 包一层崩溃自动拉起；`ops/watchdog.sh` 每 30 秒补齐缺失服务；登录 shell 时 `ops/ensure-boot.sh` 会幂等补齐。
+- 端口：前端 `13100`，后端 `18000`，市场 `18100`，MySQL `3307`；frpc 把 `/career` 转到前端。
+
+### 回滚
+
+```bash
+cd /workspace/career-guardian
+git fetch origin
+git log --oneline origin/main -5          # 选一个旧提交
+git reset --hard <旧提交SHA>
+./deploy.sh --skip-pull
+```
+
+数据库回滚需手动从 `/workspace/career-guardian/backups/` 取 `.sql.gz` 恢复，应用回滚不会自动改库。
+
 ## 文档入口
 
 建议按以下顺序阅读：
