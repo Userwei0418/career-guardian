@@ -42,3 +42,10 @@
 .DS_Store
 .idea/
 .vscode/
+
+# Local review/audit evidence and DB backups (kept on the dev box, not in the public repo)
+/pm-review/
+/ui-audit/
+/backups/
+**/.venv-*/
+**/*.out
