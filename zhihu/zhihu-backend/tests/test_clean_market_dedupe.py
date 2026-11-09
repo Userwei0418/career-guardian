@@ -21,3 +21,16 @@ def test_cross_channel_rows_with_different_city_join_one_group():
     keys = {1: {"h#postid=x"}, 2: {"h#postid=x"}, 3: {"h#postid=x"}}  # 3 shares URL but not title
     roots = clean.dedupe_groups(rows, keys)
     assert roots[1] == roots[2] and roots[3] != roots[1]
+
+
+def test_reviewed_title_variants_merge_but_distinct_duties_stay_apart():
+    rows = [
+        {"id": 133857, "_key": (1, "研发-内饰设计师", "长春"), "_title_key": "研发-内饰设计师"},
+        {"id": 16157, "_key": (1, "研发-内装设计师", "长春"), "_title_key": "研发-内装设计师"},
+        {"id": 29170, "_key": (1, "财务管理担当", "长春"), "_title_key": "财务管理担当"},
+        {"id": 133787, "_key": (1, "业财融合专员", "长春"), "_title_key": "业财融合专员"},
+    ]
+    roots = clean.dedupe_groups(rows, {})
+    assert roots[133857] == roots[16157]
+    assert roots[29170] != roots[133787]
+    assert (29170, 133787) not in clean.MANUAL_SAME_POSTING

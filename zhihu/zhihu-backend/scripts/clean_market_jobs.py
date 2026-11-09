@@ -438,6 +438,27 @@ class _UnionFind:
             self.parent[max(ra, rb)] = min(ra, rb)
 
 
+# Reviewed 2026-11-09: same hotjob postId, title reworded (试验员→试验工程师, 内装→内饰 ...).
+# Clearly the same posting, so union them even though title keys differ. Pairs whose
+# duty differs (29170/133787, 80335/133936) are intentionally NOT listed. See
+# pm-review/crawler/faw-dup-merges-20261109.md.
+MANUAL_SAME_POSTING = (
+    (133857, 16157),
+    (133767, 16158),
+    (133724, 83069),
+    (133725, 83082),
+    (133723, 83091),
+    (133987, 83160),
+    (133986, 83164),
+    (133985, 83167),
+    (133993, 83176),
+    (134439, 133629),
+    (60207, 133888),
+    (133584, 58711),
+    (133684, 134443),
+)
+
+
 def dedupe_groups(rows, posting_keys):
     """rows: dicts with id, _key, _title_key. posting_keys: job_id -> set of posting keys.
 
@@ -454,6 +475,10 @@ def dedupe_groups(rows, posting_keys):
         for pk in posting_keys.get(r["id"], ()):
             other = first_by_posting.setdefault((pk, r["_title_key"]), r["id"])
             uf.union(other, r["id"])
+    ids = {r["id"] for r in rows}
+    for a, b in MANUAL_SAME_POSTING:
+        if a in ids and b in ids:
+            uf.union(a, b)
     return {r["id"]: uf.find(r["id"]) for r in rows}
 
 
