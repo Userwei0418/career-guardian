@@ -56,7 +56,7 @@ MAX_SEGMENTED_OCR_IMAGE_PIXELS = 120_000_000
 MAX_OCR_AI_CHUNK_CHARACTERS = 1_400
 MAX_OCR_AI_CHUNK_LINES = 14
 MAX_OCR_AI_CHUNKS = 24
-OCR_PROGRAM_PARSER_VERSION = "cashflow-ocr-rules-v5"
+OCR_PROGRAM_PARSER_VERSION = "cashflow-ocr-rules-v6"
 MODEL_OUTPUT_INSTRUCTION = (
     '输出严格 JSON：{"transactions":[{"occurrence":"occurred|planned|uncertain",'
     '"direction":"income|expense|transfer","amount":数字,"currency":"ISO三位代码或uncertain",'
@@ -608,6 +608,160 @@ def _program_occurred_at(text: str, transaction_date: date | None) -> datetime |
         return None
 
 
+_PROGRAM_TIME_ONLY_LINE = re.compile(
+    r"^\s*(?:[01]?\d|2[0-3])[:：][0-5]\d(?::[0-5]\d)?\s*$"
+)
+_PROGRAM_CLEAN_RESTATEMENT = re.compile(
+    r"(?P<date>\d{4}[-/.年]\d{1,2}[-/.月]\d{1,2}日?)[^\n]{0,80}?(?:支出|收入|[￥¥])"
+)
+
+
+def _program_is_time_only_line(text: str) -> bool:
+    return bool(_PROGRAM_TIME_ONLY_LINE.match(str(text or "")))
+
+
+def _program_time_context(lines: list[str], index: int) -> str:
+    """Attach a trailing HH:MM-only neighbor to an amount row when present.
+
+    WeChat / Alipay layout OCR often emits merchant+amount, then the clock on
+    the next line.  Footer/clean restatement lines usually already embed the
+    business fields and omit that clock.
+    """
+
+    current = lines[index]
+    if _PROGRAM_TIME.search(current):
+        return current
+    for next_index in range(index + 1, min(len(lines), index + 3)):
+        nxt = lines[next_index]
+        if _program_amount_fact(nxt) is not None:
+            break
+        if _program_is_time_only_line(nxt):
+            return f"{current}\n{nxt}"
+        # Stop at the first non-time neighbor so a later row's clock is never
+        # borrowed across intervening labels.
+        break
+    return current
+
+
+def _program_merchants_match(left: str | None, right: str | None) -> bool:
+    a = re.sub(r"\s+", "", str(left or ""))
+    b = re.sub(r"\s+", "", str(right or ""))
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    shorter, longer = sorted((a, b), key=len)
+    return len(shorter) >= 2 and shorter in longer
+
+
+def _program_looks_like_clean_restatement(quote: str | None) -> bool:
+    compact = re.sub(r"\s+", "", str(quote or ""))
+    return bool(_PROGRAM_CLEAN_RESTATEMENT.search(compact))
+
+
+def _program_candidates_same_transaction(
+    left: ParsedCandidate,
+    right: ParsedCandidate,
+) -> bool:
+    """Collapse layout-vs-footer restatements without merging genuine repeats."""
+
+    if (
+        left.direction != right.direction
+        or left.amount != right.amount
+        or left.transaction_date != right.transaction_date
+        or left.amount is None
+        or left.transaction_date is None
+    ):
+        return False
+    left_currency = str(left.currency or "").strip().upper()
+    right_currency = str(right.currency or "").strip().upper()
+    if left_currency and right_currency and left_currency != right_currency:
+        return False
+    if not _program_merchants_match(left.merchant, right.merchant):
+        # Transfers sometimes only expose the counterparty on one of the two
+        # restatements; allow empty-vs-present only for transfers.
+        if left.direction != "transfer" or not (
+            (left.merchant and not right.merchant) or (right.merchant and not left.merchant)
+        ):
+            return False
+    left_time = left.occurred_at
+    right_time = right.occurred_at
+    if left_time is not None and right_time is not None:
+        return left_time == right_time
+    if left_time is not None or right_time is not None:
+        # One side is a cleaner restatement without the clock line.
+        return True
+    left_quote = str((left.evidence or {}).get("evidence_quote") or "")
+    right_quote = str((right.evidence or {}).get("evidence_quote") or "")
+    left_clean = _program_looks_like_clean_restatement(left_quote)
+    right_clean = _program_looks_like_clean_restatement(right_quote)
+    # Two untimed layout rows of the same amount must stay separate. Only merge
+    # when exactly one side is a full-date clean restatement of the other.
+    return left_clean != right_clean
+
+
+def _prefer_program_candidate(
+    left: ParsedCandidate,
+    right: ParsedCandidate,
+) -> ParsedCandidate:
+    left_score = (
+        (2 if left.occurred_at is not None else 0)
+        + (1 if left.merchant else 0)
+        + (1 if _program_looks_like_clean_restatement((left.evidence or {}).get("evidence_quote")) else 0)
+        + (1 if not left.validation_errors else 0)
+        + len(str(left.merchant or ""))
+    )
+    right_score = (
+        (2 if right.occurred_at is not None else 0)
+        + (1 if right.merchant else 0)
+        + (1 if _program_looks_like_clean_restatement((right.evidence or {}).get("evidence_quote")) else 0)
+        + (1 if not right.validation_errors else 0)
+        + len(str(right.merchant or ""))
+    )
+    winner, loser = (left, right) if left_score >= right_score else (right, left)
+    evidence = {
+        **winner.evidence,
+        "program_restatement_deduped": True,
+        "program_restatement_sources": [
+            str((winner.evidence or {}).get("evidence_quote") or "")[:160],
+            str((loser.evidence or {}).get("evidence_quote") or "")[:160],
+        ],
+    }
+    merchant = winner.merchant or loser.merchant
+    occurred_at = winner.occurred_at or loser.occurred_at
+    return replace(
+        winner,
+        merchant=merchant,
+        description=winner.description or loser.description or merchant,
+        occurred_at=occurred_at,
+        evidence=evidence,
+    )
+
+
+def _dedupe_program_restatement_candidates(
+    candidates: list[ParsedCandidate],
+) -> list[ParsedCandidate]:
+    kept: list[ParsedCandidate] = []
+    for candidate in candidates:
+        merge_index = next(
+            (
+                index
+                for index, existing in enumerate(kept)
+                if _program_candidates_same_transaction(existing, candidate)
+            ),
+            None,
+        )
+        if merge_index is None:
+            kept.append(candidate)
+        else:
+            kept[merge_index] = _prefer_program_candidate(kept[merge_index], candidate)
+    # Re-number after collapses so downstream fingerprints stay stable-ish.
+    renumbered: list[ParsedCandidate] = []
+    for index, candidate in enumerate(kept, start=1):
+        renumbered.append(replace(candidate, row_number=index))
+    return renumbered
+
+
 def _build_program_candidate(
     *,
     row_number: int,
@@ -619,6 +773,7 @@ def _build_program_candidate(
     inferred_year: bool,
     manual_fallback: bool,
     ocr_line_index: int | None = None,
+    time_text: str | None = None,
 ) -> ParsedCandidate:
     direction = fact.get("direction")
     amount = fact.get("amount")
@@ -675,7 +830,7 @@ def _build_program_candidate(
         amount=amount,
         currency=currency,
         transaction_date=transaction_date,
-        occurred_at=_program_occurred_at(line, transaction_date),
+        occurred_at=_program_occurred_at(time_text or line, transaction_date),
         category_name=category_name,
         merchant=merchant,
         description=merchant,
@@ -810,6 +965,7 @@ def _program_parse_ocr_text(
             and (merchant is not None or fact.get("direction") == "transfer")
             and not fact.get("integer_amount_review")
         )
+        time_line = _program_time_context(lines, index)
         candidate = _build_program_candidate(
             row_number=len(parsed) + len(fallbacks) + 1,
             content_hash=content_hash,
@@ -820,14 +976,21 @@ def _program_parse_ocr_text(
             inferred_year=inferred_year,
             manual_fallback=not complete,
             ocr_line_index=index + 1,
+            time_text=time_line,
         )
         if complete:
             parsed.append(candidate)
             consumed.add(index)
             if merchant_index is not None:
                 consumed.add(merchant_index)
+            if time_line != line:
+                for next_index in range(index + 1, min(len(lines), index + 3)):
+                    if _program_is_time_only_line(lines[next_index]):
+                        consumed.add(next_index)
+                        break
         else:
             fallbacks.append(candidate)
+    parsed = _dedupe_program_restatement_candidates(parsed)
     unresolved_text = "\n".join(line for index, line in enumerate(lines) if index not in consumed)
     return _ProgramOCRResult(
         parsed=parsed,

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import subprocess
 import unittest
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
@@ -326,7 +326,72 @@ class CashflowVisionAIIntakeTest(unittest.TestCase):
             )
         )
 
+    def test_program_parser_dedupes_layout_and_footer_restatements(self):
+        ocr_text = "\n".join(
+            (
+                "08月21日",
+                "美团外卖 -36.50",
+                "12:30",
+                "地铁出行 -4.00",
+                "08:15",
+                "2026-08-21美团外卖支出￥36.50",
+                "2026-08-21地铁支出￥4.00",
+            )
+        )
+        result = intake._program_parse_ocr_text(
+            ocr_text,
+            content_hash="layout-footer-dedupe",
+            reference_date=date(2026, 11, 9),
+        )
+        self.assertEqual(2, len(result.parsed))
+        self.assertEqual(
+            [("36.50", "美团外卖"), ("4.00", "地铁出行")],
+            [(str(item.amount), item.merchant) for item in result.parsed],
+        )
+        self.assertTrue(all(item.evidence.get("program_restatement_deduped") for item in result.parsed))
+        self.assertEqual(datetime(2026, 8, 21, 12, 30), result.parsed[0].occurred_at)
+        self.assertEqual(datetime(2026, 8, 21, 8, 15), result.parsed[1].occurred_at)
+
+    def test_program_parser_keeps_same_amount_rides_at_different_times(self):
+        ocr_text = "\n".join(
+            (
+                "08月21日",
+                "地铁出行 -4.00",
+                "08:15",
+                "地铁出行 -4.00",
+                "09:20",
+            )
+        )
+        result = intake._program_parse_ocr_text(
+            ocr_text,
+            content_hash="same-amount-different-times",
+            reference_date=date(2026, 11, 9),
+        )
+        self.assertEqual(2, len(result.parsed))
+        self.assertEqual(
+            [datetime(2026, 8, 21, 8, 15), datetime(2026, 8, 21, 9, 20)],
+            [item.occurred_at for item in result.parsed],
+        )
+
+    def test_program_parser_keeps_untimed_duplicate_layout_rows(self):
+        ocr_text = "\n".join(
+            (
+                "08月21日",
+                "地铁出行 -4.00",
+                "地铁出行 -4.00",
+            )
+        )
+        result = intake._program_parse_ocr_text(
+            ocr_text,
+            content_hash="untimed-layout-rows",
+            reference_date=date(2026, 11, 9),
+        )
+        self.assertEqual(2, len(result.parsed))
+        self.assertTrue(all(item.occurred_at is None for item in result.parsed))
+        self.assertTrue(all(not item.evidence.get("program_restatement_deduped") for item in result.parsed))
+
     def test_rapidocr_sample_wechat_screenshot_parses_transactions_end_to_end(self):
+
         fixture = Path(__file__).resolve().parent / "fixtures" / "cashflow_wechat_sample.png"
         self.assertTrue(fixture.exists(), "missing RapidOCR sample fixture")
         content = fixture.read_bytes()
@@ -351,14 +416,15 @@ class CashflowVisionAIIntakeTest(unittest.TestCase):
                 content_hash="fixture-wechat-sample",
             )
         post.assert_not_called()
-        self.assertGreaterEqual(result.program_candidate_count, 4)
+        self.assertEqual(4, result.program_candidate_count)
+        self.assertEqual(4, len(result.parsed))
         merchants = " ".join(
             str(item.merchant or item.description or "") for item in result.parsed
         )
         amounts = {str(item.amount) for item in result.parsed}
         self.assertIn("美团", merchants)
         self.assertIn("金鑫", merchants)
-        self.assertTrue({"36.50", "4.00", "200.00", "30.00"} <= amounts)
+        self.assertEqual({"4.00", "30.00", "36.50", "200.00"}, amounts)
 
     def test_recognize_image_text_prefers_local_rapidocr_when_tencent_enabled(self):
 
